@@ -303,12 +303,16 @@ async function sendWhatsApp(env, r) {
 
 async function whatsappWebhook(req, env, url) {
   if (req.method === "GET") {
-    const ok = !!env.WA_VERIFY_TOKEN && url.searchParams.get("hub.verify_token") === env.WA_VERIFY_TOKEN;
+    const want = String(env.WA_VERIFY_TOKEN || "").trim(), got = String(url.searchParams.get("hub.verify_token") || "").trim();
+    const ok = !!want && got === want;
+    if (!ok) console.log("Webhook: el token de verificación no coincide", { recibido_largo: got.length, esperado_largo: want.length });
     return new Response(ok ? url.searchParams.get("hub.challenge") : "forbidden", { status: ok ? 200 : 403 });
   }
   const raw = await req.text();
   const sig = req.headers.get("x-hub-signature-256") || "";
-  if (!env.WA_APP_SECRET || !sig.startsWith("sha256=") || !(await safeEqual(sig.slice(7), await hmacHex(env.WA_APP_SECRET, raw), env.WA_APP_SECRET))) {
+  const appSecret = String(env.WA_APP_SECRET || "").trim();
+  if (!appSecret || !sig.startsWith("sha256=") || !(await safeEqual(sig.slice(7), await hmacHex(appSecret, raw), appSecret))) {
+    console.log("Webhook: firma inválida (revisar WA_APP_SECRET)");
     return new Response("bad signature", { status: 401 });
   }
   const body = JSON.parse(raw);
