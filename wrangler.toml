@@ -37,9 +37,10 @@ GCAL_SYNC = "false"                     # "true" para copiar los turnos a su Goo
 CALENDAR_ID = "primary"
 WA_TEMPLATE = "hello_world"             # prueba; cambiar a "recordatorio_turno" cuando Meta la apruebe
 WA_LANG = "es_AR"
+WA_PHONE_ID = "1480082158529555"          # número de prueba de Meta (cambiar por el de Mauro en producción)
 
 # Secretos (se cargan con `npx wrangler secret put NOMBRE`, no van en este archivo):
 #   ADMIN_PASSWORD   contraseña del panel de Mauro
 #   SESSION_SECRET   opcional: si no está, el sistema genera una sola
 #   Opcional Google: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
-#   Opcional WhatsApp automático: WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, WA_VERIFY_TOKEN
+#   WhatsApp automático: WA_TOKEN (y para las respuestas: WA_APP_SECRET, WA_VERIFY_TOKEN)
