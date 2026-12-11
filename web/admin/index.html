@@ -71,6 +71,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav button{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:500 14px Outfit,sans-serif;padding:0 12px}
 .lbl{font:600 16px Outfit,sans-serif;padding:0 6px;white-space:nowrap}
 .stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;padding:14px 4px 10px}.stats b{color:var(--ink);font:600 15px Outfit,sans-serif}
+.msgb{position:relative}.msgb .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:999px;background:var(--bad);color:#fff;font:600 12px Outfit,sans-serif;display:grid;place-items:center;padding:0 6px}
+@media(max-width:640px){.msgb .lbl2{display:none}}
+.t .bub{display:inline-flex;align-items:center;gap:3px;font:600 11px Outfit,sans-serif;color:#fff;background:var(--bad);border-radius:999px;padding:1px 7px;margin-left:4px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:var(--bg);z-index:55;box-shadow:-20px 0 60px -20px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.drawer header{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}.drawer header h2{font-size:18px;margin-right:auto}
+.dlist{overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.mi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px;background:var(--soft)}
+.mi.new{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--bg))}
+.mi .who{font:600 15px Outfit,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mi .when{font-size:12px;color:var(--mute)}
+.mi .txt{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mi .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mi .acts .btn{min-height:36px;padding:0 12px;font-size:13px}
+.tag{font:500 11px Outfit,sans-serif;padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--teal)}
+.tag.reprogramar{background:color-mix(in srgb,var(--warn) 20%,transparent);color:#9a5a12}.tag.confirmo{background:color-mix(in srgb,var(--ok) 18%,transparent);color:#1d6b46}
+.fmsgs{display:grid;gap:8px}.fmsgs h3{font-size:14px;color:var(--mute);font-weight:500}
 .demo{background:#fff6dc;color:#7a5a12;border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 10px}
 @media(max-width:640px){.nav{margin-left:0;width:100%;justify-content:space-between}.tabs{width:100%}.tabs button{flex:1}.top .btn.new span{display:none}.badge{display:none}.top{flex-wrap:nowrap}.top .btn{padding:0 14px}}
 </style>
@@ -80,6 +94,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <h1>Panel de turnos<small>Lic. Mauro Juan Merayo</small></h1>
     <span class="badge" id="modo"></span>
     <a class="btn ghost hide" id="gcal" href="/conectar">Conectar Google Calendar</a>
+    <button class="btn ghost msgb" id="msgBtn" aria-label="Mensajes de pacientes">💬<span class="lbl2">Mensajes</span><b class="cnt hide" id="msgCnt">0</b></button>
     <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
     <button class="btn ghost" id="salir">Salir</button>
   </header>
@@ -159,6 +174,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font:500 14px Outfit,sans-serif;z-index:60;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 </style>
+<aside class="drawer hide" id="drawer" aria-label="Mensajes de pacientes">
+  <header><h2>Mensajes de pacientes</h2><button class="btn ghost" id="allRead">Marcar todo leído</button><button class="btn ghost" id="drClose" aria-label="Cerrar">✕</button></header>
+  <div class="dlist" id="dlist"></div>
+</aside>
 <div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-labelledby="mdT">
   <form class="md" id="fm" novalidate>
     <h2 id="mdT">Nuevo turno</h2>
@@ -178,6 +197,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     </div>
     <label class="fld hide" id="estW">Estado<select id="fEst"><option value="pendiente">Pendiente</option><option value="confirmado">Confirmado</option><option value="reprogramar">Pide reprogramar</option><option value="atendido">Atendido</option><option value="ausente">Ausente</option><option value="cancelado">Cancelado</option></select></label>
     <label class="fld">Notas<textarea id="fNotas" placeholder="Opcional: objetivo, deporte, algo para recordar"></textarea></label>
+    <div class="fmsgs hide" id="fMsgs"></div>
     <div class="warn hide" id="conf"><span id="confT"></span><button type="button" class="btn ghost" id="forzar">Guardar igual</button></div>
     <div class="warn hide" id="delQ"><span>¿Eliminar este turno? No se puede deshacer. Si el paciente avisó que no viene, mejor marcalo como cancelado.</span><button type="button" class="btn danger" id="delOk">Sí, eliminar</button></div>
     <p class="err" id="fErr"></p>
@@ -245,10 +265,18 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   const withWa = (t) => ({ ...t, mensaje: demoMsg(t), wa: `https://wa.me/${t.telefono}?text=${encodeURIComponent(demoMsg(t))}` });
 
+  const DEMO_MSGS = [
+    { id: "m1", turno_id: "d1", telefono: "5492804610001", nombre: "Juan Pérez", tipo: "texto", texto: "Hola! No llego mañana a las 10, ¿puede ser a las 12?", recibido_at: new Date(Date.now() - 18 * 60e3).toISOString(), leido: 0 },
+    { id: "m2", turno_id: "d2", telefono: "5492804610002", nombre: "Martina López", tipo: "reprogramar", texto: "Necesito reprogramar", recibido_at: new Date(Date.now() - 2 * 3600e3).toISOString(), leido: 0 },
+    { id: "m3", turno_id: "d3", telefono: "5492804610003", nombre: "Tomás García", tipo: "confirmo", texto: "Confirmo", recibido_at: new Date(Date.now() - 5 * 3600e3).toISOString(), leido: 1 },
+  ];
+  const demoMsgs = (f) => DEMO_MSGS.filter(f).map((m) => { const t = DEMO.find((x) => x.id === m.turno_id); return { ...m, inicio: t?.inicio, turno_nombre: t?.nombre }; });
   async function demoApi(path, opt) {
+    if (path.startsWith("/mensajes/leidos")) { const b = opt.body ? JSON.parse(opt.body) : {}; DEMO_MSGS.forEach((m) => { if (b.turno ? m.turno_id === b.turno : b.ids ? b.ids.includes(m.id) : true) m.leido = 1; }); return { ok: true }; }
+    if (path.startsWith("/mensajes")) { const q = new URLSearchParams(path.split("?")[1] || ""); const list = q.get("turno") ? demoMsgs((m) => m.turno_id === q.get("turno")) : demoMsgs(() => true).sort((a, b) => a.leido - b.leido || b.recibido_at.localeCompare(a.recibido_at)); return { mensajes: list, nuevos: DEMO_MSGS.filter((m) => !m.leido).length }; }
     const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : {};
-    if (path === "/estado") return { modo: "asistido", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
-    if (path.startsWith("/turnos?")) { const q = new URLSearchParams(path.split("?")[1]); return { turnos: DEMO.filter((t) => t.inicio >= q.get("desde") && t.inicio < q.get("hasta") + "T99").sort((a, b) => a.inicio.localeCompare(b.inicio)).map(withWa) }; }
+    if (path === "/estado") return { nuevos: DEMO_MSGS.filter((m) => !m.leido).length, modo: "automatico", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
+    if (path.startsWith("/turnos?")) { const q = new URLSearchParams(path.split("?")[1]); return { turnos: DEMO.filter((t) => t.inicio >= q.get("desde") && t.inicio < q.get("hasta") + "T99").sort((a, b) => a.inicio.localeCompare(b.inicio)).map((t) => ({ ...withWa(t), msg_nuevos: DEMO_MSGS.filter((m) => m.turno_id === t.id && !m.leido).length })) }; }
     if (path.startsWith("/pacientes")) { const q = decodeURIComponent(path.split("q=")[1] || "").toLowerCase(); const seen = new Map(); DEMO.forEach((t) => t.nombre.toLowerCase().includes(q) && seen.set(t.telefono, { nombre: t.nombre, telefono_raw: t.telefono_raw })); return { pacientes: [...seen.values()].slice(0, 8) }; }
     const id = (path.match(/^\/turnos\/([\w-]+)/) || [])[1];
     if (m === "POST" && path === "/turnos") { const t = { id: "n" + Date.now(), ...body, telefono: "549" + String(body.telefono).replace(/\D/g, "").slice(-10), telefono_raw: body.telefono, estado: "pendiente" }; DEMO.push(t); return { turno: withWa(t) }; }
@@ -302,7 +330,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   const card = (t) => `<button class="t ${esc(t.estado)}" style="--c:${COL[t.estado] || "var(--gray)"}" data-id="${esc(t.id)}">
       <span class="h">${esc(t.inicio.slice(11))}–${esc(fin(t))}</span> <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span>
-      <span class="n">${esc(t.nombre)}</span><span class="m">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"}</span></button>`;
+      <span class="n">${esc(t.nombre)}${t.msg_nuevos ? `<span class="bub">💬 ${Number(t.msg_nuevos)}</span>` : ""}</span><span class="m">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"}</span></button>`;
 
   function render() {
     $("#lbl").textContent = label(); stats();
@@ -356,6 +384,45 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (est) { try { await api(`/turnos/${est.dataset.tid}`, { method: "PUT", body: JSON.stringify({ estado: est.dataset.est }) }); toast("Estado actualizado"); load(); } catch (err) { toast(err.message); } }
   });
 
+  // ---------- mensajes de pacientes ----------
+  const TIPO_TXT = { texto: "Escribió", reprogramar: "Pide reprogramar", confirmo: "Confirmó" };
+  const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
+  const turnoTxt = (m) => m.inicio ? `Turno: ${DIAS[dow(m.inicio.slice(0, 10))]} ${s2d(m.inicio.slice(0, 10)).getUTCDate()}/${s2d(m.inicio.slice(0, 10)).getUTCMonth() + 1} ${m.inicio.slice(11)} h` : "Sin turno cargado";
+  const msgItem = (m, inForm) => `<div class="mi ${m.leido ? "" : "new"}">
+      <div class="who">${inForm ? "" : esc(m.nombre || "+" + m.telefono)} <span class="tag ${esc(m.tipo)}">${esc(TIPO_TXT[m.tipo] || m.tipo)}</span> <span class="when">${esc(ago(m.recibido_at))}</span></div>
+      ${m.tipo === "texto" ? `<div class="txt">${esc(m.texto)}</div>` : ""}
+      ${inForm ? "" : `<div class="when">${esc(turnoTxt(m))}</div>`}
+      <div class="acts"><a class="btn wa" href="https://wa.me/${esc(m.telefono)}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#wa"/></svg>Responder desde mi WhatsApp</a>
+      ${inForm || !m.turno_id ? "" : `<button class="btn ghost" data-open="${esc(m.turno_id)}" data-day="${esc((m.inicio || "").slice(0, 10))}">Ver turno</button>`}
+      ${m.leido || inForm ? "" : `<button class="btn ghost" data-read="${esc(m.id)}">Marcar leído</button>`}</div></div>`;
+
+  function setCount(n) { $("#msgCnt").textContent = n > 99 ? "99+" : String(n); $("#msgCnt").classList.toggle("hide", !n); document.title = (n ? `(${n}) ` : "") + "Panel de turnos · Mauro Merayo"; }
+  async function refreshMsgs(render) {
+    try { const r = await api("/mensajes"); setCount(r.nuevos); if (render) $("#dlist").innerHTML = r.mensajes.map((m) => msgItem(m)).join("") || `<p class="empty">Todavía no hay mensajes. Cuando un paciente responda el recordatorio, aparece acá.</p>`; return r; } catch { return null; }
+  }
+  $("#msgBtn").addEventListener("click", () => { $("#drawer").classList.remove("hide"); refreshMsgs(true); });
+  $("#drClose").addEventListener("click", () => $("#drawer").classList.add("hide"));
+  $("#allRead").addEventListener("click", async () => { await api("/mensajes/leidos", { method: "POST", body: "{}" }).catch(() => {}); refreshMsgs(true); load(); });
+  $("#dlist").addEventListener("click", async (e) => {
+    const rd = e.target.closest("[data-read]");
+    if (rd) { await api("/mensajes/leidos", { method: "POST", body: JSON.stringify({ ids: [rd.dataset.read] }) }).catch(() => {}); refreshMsgs(true); load(); return; }
+    const op = e.target.closest("[data-open]");
+    if (op) { $("#drawer").classList.add("hide"); S.view = "semana"; S.cur = op.dataset.day || S.cur; await load(); const t = S.turnos.find((x) => x.id === op.dataset.open); if (t) openForm(t); }
+  });
+  setInterval(() => { if (!$("#app").classList.contains("hide")) refreshMsgs(!$("#drawer").classList.contains("hide")).then((r) => { if (r && r.nuevos !== S.lastNuevos) { if (S.lastNuevos !== undefined && r.nuevos > S.lastNuevos) { toast("Nuevo mensaje de un paciente"); load(); } S.lastNuevos = r.nuevos; } }); }, 60000);
+
+  async function loadFormMsgs(t) {
+    const box = $("#fMsgs"); box.classList.add("hide"); box.innerHTML = "";
+    if (!t) return;
+    try {
+      const r = await api(`/mensajes?turno=${encodeURIComponent(t.id)}`);
+      if (!r.mensajes.length) return;
+      box.innerHTML = `<h3>Mensajes del paciente</h3>` + r.mensajes.map((m) => msgItem(m, true)).join("");
+      box.classList.remove("hide");
+      if (r.mensajes.some((m) => !m.leido)) { await api("/mensajes/leidos", { method: "POST", body: JSON.stringify({ turno: t.id }) }); refreshMsgs(false); t.msg_nuevos = 0; render(); }
+    } catch {}
+  }
+
   // ---------- formulario ----------
   const F = { nombre: $("#fNombre"), tel: $("#fTel"), fecha: $("#fFecha"), hora: $("#fHora"), dur: $("#fDur"), tipo: $("#fTipo"), notas: $("#fNotas"), est: $("#fEst") };
   function openForm(t, day) {
@@ -370,6 +437,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     $("#del").classList.toggle("hide", !t);
     ["#conf", "#delQ"].forEach((s) => $(s).classList.add("hide")); $("#fErr").textContent = "";
     $("#ov").classList.remove("hide"); setTimeout(() => (t ? F.fecha : F.nombre).focus(), 30);
+    loadFormMsgs(t);
   }
   const close = () => $("#ov").classList.add("hide");
   $("#cancel").addEventListener("click", close);
@@ -416,7 +484,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     $("#modo").textContent = S.info.modo === "automatico" ? "Recordatorios automáticos" : "Recordatorios asistidos";
     $("#gcal").classList.toggle("hide", !S.info.googleSync || S.info.google);
     $("#demo").classList.toggle("hide", !S.demo);
-    show("app"); S.scrollToday = true; load();
+    show("app"); S.scrollToday = true; load(); setCount(S.info.nuevos || 0); S.lastNuevos = S.info.nuevos || 0;
   }
 
   (async () => {

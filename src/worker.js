@@ -27,6 +27,10 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_turnos_inicio ON turnos (inicio)`,
   `CREATE INDEX IF NOT EXISTS idx_turnos_telefono ON turnos (telefono)`,
   `CREATE TABLE IF NOT EXISTS ajustes (k TEXT PRIMARY KEY, v TEXT NOT NULL, exp INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS mensajes (id TEXT PRIMARY KEY, turno_id TEXT, telefono TEXT NOT NULL, nombre TEXT NOT NULL DEFAULT '',
+    tipo TEXT NOT NULL, texto TEXT NOT NULL DEFAULT '', recibido_at TEXT NOT NULL, leido INTEGER NOT NULL DEFAULT 0, wa_id TEXT UNIQUE)`,
+  `CREATE INDEX IF NOT EXISTS idx_mensajes_turno ON mensajes (turno_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_mensajes_leido ON mensajes (leido)`,
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
@@ -89,15 +93,35 @@ async function api(req, env, ctx, url) {
       modo: (env.MODE || "asistido").toLowerCase(), google: !!(await kv(env).get("google_refresh_token")),
       googleSync: env.GCAL_SYNC === "true", hoy: argDate(new Date()), duracion: Number(env.DURACION || 45),
       whatsapp: !!(env.WA_TOKEN && env.WA_PHONE_ID),
+      nuevos: (await env.DB.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE leido = 0").first())?.n || 0,
     });
   }
 
   if (path === "/turnos" && m === "GET") {
     const desde = url.searchParams.get("desde"), hasta = url.searchParams.get("hasta");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(desde || "") || !/^\d{4}-\d{2}-\d{2}$/.test(hasta || "")) return json({ error: "Rango inválido." }, 400);
-    const { results } = await env.DB.prepare("SELECT * FROM turnos WHERE inicio >= ? AND inicio < ? ORDER BY inicio")
+    const { results } = await env.DB.prepare(
+      `SELECT t.*, (SELECT COUNT(*) FROM mensajes m WHERE m.turno_id = t.id AND m.leido = 0) AS msg_nuevos
+       FROM turnos t WHERE t.inicio >= ? AND t.inicio < ? ORDER BY t.inicio`)
       .bind(desde, hasta + "T99").all();
     return json({ turnos: results.map((r) => withLinks(r, env)) });
+  }
+
+  if (path === "/mensajes" && m === "GET") {
+    const turno = url.searchParams.get("turno");
+    const q = turno
+      ? env.DB.prepare(`SELECT m.*, t.inicio, t.nombre AS turno_nombre FROM mensajes m LEFT JOIN turnos t ON t.id = m.turno_id WHERE m.turno_id = ? ORDER BY m.recibido_at DESC LIMIT 50`).bind(turno)
+      : env.DB.prepare(`SELECT m.*, t.inicio, t.nombre AS turno_nombre FROM mensajes m LEFT JOIN turnos t ON t.id = m.turno_id ORDER BY m.leido ASC, m.recibido_at DESC LIMIT 60`);
+    const { results } = await q.all();
+    const nuevos = await env.DB.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE leido = 0").first();
+    return json({ mensajes: results, nuevos: nuevos?.n || 0 });
+  }
+  if (path === "/mensajes/leidos" && m === "POST") {
+    const { ids, turno } = await req.json().catch(() => ({}));
+    if (turno) await env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE turno_id = ?").bind(String(turno)).run();
+    else if (Array.isArray(ids) && ids.length) await env.DB.batch(ids.slice(0, 100).map((i) => env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE id = ?").bind(String(i))));
+    else await env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE leido = 0").run();
+    return json({ ok: true });
   }
 
   if (path === "/pacientes" && m === "GET") {
@@ -288,20 +312,73 @@ async function whatsappWebhook(req, env, url) {
     return new Response("bad signature", { status: 401 });
   }
   const body = JSON.parse(raw);
-  for (const entry of body.entry || []) for (const ch of entry.changes || []) for (const msg of ch.value?.messages || []) {
-    const payload = msg.button?.payload || msg.interactive?.button_reply?.id || "";
-    const [kind, id] = payload.split("|");
-    if (!id || !["OK", "REPRO"].includes(kind)) continue;
-    const estado = kind === "OK" ? "confirmado" : "reprogramar";
-    const r = await env.DB.prepare("SELECT * FROM turnos WHERE id = ?").bind(id).first();
-    if (!r) continue;
-    await env.DB.prepare("UPDATE turnos SET estado = ?, actualizado_at = ? WHERE id = ?").bind(estado, new Date().toISOString(), id).run();
-    if (estado === "reprogramar") {
-      await sendMail(env, `${r.nombre} quiere reprogramar su turno`,
-        `<p><b>${esc(r.nombre)}</b> (+${esc(r.telefono)}) tocó “Necesito reprogramar” para el turno del ${esc(fmtDay(r.inicio))} a las ${esc(r.inicio.slice(11))} h. Escribile para darle otro horario.</p>`).catch(console.error);
+  for (const entry of body.entry || []) for (const ch of entry.changes || []) {
+    const contactos = ch.value?.contacts || [];
+    for (const msg of ch.value?.messages || []) {
+      try { await handleIncoming(env, msg, contactos); } catch (e) { console.error("Webhook:", e.stack || e); }
     }
   }
   return new Response("ok");
+}
+
+// Número que manda WhatsApp ("54280…" o "549280…") -> el formato guardado en los turnos ("549…")
+function waToLocal(from) {
+  const d = String(from || "").replace(/\D/g, "");
+  return d.startsWith("54") && !d.startsWith("549") ? "549" + d.slice(2) : d;
+}
+
+const TIPOS_MSG = { image: "[foto]", audio: "[audio]", video: "[video]", document: "[archivo]", sticker: "[sticker]", location: "[ubicación]", contacts: "[contacto]" };
+
+async function handleIncoming(env, msg, contactos) {
+  const tel = waToLocal(msg.from);
+  const nombreWa = contactos.find((c) => c.wa_id === msg.from)?.profile?.name || "";
+  const payload = msg.button?.payload || msg.interactive?.button_reply?.id || "";
+  let [kind, turnoId] = payload.split("|");
+  let tipo, texto;
+
+  if (turnoId && (kind === "OK" || kind === "REPRO")) {
+    tipo = kind === "OK" ? "confirmo" : "reprogramar";
+    texto = msg.button?.text || msg.interactive?.button_reply?.title || (kind === "OK" ? "Confirmo" : "Necesito reprogramar");
+  } else {
+    tipo = "texto";
+    texto = msg.text?.body || TIPOS_MSG[msg.type] || `[${msg.type || "mensaje"}]`;
+    // ¿De qué turno habla? El próximo de ese número (o el último, si ya pasó)
+    const hoy = argLocal(new Date(), -24);
+    const t = (await env.DB.prepare("SELECT id FROM turnos WHERE telefono = ? AND inicio >= ? AND estado != 'cancelado' ORDER BY inicio LIMIT 1").bind(tel, hoy).first())
+      || (await env.DB.prepare("SELECT id FROM turnos WHERE telefono = ? ORDER BY inicio DESC LIMIT 1").bind(tel).first());
+    turnoId = t?.id || null;
+  }
+
+  const r = turnoId ? await env.DB.prepare("SELECT * FROM turnos WHERE id = ?").bind(turnoId).first() : null;
+  const ins = await env.DB.prepare(
+    "INSERT OR IGNORE INTO mensajes (id, turno_id, telefono, nombre, tipo, texto, recibido_at, leido, wa_id) VALUES (?,?,?,?,?,?,?,0,?)",
+  ).bind(crypto.randomUUID(), r?.id || null, tel, r?.nombre || nombreWa, tipo, String(texto).slice(0, 2000), new Date().toISOString(), msg.id || null).run();
+  if (!ins.meta?.changes) return; // WhatsApp a veces reenvía el mismo aviso: ya lo teníamos
+
+  if (r && tipo !== "texto") {
+    await env.DB.prepare("UPDATE turnos SET estado = ?, actualizado_at = ? WHERE id = ?")
+      .bind(tipo === "confirmo" ? "confirmado" : "reprogramar", new Date().toISOString(), r.id).run();
+  }
+  if (tipo !== "confirmo") await avisarMauro(env, r, r?.nombre || nombreWa || `+${tel}`, tipo === "reprogramar" ? "pide reprogramar" : `escribió: “${String(texto).slice(0, 300)}”`);
+}
+
+// WhatsApp a Mauro cuando un paciente pide reprogramar o escribe algo
+async function avisarMauro(env, r, quien, que) {
+  const turno = r ? `${fmtDay(r.inicio)} ${r.inicio.slice(11)} h` : "sin turno cargado";
+  await sendMail(env, `${quien} ${que.split(":")[0]}`, `<p><b>${esc(quien)}</b> (${esc(turno)}) ${esc(que)}</p>`).catch(console.error);
+  if (!env.AVISO_TEMPLATE || !env.MAURO_WHATSAPP || !env.WA_TOKEN || !env.WA_PHONE_ID) return;
+  const to = String(env.MAURO_WHATSAPP).replace(/\D/g, "");
+  const send = (num) => fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
+    method: "POST", headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp", to: num, type: "template",
+      template: { name: env.AVISO_TEMPLATE, language: { code: env.WA_LANG || "es_AR" },
+        components: [{ type: "body", parameters: [quien, turno, que].map((text) => ({ type: "text", text: String(text).slice(0, 900) })) }] },
+    }),
+  });
+  let res = await send(to);
+  if (!res.ok && to.startsWith("549")) res = await send("54" + to.slice(3));
+  if (!res.ok) console.error("Aviso a Mauro falló:", await res.text());
 }
 
 async function sendMail(env, subject, html) {

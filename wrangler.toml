@@ -37,6 +37,8 @@ GCAL_SYNC = "false"                     # "true" para copiar los turnos a su Goo
 CALENDAR_ID = "primary"
 WA_TEMPLATE = "hello_world"             # prueba; cambiar a "recordatorio_turno" cuando Meta la apruebe
 WA_LANG = "es_AR"
+MAURO_WHATSAPP = "5492804676970"        # a este número le llegan los avisos de pacientes que escriben o piden reprogramar
+AVISO_TEMPLATE = ""                     # poner "aviso_paciente" cuando Meta apruebe esa plantilla
 WA_PHONE_ID = "1480082158529555"          # número de prueba de Meta (cambiar por el de Mauro en producción)
 
 # Secretos (se cargan con `npx wrangler secret put NOMBRE`, no van en este archivo):
