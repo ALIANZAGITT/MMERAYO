@@ -39,7 +39,9 @@ WA_TEMPLATE = "hello_world"             # prueba; cambiar a "recordatorio_turno"
 WA_LANG = "es_AR"
 MAURO_WHATSAPP = "5492804676970"        # a este número le llegan los avisos de pacientes que escriben o piden reprogramar
 AVISO_TEMPLATE = ""                     # poner "aviso_paciente" cuando Meta apruebe esa plantilla
-WA_PHONE_ID = "1480082158529555"          # número de prueba de Meta (cambiar por el de Mauro en producción)
+WA_PHONE_ID = "1480082158529555"          # número de prueba de Meta
+# Producción (línea Tuenti +54 9 3773 47-2507, cuenta de WhatsApp "MMerayo" 1484147826425565):
+# cambiar WA_PHONE_ID a "1493504217178949" cuando la cuenta tenga tarjeta cargada y la plantilla esté aprobada.
 
 # Secretos (se cargan con `npx wrangler secret put NOMBRE`, no van en este archivo):
 #   ADMIN_PASSWORD   contraseña del panel de Mauro
