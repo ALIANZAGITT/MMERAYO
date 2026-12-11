@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de turnos · Mauro Merayo</title>
+<meta name="claude:search" content="Panel privado de un nutricionista para cargar turnos con nombre y WhatsApp del paciente, ver la agenda de la semana y del mes, y mandar recordatorios por WhatsApp. Estilo limpio en blanco y azul petróleo, como una agenda de consultorio o un calendario de reservas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo diaria, tranquila y rápida, pensada para el celular.
+   IDEA: la agenda de papel del consultorio: semana en columnas, mes en grilla, tarjetas por turno.
+   PICTURE: la agenda misma, abierta en la semana actual.
+   COLOUR and TYPE: blanco y aguamarina con azul petróleo, estados con color propio; Outfit + Nunito Sans.
+   LAYOUT: barra arriba, pestañas y navegación, agenda a todo el ancho; en celular los días se apilan. */
+:root{color-scheme:light dark;
+--page:light-dark(#eef5f7,#081a22);--bg:light-dark(#ffffff,#0f2530);--soft:light-dark(#f4f9fa,#12303c);--ink:light-dark(#0e2a3a,#e6f2f5);--mute:light-dark(#5a7280,#a3bcc7);
+--teal:light-dark(#1f7f95,#6cc3d5);--wash:light-dark(#dcEEF2,#173b48);--line:light-dark(#e1edf0,#1d3d4a);--deep:#0e2a3a;
+--ok:#2e9e6a;--warn:#e08a2b;--bad:#d4553f;--gray:#8aa0ab}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;font-weight:600;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--teal);color:#fff;font:500 15px Outfit,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(.93)}.btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.danger{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn.wa{background:#25d366}.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 60%,transparent);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{width:min(380px,100%);background:var(--bg);border-radius:24px;padding:32px;box-shadow:0 30px 60px -40px rgba(14,42,58,.5);display:grid;gap:16px}
+.mark{width:52px;height:52px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center}.mark svg{width:44px;height:44px}
+.login p{margin:0;color:var(--mute)}
+.fld{display:grid;gap:6px;font:500 13px Outfit,sans-serif;color:var(--mute)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font:16px "Nunito Sans",sans-serif;color:var(--ink)}
+.fld textarea{min-height:76px;resize:vertical}
+.err{color:var(--bad);font-size:14px;min-height:1em;margin:0}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mm" viewBox="0 0 48 48"><text x="9" y="26" font-family="Outfit,sans-serif" font-weight="600" font-size="18" fill="currentColor">M</text><text x="22" y="36" font-family="Outfit,sans-serif" font-weight="500" font-size="14" fill="currentColor" opacity=".85">M</text></symbol>
+<symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.2 3.7.5.2 1 .4 1.4.5.6.2 1.2.2 1.7.1.6-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.6-.4Z"/></symbol></svg>
+<section class="login hide" id="login">
+  <form id="loginForm">
+    <div class="mark"><svg viewBox="0 0 48 48"><use href="#mm"/></svg></div>
+    <h1>Panel de turnos</h1>
+    <p>Entrá con tu contraseña para ver y cargar turnos.</p>
+    <label class="fld">Contraseña<input type="password" id="pass" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr"></p>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</section>
+
+<style>
+.app{max-width:1320px;margin:0 auto;padding:0 clamp(10px,2vw,24px) 40px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+.top .mark{width:40px;height:40px;border-radius:11px}.top .mark svg{width:34px;height:34px}
+.top h1{font-size:18px;margin-right:auto}.top h1 small{display:block;font:400 12px "Nunito Sans",sans-serif;color:var(--mute)}
+.badge{font:500 12px Outfit,sans-serif;padding:4px 10px;border-radius:999px;background:var(--wash);color:var(--teal)}
+.tb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:18px;padding:10px;box-shadow:0 10px 30px -24px rgba(14,42,58,.5)}
+.tabs{display:flex;background:var(--soft);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;font:500 14px Outfit,sans-serif;color:var(--mute);cursor:pointer;min-height:36px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgba(14,42,58,.08)}
+.nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.nav button{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:500 14px Outfit,sans-serif;padding:0 12px}
+.lbl{font:600 16px Outfit,sans-serif;padding:0 6px;white-space:nowrap}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;padding:14px 4px 10px}.stats b{color:var(--ink);font:600 15px Outfit,sans-serif}
+.demo{background:#fff6dc;color:#7a5a12;border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 10px}
+@media(max-width:640px){.nav{margin-left:0;width:100%;justify-content:space-between}.tabs{width:100%}.tabs button{flex:1}.top .btn.new span{display:none}.badge{display:none}.top{flex-wrap:nowrap}.top .btn{padding:0 14px}}
+</style>
+<main class="app hide" id="app">
+  <header class="top">
+    <div class="mark"><svg viewBox="0 0 48 48"><use href="#mm"/></svg></div>
+    <h1>Panel de turnos<small>Lic. Mauro Juan Merayo</small></h1>
+    <span class="badge" id="modo"></span>
+    <a class="btn ghost hide" id="gcal" href="/conectar">Conectar Google Calendar</a>
+    <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
+    <button class="btn ghost" id="salir">Salir</button>
+  </header>
+  <div class="demo hide" id="demo">Modo demostración: los turnos son de ejemplo y no se guardan.</div>
+  <div class="tb">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="semana" aria-selected="true">Semana</button>
+      <button role="tab" data-v="mes" aria-selected="false">Mes</button>
+      <button role="tab" data-v="manana" aria-selected="false">Recordatorios</button>
+    </div>
+    <div class="nav"><button id="prev" aria-label="Anterior">‹</button><button id="hoy">Hoy</button><button id="next" aria-label="Siguiente">›</button><span class="lbl" id="lbl"></span></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="view"></div>
+</main>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:var(--bg);border-radius:16px;padding:10px;min-height:340px;display:flex;flex-direction:column;gap:8px;border:1px solid transparent}
+.day.today{border-color:var(--teal)}
+.dh{display:flex;align-items:baseline;justify-content:space-between;padding:2px 4px 6px;border-bottom:1px solid var(--line)}
+.dh b{font:600 14px Outfit,sans-serif;text-transform:capitalize}.dh span{font:600 20px Outfit,sans-serif}.today .dh span{color:var(--teal)}
+.add{margin-top:auto;border:1.5px dashed var(--line);background:none;border-radius:10px;min-height:38px;color:var(--mute);cursor:pointer;font:500 13px Outfit,sans-serif}
+.add:hover{border-color:var(--teal);color:var(--teal)}
+.t{display:block;width:100%;text-align:left;border:0;cursor:pointer;background:var(--soft);border-radius:12px;padding:8px 10px 8px 12px;position:relative;overflow:hidden}
+.t::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--gray))}
+.t:hover{background:var(--wash)}
+.t .h{font:600 13px Outfit,sans-serif;color:var(--teal)}.t .n{font:600 14px Outfit,sans-serif;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t .m{font-size:12px;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t.cancelado .n{text-decoration:line-through;opacity:.6}
+.pill{display:inline-flex;align-items:center;gap:5px;font:500 11px Outfit,sans-serif;color:var(--c);white-space:nowrap}.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.empty{color:var(--mute);font-size:13px;padding:6px 4px}
+@media(max-width:960px){.week{grid-template-columns:1fr}.day{min-height:0}.day .add{margin-top:4px}}
+</style>
+
+<style>
+.month{background:var(--bg);border-radius:18px;padding:10px;overflow:hidden}
+.mh,.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mh div{font:500 12px Outfit,sans-serif;color:var(--mute);text-align:center;padding:6px 0}
+.mg{gap:6px}
+.cell{min-height:118px;border-radius:12px;background:var(--soft);padding:6px;text-align:left;border:1px solid transparent;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.cell:hover{border-color:var(--teal)}.cell.out{opacity:.45}.cell.today{border-color:var(--teal)}
+.cell .num{font:600 14px Outfit,sans-serif}.cell.today .num{color:var(--teal)}
+.cell .e{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;border-left:3px solid var(--c,var(--gray))}
+.cell .more{font:500 12px Outfit,sans-serif;color:var(--teal)}
+.cell .cnt{display:none}
+@media(max-width:700px){.cell{min-height:58px;align-items:center}.cell .e,.cell .more{display:none}.cell .cnt{display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--teal);color:#fff;font:600 12px Outfit,sans-serif}}
+</style>
+
+<style>
+.rem{display:grid;gap:10px;max-width:760px}
+.rc{background:var(--bg);border-radius:16px;padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start}
+.rc .hr{font:600 20px Outfit,sans-serif;color:var(--teal);grid-row:span 3}
+.rc .nm{font:600 16px Outfit,sans-serif}.rc .dt{color:var(--mute);font-size:14px}
+.rc .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rc .act .btn{min-height:40px;padding:0 14px;font-size:14px}
+.sent{font:500 13px Outfit,sans-serif;color:var(--ok);align-self:center}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px;max-width:760px}
+@media(max-width:480px){.rc{grid-template-columns:1fr}.rc .hr{grid-row:auto}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,26,34,.45);display:grid;place-items:end center;z-index:50;padding:0}
+@media(min-width:640px){.ov{place-items:center;padding:20px}}
+.md{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px;display:grid;gap:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+@media(min-width:640px){.md{border-radius:24px}}
+.md h2{font-size:20px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+@media(max-width:480px){.row3{grid-template-columns:1fr 1fr}.row3 .fld:first-child{grid-column:span 2}}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;border:1px solid var(--line)}
+.seg label{flex:1;text-align:center;padding:8px;border-radius:9px;cursor:pointer;font:500 14px Outfit,sans-serif;color:var(--mute)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgba(14,42,58,.08)}
+.ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.ft .sp{margin-right:auto}
+.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font:500 14px Outfit,sans-serif;z-index:60;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+</style>
+<div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-labelledby="mdT">
+  <form class="md" id="fm" novalidate>
+    <h2 id="mdT">Nuevo turno</h2>
+    <div class="row">
+      <label class="fld">Paciente<input id="fNombre" list="pac" autocomplete="off" required placeholder="Nombre y apellido"></label>
+      <label class="fld">WhatsApp<input id="fTel" type="tel" inputmode="tel" required placeholder="280 467-6970"></label>
+    </div>
+    <datalist id="pac"></datalist>
+    <div class="row3">
+      <label class="fld">Fecha<input id="fFecha" type="date" required></label>
+      <label class="fld">Hora<input id="fHora" type="time" step="300" required></label>
+      <label class="fld">Duración<select id="fDur"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option><option value="90">1 h 30</option></select></label>
+    </div>
+    <div class="row">
+      <label class="fld">Tipo<select id="fTipo"><option>Primera consulta</option><option>Control</option><option>Plan para competencia</option><option>Antropometría</option></select></label>
+      <div class="fld">Modalidad<div class="seg"><label><input type="radio" name="mod" value="presencial" checked>Presencial</label><label><input type="radio" name="mod" value="online">Online</label></div></div>
+    </div>
+    <label class="fld hide" id="estW">Estado<select id="fEst"><option value="pendiente">Pendiente</option><option value="confirmado">Confirmado</option><option value="reprogramar">Pide reprogramar</option><option value="atendido">Atendido</option><option value="ausente">Ausente</option><option value="cancelado">Cancelado</option></select></label>
+    <label class="fld">Notas<textarea id="fNotas" placeholder="Opcional: objetivo, deporte, algo para recordar"></textarea></label>
+    <div class="warn hide" id="conf"><span id="confT"></span><button type="button" class="btn ghost" id="forzar">Guardar igual</button></div>
+    <div class="warn hide" id="delQ"><span>¿Eliminar este turno? No se puede deshacer. Si el paciente avisó que no viene, mejor marcalo como cancelado.</span><button type="button" class="btn danger" id="delOk">Sí, eliminar</button></div>
+    <p class="err" id="fErr"></p>
+    <div class="ft">
+      <button type="button" class="btn danger sp hide" id="del">Eliminar</button>
+      <button type="button" class="btn ghost" id="cancel">Cerrar</button>
+      <button type="submit" class="btn" id="save">Guardar turno</button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+  // ---------- utilidades ----------
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const s2d = (s) => new Date(s + "T00:00:00Z");
+  const d2s = (d) => d.toISOString().slice(0, 10);
+  const addDays = (s, n) => d2s(new Date(s2d(s).getTime() + n * 864e5));
+  const dow = (s) => (s2d(s).getUTCDay() + 6) % 7; // lunes = 0
+  const weekStart = (s) => addDays(s, -dow(s));
+  const DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const fin = (t) => { const d = new Date(t.inicio + ":00Z"); d.setUTCMinutes(d.getUTCMinutes() + Number(t.duracion)); return d.toISOString().slice(11, 16); };
+  const COL = { pendiente: "var(--gray)", confirmado: "var(--ok)", reprogramar: "var(--warn)", cancelado: "var(--bad)", atendido: "var(--teal)", ausente: "#6c7a86" };
+  const EST = { pendiente: "Pendiente", confirmado: "Confirmado", reprogramar: "Pide reprogramar", cancelado: "Cancelado", atendido: "Atendido", ausente: "Ausente" };
+  const argToday = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  const toast = (msg) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+
+  const S = { view: "semana", cur: argToday(), hoy: argToday(), turnos: [], demo: false, info: {}, editing: null };
+
+  // ---------- datos: API real o demostración ----------
+  const DEMO = (() => {
+    const base = weekStart(argToday()), list = [];
+    const names = ["Valentina Vitale", "Juan Pérez", "Martina López", "Tomás García", "Lucía Fernández", "Santiago Romero", "Camila Díaz", "Bruno Sosa", "Agustina Ruiz", "Facundo Torres", "Sofía Herrera", "Nicolás Castro"];
+    const tipos = ["Primera consulta", "Control", "Plan para competencia", "Control", "Antropometría"];
+    const est = ["confirmado", "pendiente", "confirmado", "atendido", "pendiente", "reprogramar"];
+    let k = 0;
+    for (let w = -1; w < 4; w++) for (let d = 0; d < 6; d++) {
+      const n = (d * 7 + w * 3 + 11) % 4;
+      for (let i = 0; i < n; i++) {
+        const day = addDays(base, w * 7 + d), h = 9 + ((i * 3 + d) % 9);
+        const nm = names[k % names.length];
+        list.push({ id: "d" + k, nombre: nm, telefono: "54928046" + String(10000 + k).slice(-5), telefono_raw: "280 46" + String(10000 + k).slice(-5), inicio: `${day}T${String(h).padStart(2, "0")}:${i % 2 ? "30" : "00"}`, duracion: 45, tipo: tipos[k % tipos.length], modalidad: k % 4 === 0 ? "online" : "presencial", notas: "", estado: day < argToday() ? (k % 7 ? "atendido" : "ausente") : est[k % est.length], recordatorio_at: null });
+        k++;
+      }
+    }
+    return list;
+  })();
+
+  async function api(path, opt = {}) {
+    if (S.demo) return demoApi(path, opt);
+    const r = await fetch("/api" + path, { ...opt, headers: { "Content-Type": "application/json" }, credentials: "same-origin" });
+    if (r.status === 401 && path !== "/login") { show("login"); throw new Error("401"); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "Error"); e.status = r.status; e.data = j; throw e; }
+    return j;
+  }
+
+  function demoMsg(t) {
+    const first = t.nombre.split(" ")[0];
+    const [y, m, d] = t.inicio.slice(0, 10).split("-").map(Number);
+    const dia = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    return `¡Hola ${first}! Te recuerdo tu turno con el Lic. Mauro Merayo mañana ${dia} ${d}/${m} a las ${t.inicio.slice(11)} h, ${t.modalidad === "online" ? "por videollamada" : "en el consultorio"}. ¿Me confirmás si podés venir? Si necesitás cambiarlo, avisame por acá. ¡Gracias!`;
+  }
+  const withWa = (t) => ({ ...t, mensaje: demoMsg(t), wa: `https://wa.me/${t.telefono}?text=${encodeURIComponent(demoMsg(t))}` });
+
+  async function demoApi(path, opt) {
+    const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : {};
+    if (path === "/estado") return { modo: "asistido", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
+    if (path.startsWith("/turnos?")) { const q = new URLSearchParams(path.split("?")[1]); return { turnos: DEMO.filter((t) => t.inicio >= q.get("desde") && t.inicio < q.get("hasta") + "T99").sort((a, b) => a.inicio.localeCompare(b.inicio)).map(withWa) }; }
+    if (path.startsWith("/pacientes")) { const q = decodeURIComponent(path.split("q=")[1] || "").toLowerCase(); const seen = new Map(); DEMO.forEach((t) => t.nombre.toLowerCase().includes(q) && seen.set(t.telefono, { nombre: t.nombre, telefono_raw: t.telefono_raw })); return { pacientes: [...seen.values()].slice(0, 8) }; }
+    const id = (path.match(/^\/turnos\/([\w-]+)/) || [])[1];
+    if (m === "POST" && path === "/turnos") { const t = { id: "n" + Date.now(), ...body, telefono: "549" + String(body.telefono).replace(/\D/g, "").slice(-10), telefono_raw: body.telefono, estado: "pendiente" }; DEMO.push(t); return { turno: withWa(t) }; }
+    const t = DEMO.find((x) => x.id === id);
+    if (path.endsWith("/recordado")) { t.recordatorio_at = new Date().toISOString(); return { ok: true }; }
+    if (m === "PUT") { Object.assign(t, body, body.telefono ? { telefono_raw: body.telefono } : {}); return { turno: withWa(t) }; }
+    if (m === "DELETE") { DEMO.splice(DEMO.indexOf(t), 1); return { ok: true }; }
+    return {};
+  }
+
+  // ---------- pantallas ----------
+  function show(which) { $("#login").classList.toggle("hide", which !== "login"); $("#app").classList.toggle("hide", which !== "app"); if (which === "login") setTimeout(() => $("#pass").focus(), 50); }
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("#loginErr").textContent = "";
+    try { await api("/login", { method: "POST", body: JSON.stringify({ password: $("#pass").value }) }); $("#pass").value = ""; await start(); }
+    catch (err) { $("#loginErr").textContent = err.message === "401" ? "Contraseña incorrecta." : err.message; }
+  });
+  $("#salir").addEventListener("click", async () => { if (!S.demo) await api("/logout", { method: "POST" }).catch(() => {}); show("login"); });
+
+  function range() {
+    if (S.view === "semana") { const a = weekStart(S.cur); return [a, addDays(a, 6)]; }
+    if (S.view === "mes") { const first = S.cur.slice(0, 8) + "01"; const a = weekStart(first); return [a, addDays(a, 41)]; }
+    const tm = addDays(S.hoy, 1); return [S.hoy, tm];
+  }
+
+  async function load() {
+    const [a, b] = range();
+    try { S.turnos = (await api(`/turnos?desde=${a}&hasta=${b}`)).turnos; } catch (e) { if (e.message !== "401") toast(e.message); return; }
+    render(); if (S.scrollToday) { S.scrollToday = false; focusToday(); }
+  }
+
+  function label() {
+    const [a, b] = range();
+    if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); return `${MESES[m - 1]} ${y}`; }
+    if (S.view === "manana") return "Hoy y mañana";
+    const da = s2d(a), db = s2d(b);
+    return da.getUTCMonth() === db.getUTCMonth() ? `${da.getUTCDate()} al ${db.getUTCDate()} de ${MESES[db.getUTCMonth()]}` : `${da.getUTCDate()} ${MESES[da.getUTCMonth()].slice(0, 3)} al ${db.getUTCDate()} ${MESES[db.getUTCMonth()].slice(0, 3)}`;
+  }
+
+  function stats() {
+    const act = S.turnos.filter((t) => t.estado !== "cancelado");
+    const scope = S.view === "mes" ? act.filter((t) => t.inicio.slice(0, 7) === S.cur.slice(0, 7)) : act;
+    const conf = scope.filter((t) => t.estado === "confirmado").length;
+    const tm = addDays(S.hoy, 1);
+    const falta = act.filter((t) => t.inicio.startsWith(tm) && !t.recordatorio_at).length;
+    $("#stats").innerHTML = `<span><b>${scope.length}</b> ${scope.length === 1 ? "turno" : "turnos"} ${S.view === "mes" ? "en el mes" : S.view === "semana" ? "en la semana" : "hoy y mañana"}</span><span><b>${conf}</b> confirmados</span>` +
+      (S.info.modo !== "automatico" ? `<span><b>${falta}</b> recordatorios de mañana sin mandar</span>` : "");
+  }
+
+  const card = (t) => `<button class="t ${esc(t.estado)}" style="--c:${COL[t.estado] || "var(--gray)"}" data-id="${esc(t.id)}">
+      <span class="h">${esc(t.inicio.slice(11))}–${esc(fin(t))}</span> <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span>
+      <span class="n">${esc(t.nombre)}</span><span class="m">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"}</span></button>`;
+
+  function render() {
+    $("#lbl").textContent = label(); stats();
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === S.view)));
+    const by = {}; S.turnos.forEach((t) => (by[t.inicio.slice(0, 10)] ||= []).push(t));
+    const v = $("#view");
+    if (S.view === "semana") {
+      const a = weekStart(S.cur);
+      v.innerHTML = `<div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(a, i), list = by[d] || [];
+        return `<section class="day ${d === S.hoy ? "today" : ""}"><div class="dh"><b>${DIAS[i]}</b><span>${s2d(d).getUTCDate()}</span></div>
+          ${list.map(card).join("") || `<div class="empty">Sin turnos</div>`}<button class="add" data-day="${d}">+ Agregar</button></section>`; }).join("")}</div>`;
+    } else if (S.view === "mes") {
+      const [a] = range(), mon = S.cur.slice(0, 7);
+      v.innerHTML = `<div class="month"><div class="mh">${DIAS.map((d) => `<div>${d}</div>`).join("")}</div><div class="mg">${Array.from({ length: 42 }, (_, i) => {
+        const d = addDays(a, i), list = (by[d] || []).filter((t) => t.estado !== "cancelado");
+        return `<button class="cell ${d.slice(0, 7) !== mon ? "out" : ""} ${d === S.hoy ? "today" : ""}" data-go="${d}"><span class="num">${s2d(d).getUTCDate()}</span>
+          ${list.slice(0, 3).map((t) => `<span class="e" style="--c:${COL[t.estado]}">${esc(t.inicio.slice(11))} ${esc(t.nombre.split(" ")[0])}</span>`).join("")}
+          ${list.length > 3 ? `<span class="more">+${list.length - 3} más</span>` : ""}${list.length ? `<span class="cnt">${list.length}</span>` : ""}</button>`; }).join("")}</div></div>`;
+    } else {
+      const tm = addDays(S.hoy, 1), auto = S.info.modo === "automatico";
+      const sec = (d, title) => { const list = (by[d] || []).filter((t) => t.estado !== "cancelado");
+        return `<h3 style="margin:18px 0 10px">${title}</h3>` + (list.map((t) => `<article class="rc"><div class="hr">${esc(t.inicio.slice(11))}</div>
+          <div class="nm">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado])}</span></div>
+          <div class="dt">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · WhatsApp ${esc(t.telefono_raw)}</div>
+          <div class="act">${d === tm && !auto ? `<a class="btn wa" href="${esc(t.wa)}" target="_blank" rel="noopener" data-rec="${esc(t.id)}"><svg width="18" height="18"><use href="#wa"/></svg>Enviar recordatorio</a>` : ""}
+            ${t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado</span>` : d === tm && auto ? `<span class="dt">Se envía solo</span>` : ""}
+            <button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button><button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></article>`).join("") || `<p class="empty">No hay turnos.</p>`); };
+      v.innerHTML = `<div class="rem"><p class="hint">${auto ? "Los recordatorios salen solos por WhatsApp 24 h antes. Cuando el paciente responde, el estado cambia acá." : "Tocá “Enviar recordatorio”: se abre el chat del paciente en tu WhatsApp con el mensaje ya escrito, y queda marcado como enviado."}</p>
+        ${sec(tm, "Mañana")}${sec(S.hoy, "Hoy")}</div>`;
+    }
+  }
+
+  // En el celular, la semana arranca mostrando el día de hoy
+  const focusToday = () => { if (S.view === "semana" && innerWidth < 960) { const t = document.querySelector(".day.today"); if (t) t.scrollIntoView({ block: "start" }); } };
+
+  // ---------- navegación ----------
+  document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.view = b.dataset.v; load(); });
+  const step = (n) => { if (S.view === "semana") S.cur = addDays(S.cur, 7 * n); else if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); S.cur = d2s(d); } load(); };
+  $("#prev").addEventListener("click", () => step(-1)); $("#next").addEventListener("click", () => step(1));
+  $("#hoy").addEventListener("click", () => { S.cur = S.hoy; S.scrollToday = true; load(); });
+
+  $("#view").addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-id],[data-edit]"); if (t) return openForm(S.turnos.find((x) => x.id === (t.dataset.id || t.dataset.edit)));
+    const add = e.target.closest("[data-day]"); if (add) return openForm(null, add.dataset.day);
+    const go = e.target.closest("[data-go]"); if (go) { S.cur = go.dataset.go; S.view = "semana"; return load(); }
+    const rec = e.target.closest("[data-rec]"); if (rec) { api(`/turnos/${rec.dataset.rec}/recordado`, { method: "POST" }).then(load).catch(() => {}); return; }
+    const est = e.target.closest("[data-est]");
+    if (est) { try { await api(`/turnos/${est.dataset.tid}`, { method: "PUT", body: JSON.stringify({ estado: est.dataset.est }) }); toast("Estado actualizado"); load(); } catch (err) { toast(err.message); } }
+  });
+
+  // ---------- formulario ----------
+  const F = { nombre: $("#fNombre"), tel: $("#fTel"), fecha: $("#fFecha"), hora: $("#fHora"), dur: $("#fDur"), tipo: $("#fTipo"), notas: $("#fNotas"), est: $("#fEst") };
+  function openForm(t, day) {
+    S.editing = t || null;
+    $("#mdT").textContent = t ? "Editar turno" : "Nuevo turno";
+    F.nombre.value = t ? t.nombre : ""; F.tel.value = t ? t.telefono_raw : "";
+    F.fecha.value = t ? t.inicio.slice(0, 10) : (day || (S.view === "semana" && S.cur >= S.hoy ? S.cur : S.hoy));
+    F.hora.value = t ? t.inicio.slice(11) : "09:00"; F.dur.value = String(t ? t.duracion : (S.info.duracion || 45));
+    F.tipo.value = t ? t.tipo : "Primera consulta"; F.notas.value = t ? t.notas : "";
+    document.querySelector(`input[name=mod][value=${t && t.modalidad === "online" ? "online" : "presencial"}]`).checked = true;
+    $("#estW").classList.toggle("hide", !t); if (t) F.est.value = t.estado;
+    $("#del").classList.toggle("hide", !t);
+    ["#conf", "#delQ"].forEach((s) => $(s).classList.add("hide")); $("#fErr").textContent = "";
+    $("#ov").classList.remove("hide"); setTimeout(() => (t ? F.fecha : F.nombre).focus(), 30);
+  }
+  const close = () => $("#ov").classList.add("hide");
+  $("#cancel").addEventListener("click", close);
+  $("#ov").addEventListener("click", (e) => { if (e.target.id === "ov") close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#ov").classList.contains("hide")) close(); });
+  $("#nuevo").addEventListener("click", () => openForm(null));
+
+  async function save(forzar = false) {
+    $("#fErr").textContent = ""; $("#conf").classList.add("hide");
+    if (!F.nombre.value.trim() || !F.tel.value.trim() || !F.fecha.value || !F.hora.value) { $("#fErr").textContent = "Completá paciente, WhatsApp, fecha y hora."; return; }
+    const body = { nombre: F.nombre.value.trim(), telefono: F.tel.value.trim(), inicio: `${F.fecha.value}T${F.hora.value.slice(0, 5)}`, duracion: Number(F.dur.value),
+      tipo: F.tipo.value, modalidad: document.querySelector("input[name=mod]:checked").value, notas: F.notas.value, forzar };
+    if (S.editing) body.estado = F.est.value;
+    $("#save").disabled = true;
+    try {
+      await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
+      close(); toast(S.editing ? "Turno actualizado" : "Turno cargado · el recordatorio sale el día anterior");
+      S.cur = body.inicio.slice(0, 10); if (S.view === "manana") S.view = "semana"; load();
+    } catch (err) {
+      if (err.status === 409) { $("#confT").textContent = err.message; $("#conf").classList.remove("hide"); }
+      else if (err.message !== "401") $("#fErr").textContent = err.message;
+    } finally { $("#save").disabled = false; }
+  }
+  $("#fm").addEventListener("submit", (e) => { e.preventDefault(); save(false); });
+  $("#forzar").addEventListener("click", () => save(true));
+  $("#del").addEventListener("click", () => $("#delQ").classList.remove("hide"));
+  $("#delOk").addEventListener("click", async () => { try { await api(`/turnos/${S.editing.id}`, { method: "DELETE" }); close(); toast("Turno eliminado"); load(); } catch (err) { $("#fErr").textContent = err.message; } });
+
+  // Autocompletar pacientes que ya vinieron
+  let timer, known = [];
+  F.nombre.addEventListener("input", () => {
+    clearTimeout(timer);
+    const hit = known.find((p) => p.nombre === F.nombre.value);
+    if (hit && !F.tel.value) F.tel.value = hit.telefono_raw;
+    timer = setTimeout(async () => {
+      if (F.nombre.value.trim().length < 2) return;
+      try { known = (await api(`/pacientes?q=${encodeURIComponent(F.nombre.value.trim())}`)).pacientes; $("#pac").innerHTML = known.map((p) => `<option value="${esc(p.nombre)}">${esc(p.telefono_raw)}</option>`).join(""); } catch {}
+    }, 220);
+  });
+
+  // ---------- arranque ----------
+  async function start() {
+    S.info = await api("/estado"); S.hoy = S.info.hoy || argToday(); S.cur = S.hoy;
+    $("#modo").textContent = S.info.modo === "automatico" ? "Recordatorios automáticos" : "Recordatorios asistidos";
+    $("#gcal").classList.toggle("hide", !S.info.googleSync || S.info.google);
+    $("#demo").classList.toggle("hide", !S.demo);
+    show("app"); S.scrollToday = true; load();
+  }
+
+  (async () => {
+    if (location.protocol === "file:" || location.hash === "#demo") S.demo = true;
+    else {
+      try {
+        const r = await fetch("/api/estado", { credentials: "same-origin" });
+        if (r.status === 401) return show("login");
+        if (!(r.headers.get("content-type") || "").includes("json")) S.demo = true;
+      } catch { S.demo = true; }
+    }
+    start().catch(() => {});
+  })();
+}
+</script>
+</body>
+</html>

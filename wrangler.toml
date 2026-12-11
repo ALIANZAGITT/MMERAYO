@@ -1,0 +1,45 @@
+name = "mmerayo"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+# La web pública (web/index.html) y el panel (web/admin/) se sirven desde acá.
+[assets]
+directory = "./web"
+binding = "ASSETS"
+
+# Corre una vez por hora. En modo asistido solo actúa a la hora DIGEST_HOUR (hora de Argentina).
+[triggers]
+crons = ["0 * * * *"]
+
+# Base de datos de turnos (gratis). Cloudflare la crea sola en el primer deploy,
+# y las tablas se crean solas la primera vez que se usa.
+[[d1_databases]]
+binding = "DB"
+database_name = "mauro-turnos"
+
+# Mail a Mauro con Cloudflare Email Routing (gratis). Su mail tiene que estar verificado como destino.
+# Activar cuando el dominio esté en Cloudflare con Email Routing (en la prueba queda apagado):
+# [[send_email]]
+# name = "EMAIL"
+# destination_address = "mauromerayo@hotmail.com"
+
+[vars]
+MODE = "asistido"                       # "asistido" (gratis) o "automatico" (Meta cobra por mensaje)
+DIGEST_HOUR = "18"                      # hora del mail diario, en Argentina
+REMINDER_HOURS = "24"                   # modo automático: cuántas horas antes
+DURACION = "45"                         # duración por defecto de un turno, en minutos
+SITE_URL = "https://TUDOMINIO.com.ar"
+MAURO_EMAIL = "mauromerayo@hotmail.com"
+FROM_EMAIL = "turnos@TUDOMINIO.com.ar"
+NOMBRE_PRO = "el Lic. Mauro Merayo"
+DIRECCION = "el consultorio"            # se usa en el mensaje para turnos presenciales
+GCAL_SYNC = "false"                     # "true" para copiar los turnos a su Google Calendar
+CALENDAR_ID = "primary"
+WA_TEMPLATE = "recordatorio_turno"
+WA_LANG = "es_AR"
+
+# Secretos (se cargan con `npx wrangler secret put NOMBRE`, no van en este archivo):
+#   ADMIN_PASSWORD   contraseña del panel de Mauro
+#   SESSION_SECRET   opcional: si no está, el sistema genera una sola
+#   Opcional Google: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+#   Opcional WhatsApp automático: WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, WA_VERIFY_TOKEN
