@@ -80,7 +80,7 @@ async function api(req, env, ctx, url) {
   if (path === "/login" && m === "POST") return login(req, env);
   if (path === "/logout" && m === "POST") return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
   if (!(await isAuthed(req, env))) return json({ error: "Sesión vencida. Volvé a entrar." }, 401);
-  if (m !== "GET" && !(req.headers.get("content-type") || "").includes("application/json") && !path.endsWith("/recordado")) {
+  if (m !== "GET" && !(req.headers.get("content-type") || "").includes("application/json") && !path.endsWith("/recordado") && !path.endsWith("/enviar")) {
     return json({ error: "Formato inválido." }, 415);
   }
 
@@ -88,6 +88,7 @@ async function api(req, env, ctx, url) {
     return json({
       modo: (env.MODE || "asistido").toLowerCase(), google: !!(await kv(env).get("google_refresh_token")),
       googleSync: env.GCAL_SYNC === "true", hoy: argDate(new Date()), duracion: Number(env.DURACION || 45),
+      whatsapp: !!(env.WA_TOKEN && env.WA_PHONE_ID),
     });
   }
 
@@ -123,12 +124,16 @@ async function api(req, env, ctx, url) {
     return json({ turno: withLinks(row, env) }, 201);
   }
 
-  const one = path.match(/^\/turnos\/([\w-]+)(\/recordado)?$/);
+  const one = path.match(/^\/turnos\/([\w-]+)(?:(\/recordado)|(\/enviar))?$/);
   if (one) {
     const id = one[1];
     const cur = await env.DB.prepare("SELECT * FROM turnos WHERE id = ?").bind(id).first();
     if (!cur) return json({ error: "Ese turno ya no existe." }, 404);
 
+    if (one[3] && m === "POST") {
+      const out = await sendWhatsApp(env, cur);
+      return out.ok ? json({ ok: true }) : json({ error: out.error }, 502);
+    }
     if (one[2] && m === "POST") {
       await env.DB.prepare("UPDATE turnos SET recordatorio_at = ?, actualizado_at = ? WHERE id = ?").bind(new Date().toISOString(), new Date().toISOString(), id).run();
       return json({ ok: true });
@@ -246,14 +251,30 @@ async function runAutomatic(env, now) {
     "SELECT * FROM turnos WHERE inicio >= ? AND inicio < ? AND estado = 'pendiente' AND recordatorio_at IS NULL ORDER BY inicio",
   ).bind(argLocal(now, 1), argLocal(now, lead + 1)).all();
   for (const r of results) {
-    const t = rowToTurno(r, env);
-    const res = await fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
-      method: "POST", headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify(templatePayload(t, env)),
-    });
-    if (res.ok) await env.DB.prepare("UPDATE turnos SET recordatorio_at = ? WHERE id = ?").bind(new Date().toISOString(), r.id).run();
-    else console.error("WhatsApp rechazó el envío", r.telefono, await res.text());
+    const out = await sendWhatsApp(env, r);
+    if (!out.ok) console.error("WhatsApp rechazó el envío", r.telefono, out.error);
   }
+}
+
+// Manda la plantilla de recordatorio a un turno y lo marca como enviado
+async function sendWhatsApp(env, r) {
+  if (!env.WA_TOKEN || !env.WA_PHONE_ID) return { ok: false, error: "Falta conectar WhatsApp (WA_TOKEN y WA_PHONE_ID)." };
+  const send = (to) => fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
+    method: "POST", headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(templatePayload({ ...rowToTurno(r, env), phone: to }, env)),
+  });
+  let res = await send(r.telefono);
+  // Argentina: según la cuenta, WhatsApp espera el número con o sin el 9 después del 54. Si falla, prueba el otro formato.
+  if (!res.ok && r.telefono.startsWith("549")) {
+    const alt = await send("54" + r.telefono.slice(3));
+    if (alt.ok) res = alt;
+  }
+  if (!res.ok) {
+    const j = await res.json().catch(() => ({}));
+    return { ok: false, error: j.error?.error_data?.details || j.error?.message || `WhatsApp respondió ${res.status}` };
+  }
+  await env.DB.prepare("UPDATE turnos SET recordatorio_at = ? WHERE id = ?").bind(new Date().toISOString(), r.id).run();
+  return { ok: true };
 }
 
 async function whatsappWebhook(req, env, url) {

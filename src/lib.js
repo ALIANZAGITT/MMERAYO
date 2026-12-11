@@ -123,6 +123,10 @@ export function mime({ from, to, subject, html, domain }) {
 
 // Plantilla de WhatsApp (modo automático)
 export function templatePayload(t, env = {}) {
+  // Plantilla de prueba de Meta (sin variables): sirve para probar la conexión antes de aprobar la propia
+  if ((env.WA_TEMPLATE || "") === "hello_world") {
+    return { messaging_product: "whatsapp", to: t.phone, type: "template", template: { name: "hello_world", language: { code: "en_US" } } };
+  }
   return {
     messaging_product: "whatsapp", to: t.phone, type: "template",
     template: {

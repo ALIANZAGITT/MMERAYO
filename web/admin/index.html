@@ -253,6 +253,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const id = (path.match(/^\/turnos\/([\w-]+)/) || [])[1];
     if (m === "POST" && path === "/turnos") { const t = { id: "n" + Date.now(), ...body, telefono: "549" + String(body.telefono).replace(/\D/g, "").slice(-10), telefono_raw: body.telefono, estado: "pendiente" }; DEMO.push(t); return { turno: withWa(t) }; }
     const t = DEMO.find((x) => x.id === id);
+    if (path.endsWith("/enviar")) { t.recordatorio_at = new Date().toISOString(); return { ok: true }; }
     if (path.endsWith("/recordado")) { t.recordatorio_at = new Date().toISOString(); return { ok: true }; }
     if (m === "PUT") { Object.assign(t, body, body.telefono ? { telefono_raw: body.telefono } : {}); return { turno: withWa(t) }; }
     if (m === "DELETE") { DEMO.splice(DEMO.indexOf(t), 1); return { ok: true }; }
@@ -327,7 +328,8 @@ button,input,select,textarea{font:inherit;color:inherit}
           <div class="nm">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado])}</span></div>
           <div class="dt">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · WhatsApp ${esc(t.telefono_raw)}</div>
           <div class="act">${d === tm && !auto ? `<a class="btn wa" href="${esc(t.wa)}" target="_blank" rel="noopener" data-rec="${esc(t.id)}"><svg width="18" height="18"><use href="#wa"/></svg>Enviar recordatorio</a>` : ""}
-            ${t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado</span>` : d === tm && auto ? `<span class="dt">Se envía solo</span>` : ""}
+            ${auto ? `<button class="btn wa" data-send="${esc(t.id)}"><svg width="18" height="18"><use href="#wa"/></svg>${t.recordatorio_at ? "Reenviar" : "Enviar ahora"}</button>` : ""}
+            ${t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado</span>` : d === tm && auto ? `<span class="dt">Se envía solo 24 h antes</span>` : ""}
             <button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button><button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></article>`).join("") || `<p class="empty">No hay turnos.</p>`); };
       v.innerHTML = `<div class="rem"><p class="hint">${auto ? "Los recordatorios salen solos por WhatsApp 24 h antes. Cuando el paciente responde, el estado cambia acá." : "Tocá “Enviar recordatorio”: se abre el chat del paciente en tu WhatsApp con el mensaje ya escrito, y queda marcado como enviado."}</p>
         ${sec(tm, "Mañana")}${sec(S.hoy, "Hoy")}</div>`;
@@ -347,6 +349,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     const t = e.target.closest("[data-id],[data-edit]"); if (t) return openForm(S.turnos.find((x) => x.id === (t.dataset.id || t.dataset.edit)));
     const add = e.target.closest("[data-day]"); if (add) return openForm(null, add.dataset.day);
     const go = e.target.closest("[data-go]"); if (go) { S.cur = go.dataset.go; S.view = "semana"; return load(); }
+    const snd = e.target.closest("[data-send]");
+    if (snd) { snd.disabled = true; try { await api(`/turnos/${snd.dataset.send}/enviar`, { method: "POST" }); toast("Recordatorio enviado por WhatsApp"); load(); } catch (err) { snd.disabled = false; toast(err.message); } return; }
     const rec = e.target.closest("[data-rec]"); if (rec) { api(`/turnos/${rec.dataset.rec}/recordado`, { method: "POST" }).then(load).catch(() => {}); return; }
     const est = e.target.closest("[data-est]");
     if (est) { try { await api(`/turnos/${est.dataset.tid}`, { method: "PUT", body: JSON.stringify({ estado: est.dataset.est }) }); toast("Estado actualizado"); load(); } catch (err) { toast(err.message); } }
