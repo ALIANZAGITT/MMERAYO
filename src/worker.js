@@ -31,6 +31,7 @@ const SCHEMA = [
     tipo TEXT NOT NULL, texto TEXT NOT NULL DEFAULT '', recibido_at TEXT NOT NULL, leido INTEGER NOT NULL DEFAULT 0, wa_id TEXT UNIQUE)`,
   `CREATE INDEX IF NOT EXISTS idx_mensajes_turno ON mensajes (turno_id)`,
   `CREATE INDEX IF NOT EXISTS idx_mensajes_leido ON mensajes (leido)`,
+  `CREATE TABLE IF NOT EXISTS clics (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
@@ -82,6 +83,7 @@ async function api(req, env, ctx, url) {
   const m = req.method;
 
   if (path === "/login" && m === "POST") return login(req, env);
+  if (path === "/clic" && m === "POST") return registrarClic(req, env);
   if (path === "/logout" && m === "POST") return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
   if (!(await isAuthed(req, env))) return json({ error: "Sesión vencida. Volvé a entrar." }, 401);
   if (m !== "GET" && !(req.headers.get("content-type") || "").includes("application/json") && !path.endsWith("/recordado") && !path.endsWith("/enviar")) {
@@ -94,6 +96,7 @@ async function api(req, env, ctx, url) {
       googleSync: env.GCAL_SYNC === "true", hoy: argDate(new Date()), duracion: Number(env.DURACION || 45),
       whatsapp: !!(env.WA_TOKEN && env.WA_PHONE_ID),
       nuevos: (await env.DB.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE leido = 0").first())?.n || 0,
+      clics: await resumenClics(env),
     });
   }
 
@@ -199,6 +202,25 @@ async function findConflict(env, t, exceptId = "") {
     "SELECT id,nombre,inicio,duracion FROM turnos WHERE inicio >= ? AND inicio < ? AND estado != 'cancelado' AND id != ?",
   ).bind(day, day + "T99", exceptId).all();
   return results.find((o) => overlaps(t, o)) || null;
+}
+
+// ================= clics a WhatsApp desde la web =================
+// Solo cuenta cuántas veces por día se toca un botón de WhatsApp y en qué sección. No guarda datos de la persona.
+async function registrarClic(req, env) {
+  const ua = req.headers.get("user-agent") || "";
+  if (/bot|crawl|spider|preview|facebookexternalhit|whatsapp/i.test(ua)) return new Response(null, { status: 204 });
+  const { origen } = await req.json().catch(() => ({}));
+  const o = String(origen || "web").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "web";
+  await env.DB.prepare("INSERT INTO clics (dia, origen, n) VALUES (?, ?, 1) ON CONFLICT(dia, origen) DO UPDATE SET n = n + 1").bind(argDate(new Date()), o).run();
+  return new Response(null, { status: 204 });
+}
+
+async function resumenClics(env) {
+  const hoy = argDate(new Date());
+  const r = await env.DB.prepare(
+    `SELECT COALESCE(SUM(CASE WHEN dia = ? THEN n END),0) AS hoy, COALESCE(SUM(CASE WHEN dia >= ? THEN n END),0) AS semana, COALESCE(SUM(CASE WHEN dia >= ? THEN n END),0) AS mes FROM clics WHERE dia >= ?`,
+  ).bind(hoy, argDate(new Date(), -6), argDate(new Date(), -29), argDate(new Date(), -29)).first();
+  return { hoy: r?.hoy || 0, semana: r?.semana || 0, mes: r?.mes || 0 };
 }
 
 // ================= sesión =================

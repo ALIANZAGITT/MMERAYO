@@ -275,7 +275,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (path.startsWith("/mensajes/leidos")) { const b = opt.body ? JSON.parse(opt.body) : {}; DEMO_MSGS.forEach((m) => { if (b.turno ? m.turno_id === b.turno : b.ids ? b.ids.includes(m.id) : true) m.leido = 1; }); return { ok: true }; }
     if (path.startsWith("/mensajes")) { const q = new URLSearchParams(path.split("?")[1] || ""); const list = q.get("turno") ? demoMsgs((m) => m.turno_id === q.get("turno")) : demoMsgs(() => true).sort((a, b) => a.leido - b.leido || b.recibido_at.localeCompare(a.recibido_at)); return { mensajes: list, nuevos: DEMO_MSGS.filter((m) => !m.leido).length }; }
     const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : {};
-    if (path === "/estado") return { nuevos: DEMO_MSGS.filter((m) => !m.leido).length, modo: "automatico", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
+    if (path === "/estado") return { clics: { hoy: 3, semana: 17, mes: 64 }, nuevos: DEMO_MSGS.filter((m) => !m.leido).length, modo: "automatico", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
     if (path.startsWith("/turnos?")) { const q = new URLSearchParams(path.split("?")[1]); return { turnos: DEMO.filter((t) => t.inicio >= q.get("desde") && t.inicio < q.get("hasta") + "T99").sort((a, b) => a.inicio.localeCompare(b.inicio)).map((t) => ({ ...withWa(t), msg_nuevos: DEMO_MSGS.filter((m) => m.turno_id === t.id && !m.leido).length })) }; }
     if (path.startsWith("/pacientes")) { const q = decodeURIComponent(path.split("q=")[1] || "").toLowerCase(); const seen = new Map(); DEMO.forEach((t) => t.nombre.toLowerCase().includes(q) && seen.set(t.telefono, { nombre: t.nombre, telefono_raw: t.telefono_raw })); return { pacientes: [...seen.values()].slice(0, 8) }; }
     const id = (path.match(/^\/turnos\/([\w-]+)/) || [])[1];
@@ -325,7 +325,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     const tm = addDays(S.hoy, 1);
     const falta = act.filter((t) => t.inicio.startsWith(tm) && !t.recordatorio_at).length;
     $("#stats").innerHTML = `<span><b>${scope.length}</b> ${scope.length === 1 ? "turno" : "turnos"} ${S.view === "mes" ? "en el mes" : S.view === "semana" ? "en la semana" : "hoy y mañana"}</span><span><b>${conf}</b> confirmados</span>` +
-      (S.info.modo !== "automatico" ? `<span><b>${falta}</b> recordatorios de mañana sin mandar</span>` : "");
+      (S.info.modo !== "automatico" ? `<span><b>${falta}</b> recordatorios de mañana sin mandar</span>` : "") +
+      (S.info.clics ? `<span title="Veces que tocaron un botón de WhatsApp en la web">📲 Consultas desde la web: <b>${Number(S.info.clics.semana)}</b> esta semana · <b>${Number(S.info.clics.mes)}</b> en 30 días</span>` : "");
   }
 
   const card = (t) => `<button class="t ${esc(t.estado)}" style="--c:${COL[t.estado] || "var(--gray)"}" data-id="${esc(t.id)}">
