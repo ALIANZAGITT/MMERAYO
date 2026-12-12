@@ -35,7 +35,7 @@
    LAYOUT: contenedor centrado, tarjetas redondeadas con sombra suave, secciones con título centrado. */
 :root{color-scheme:light;
 --page:light-dark(#e9f4f6,#081a22);--bg:light-dark(#f7fbfc,#0c222c);--card:light-dark(#ffffff,#112d39);--ink:light-dark(#0e2a3a,#e6f2f5);--mute:light-dark(#587180,#a3bcc7);
---teal:light-dark(#1f7f95,#6cc3d5);--teal2:light-dark(#3aa3b5,#4fb0c2);--wash:light-dark(#dcEEF2,#173b48);--line:light-dark(#e1edf0,#1d3d4a);--deep:#0e2a3a}
+--teal:light-dark(#1f7f95,#6cc3d5);--teal2:light-dark(#3aa3b5,#4fb0c2);--wash:light-dark(#dcEEF2,#173b48);--line:light-dark(#e1edf0,#1d3d4a);--deep:#0e2a3a;--warm:#e9a25a;--warm-soft:#fbe8cf}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
@@ -62,7 +62,8 @@ html.js [data-r].in{opacity:1;transform:none}
 <div class="shell">
 
 <style>
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:16px clamp(16px,4vw,56px);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:16px clamp(16px,4vw,56px);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);transition:padding .25s,background .25s,box-shadow .25s}
+.top.chica{padding-block:8px;background:color-mix(in srgb,var(--bg) 72%,transparent);box-shadow:0 8px 24px -18px rgba(14,42,58,.35)}.top.chica .logo i{width:36px;height:36px}.logo i{transition:width .25s,height .25s}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);margin-right:auto}
 .logo i{width:42px;height:42px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;flex:none}.logo i svg{width:36px;height:36px}
 .logo b{display:block;font:600 16px/1.1 Outfit,sans-serif;letter-spacing:.02em}.logo small{font:500 11px Outfit,sans-serif;color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
@@ -81,9 +82,10 @@ html.js [data-r].in{opacity:1;transform:none}
 .hero{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(55% 65% at 78% 55%,#cfe6ec,transparent 70%),linear-gradient(115deg,#f4fafb 0%,#e3f1f4 60%,#d3e9ee 100%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:24px;color:#0e2a3a;padding:clamp(28px,4vw,56px) clamp(20px,5vw,72px) clamp(20px,3vw,32px)}
 .hero .txt{align-self:center;padding:24px 0 32px}
 .tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.8);font:600 12px Outfit,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1f7f95}
-.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#3aa3b5}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 4px rgba(233,162,90,.22)}
 .hero h1{font-size:clamp(44px,6.4vw,86px);line-height:.98;font-weight:700;letter-spacing:-.03em;margin:18px 0 12px;color:#0e2a3a}
 .claim{font:500 clamp(22px,2.4vw,30px)/1.2 Outfit,sans-serif;color:#1f7f95;margin:0}
+.claim mark,.quote mark{background:linear-gradient(transparent 62%,var(--warm-soft) 62%);color:inherit;padding:0 2px}
 .lead{font-size:18px;color:#45606e;max-width:28em;margin:18px 0 26px}
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
 .ctas .btn{min-height:52px;padding:0 24px;font-size:16px;background:#0e2a3a}
@@ -127,7 +129,7 @@ html.js [data-r].in{opacity:1;transform:none}
   <div class="txt">
     <span class="tag">Lic. en Nutrición · Nutrición deportiva</span>
     <h1>Mauro Merayo</h1>
-    <p class="claim">Planes para rendir más, sin dietas imposibles.</p>
+    <p class="claim">Planes para rendir más, <mark>sin dietas imposibles.</mark></p>
     <p class="lead">Acompaño a deportistas y personas activas con un plan hecho a su medida: más energía para entrenar, mejor recuperación y una composición corporal acorde a tu objetivo.</p>
     <div class="ctas"><a class="btn wa" data-msg="Hola Mauro, quiero pedir un turno." href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Pedir turno por WhatsApp</a><a class="btn alt" href="#metodo">Conocé mi método</a></div>
     <ul class="mini">
@@ -230,7 +232,8 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 .idt{max-width:1100px;margin:0 auto}
 .idg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .idc{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 30px -26px rgba(14,42,58,.4)}
-.idc i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--wash);color:var(--teal);display:grid;place-items:center;font:600 14px Outfit,sans-serif;font-style:normal}
+.idc i{flex:none;width:44px;height:44px;border-radius:14px;background:var(--wash);color:var(--teal);display:grid;place-items:center;transition:background .25s,color .25s}.idc i svg{width:22px;height:22px}
+.idc{transition:transform .25s,box-shadow .25s,border-color .25s}.idc:hover{transform:translateY(-3px);border-color:#cfe5ea;box-shadow:0 18px 34px -24px rgba(14,42,58,.45)}.idc:hover i{background:var(--warm-soft);color:#b8742f}
 .idc h3{font-size:16px;line-height:1.3}.idc p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .quote{text-align:center;margin:44px auto 0;max-width:36em}
 .quote p{font:500 clamp(19px,2.2vw,23px)/1.4 Outfit,sans-serif;color:var(--ink);margin:0 0 20px}
@@ -241,19 +244,19 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
   <h2 data-r>¿Te pasa alguna de estas?</h2>
   <p class="sub" data-r>Son las consultas que más escucho de quienes entrenan.</p>
   <div class="idg">
-    <div class="idc" data-r style="--d:0.00s"><i>✓</i><div><h3>Entrenás, pero no ves resultados</h3><p>Le ponés ganas al gimnasio o a la cancha y el cuerpo no acompaña.</p></div></div>
-    <div class="idc" data-r style="--d:0.08s"><i>✓</i><div><h3>Te falta energía para entrenar</h3><p>Llegás cansado o te quedás sin nafta a mitad del entrenamiento.</p></div></div>
-    <div class="idc" data-r style="--d:0.16s"><i>✓</i><div><h3>No sabés qué comer antes y después</h3><p>Ni cuánto, ni a qué hora, según tu deporte y tu horario.</p></div></div>
-    <div class="idc" data-r style="--d:0.24s"><i>✓</i><div><h3>Querés ganar músculo sin sumar grasa</h3><p>O bajar grasa sin perder fuerza ni rendimiento.</p></div></div>
-    <div class="idc" data-r style="--d:0.00s"><i>✓</i><div><h3>Se viene una competencia</h3><p>Y no sabés cómo prepararte los días previos ni el día de la prueba.</p></div></div>
-    <div class="idc" data-r style="--d:0.08s"><i>✓</i><div><h3>Comés a las apuradas</h3><p>Entre el trabajo y el entrenamiento, terminás comiendo lo que hay.</p></div></div>
+    <div class="idc" data-r style="--d:0.00s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><div><h3>Entrenás, pero no ves resultados</h3><p>Le ponés ganas al gimnasio o a la cancha y el cuerpo no acompaña.</p></div></div>
+    <div class="idc" data-r style="--d:0.08s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4"/></svg></i><div><h3>Te falta energía para entrenar</h3><p>Llegás cansado o te quedás sin nafta a mitad del entrenamiento.</p></div></div>
+    <div class="idc" data-r style="--d:0.16s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></i><div><h3>No sabés qué comer antes y después</h3><p>Ni cuánto, ni a qué hora, según tu deporte y tu horario.</p></div></div>
+    <div class="idc" data-r style="--d:0.24s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg></i><div><h3>Querés ganar músculo sin sumar grasa</h3><p>O bajar grasa sin perder fuerza ni rendimiento.</p></div></div>
+    <div class="idc" data-r style="--d:0.00s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M8.5 9.8 6 2h4l2 5 2-5h4l-2.5 7.8M12 12.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3Z"/></svg></i><div><h3>Se viene una competencia</h3><p>Y no sabés cómo prepararte los días previos ni el día de la prueba.</p></div></div>
+    <div class="idc" data-r style="--d:0.08s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v9M4 2v5a3 3 0 0 0 6 0V2M7 11v11M17 2c-2 2-3 5-3 8h3v12"/></svg></i><div><h3>Comés a las apuradas</h3><p>Entre el trabajo y el entrenamiento, terminás comiendo lo que hay.</p></div></div>
   </div>
-  <div class="quote"><p>Si te identificaste con alguna, <b>armemos juntos un plan que puedas sostener.</b></p><a class="btn wa" data-msg="Hola Mauro, me identifiqué con lo que contás en la web y quiero pedir un turno." href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Quiero mi plan</a></div>
+  <div class="quote"><p>Si te identificaste con alguna, <b><mark>armemos juntos un plan</mark> que puedas sostener.</b></p><a class="btn wa" data-msg="Hola Mauro, me identifiqué con lo que contás en la web y quiero pedir un turno." href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Quiero mi plan</a></div>
 </div></section>
 
 <style>
 /* Escena que avanza con el scroll: video (clip-scroll.mp4) o, mientras no haya, un dibujo de ruta en movimiento */
-.ride{position:relative;height:280vh;background:#0e2a3a}
+.ride{position:relative;height:225vh;background:#0e2a3a}
 .ride .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .ride canvas,.ride video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ride video{opacity:0;transition:opacity .4s}.ride.hasvid video{opacity:1}.ride.hasvid canvas{display:none}
@@ -268,7 +271,7 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 .ride .end p{margin:0;font:500 clamp(17px,2.4vw,22px)/1.35 Outfit,sans-serif;max-width:24em;text-shadow:0 2px 14px rgba(0,0,0,.4)}
 .ride .end .btn{background:#fff;color:#0e2a3a}.ride .end .btn:hover{background:#e3f1f4}
 .ride .prog{position:absolute;right:clamp(14px,3vw,36px);top:50%;width:3px;height:120px;margin-top:-60px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
-.ride .prog i{display:block;width:100%;height:calc(var(--p,0)*100%);background:#fff}
+.ride .prog i{display:block;width:100%;height:calc(var(--p,0)*100%);background:var(--warm)}
 .ride .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:500 12px Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.ride{height:auto}.ride .stage{position:relative;height:80vh}.ride .ph{opacity:1;transform:none}.ride .ph::before{height:1.1em}.ride .end{opacity:1;transform:none;pointer-events:auto}.ride .hint,.ride .prog{display:none}}
 </style>
@@ -327,7 +330,8 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 .dep{background:var(--card);border-block:1px solid var(--line)}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1100px;margin:0 auto}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center}
-.ic{width:60px;height:60px;margin:0 auto 16px;border-radius:18px;background:var(--wash);color:var(--teal);display:grid;place-items:center}.ic svg{width:28px;height:28px}
+.card{transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -28px rgba(14,42,58,.5)}.card:hover .ic{background:var(--warm-soft);color:#b8742f}
+.ic{transition:background .25s,color .25s;width:60px;height:60px;margin:0 auto 16px;border-radius:18px;background:var(--wash);color:var(--teal);display:grid;place-items:center}.ic svg{width:28px;height:28px}
 .card p{color:var(--mute);margin:8px 0 0;font-size:15px}
 .reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:880px;margin:44px auto 0}
 .clip{position:relative;aspect-ratio:3/4.2;border-radius:22px;overflow:hidden;background:#0e2a3a;color:#fff;transform:translateY(calc((.5 - var(--p,.5))*var(--sp,40px)))}
@@ -427,6 +431,8 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 
 <style>
 .ubi{background:var(--card);border-top:1px solid var(--line)}
+#metodo{background:linear-gradient(180deg,var(--page),var(--bg) 85%)}
+#identificas{background:radial-gradient(60% 50% at 100% 0%,rgba(233,162,90,.10),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(58,163,181,.10),transparent 70%)}
 .ubiG{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;max-width:1100px;margin:0 auto}
 .map{position:relative;min-height:380px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#e3f1f4}
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -478,6 +484,7 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 .legal{max-width:1040px;margin:44px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;color:#7fb3c0}
 @media(max-width:820px){.fgrid{grid-template-columns:1fr}}
 .fab{opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s;position:fixed;right:18px;bottom:18px;z-index:20;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}.fab svg{width:30px;height:30px}.fab.show{opacity:1;pointer-events:auto;transform:none}
+@media(max-width:600px){.fab{width:50px;height:50px;right:14px;bottom:14px}}
 </style>
 <footer class="foot" id="contacto">
   <div class="fgrid">
@@ -511,7 +518,9 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
     go.href = "https://www.google.com/maps";
   }
   const fab = document.querySelector(".fab");
-  const onScroll = () => fab.classList.toggle("show", scrollY > innerHeight * 0.8);
+  const top = document.querySelector(".top"); const ctaOn = new Set(); let ctaVis = 0;
+  if ("IntersectionObserver" in window) { const co = new IntersectionObserver((es) => { es.forEach((e) => { e.isIntersecting ? ctaOn.add(e.target) : ctaOn.delete(e.target); }); ctaVis = ctaOn.size; onScroll(); }, { threshold: 0.6 }); document.querySelectorAll(".btn.wa").forEach((b) => { if (!b.closest(".ride,.top")) co.observe(b); }); }
+  const onScroll = () => { fab.classList.toggle("show", scrollY > innerHeight * 0.8 && !ctaVis); top.classList.toggle("chica", scrollY > 40); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
   // Animaciones al bajar: cada bloque aparece cuando entra en pantalla
   const items = document.querySelectorAll("[data-r], .mani");
