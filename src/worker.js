@@ -343,11 +343,22 @@ async function runAutomatic(env, now) {
 // Manda la plantilla de recordatorio a un turno y lo marca como enviado
 async function sendWhatsApp(env, r) {
   if (!env.WA_TOKEN || !env.WA_PHONE_ID) return { ok: false, error: "Falta conectar WhatsApp (WA_TOKEN y WA_PHONE_ID)." };
-  const send = (to) => fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
-    method: "POST", headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(templatePayload({ ...rowToTurno(r, env), phone: to }, env)),
-  });
+  let sinBotones = false;
+  const send = (to) => {
+    const payload = templatePayload({ ...rowToTurno(r, env), phone: to }, env);
+    if (sinBotones && payload.template.components) payload.template.components = payload.template.components.filter((c) => c.type !== "button");
+    return fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
+      method: "POST", headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  };
   let res = await send(r.telefono);
+  // Si la plantilla no tiene botones de respuesta, Meta rechaza los parámetros de botón: reintenta sin ellos
+  if (!res.ok) {
+    const j = await res.clone().json().catch(() => ({}));
+    const msg = JSON.stringify(j.error || {});
+    if (/13200\d|button|parameter/i.test(msg)) { sinBotones = true; const r2 = await send(r.telefono); if (r2.ok || r2.status !== 400) res = r2; else sinBotones = false; }
+  }
   // Argentina: según la cuenta, WhatsApp espera el número con o sin el 9 después del 54. Si falla, prueba el otro formato.
   if (!res.ok && r.telefono.startsWith("549")) {
     const alt = await send("54" + r.telefono.slice(3));
