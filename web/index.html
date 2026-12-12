@@ -220,9 +220,48 @@ html.js .mani.in .words i{transform:scaleY(1)}
 </div></section>
 
 <style>
+/* Escena que avanza con el scroll: video (clip-scroll.mp4) o, mientras no haya, un dibujo de ruta en movimiento */
+.ride{position:relative;height:280vh;background:#0e2a3a}
+.ride .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
+.ride canvas,.ride video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ride video{opacity:0;transition:opacity .4s}.ride.hasvid video{opacity:1}.ride.hasvid canvas{display:none}
+.ride .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,42,58,.55),rgba(14,42,58,0) 38%,rgba(14,42,58,0) 60%,rgba(14,42,58,.7))}
+.ride .lines{position:absolute;left:clamp(18px,5vw,64px);right:56px;top:clamp(96px,16vh,170px);display:grid;gap:12px}
+.ride .ph{display:grid;grid-template-columns:3px auto;gap:14px;align-items:center;opacity:.16;transform:translateX(-6px);transition:opacity .45s,transform .45s}
+.ride .ph::before{content:"";height:0;background:#fff;border-radius:2px;transition:height .45s}
+.ride .ph span{font:600 clamp(26px,5.6vw,60px)/1.05 Outfit,sans-serif;letter-spacing:-.01em;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.ride .ph.on{opacity:1;transform:none}.ride .ph.on::before{height:1.1em}
+.ride .end{position:absolute;left:0;right:0;bottom:clamp(28px,7vh,64px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:0 20px;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;pointer-events:none}
+.ride .end.on{opacity:1;transform:none;pointer-events:auto}
+.ride .end p{margin:0;font:500 clamp(17px,2.4vw,22px)/1.35 Outfit,sans-serif;max-width:24em;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.ride .end .btn{background:#fff;color:#0e2a3a}.ride .end .btn:hover{background:#e3f1f4}
+.ride .prog{position:absolute;right:clamp(14px,3vw,36px);top:50%;width:3px;height:120px;margin-top:-60px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.ride .prog i{display:block;width:100%;height:calc(var(--p,0)*100%);background:#fff}
+.ride .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:500 12px Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){.ride{height:auto}.ride .stage{position:relative;height:80vh}.ride .ph{opacity:1;transform:none}.ride .ph::before{height:1.1em}.ride .end{opacity:1;transform:none;pointer-events:auto}.ride .hint,.ride .prog{display:none}}
+</style>
+<section class="ride" id="en-movimiento" aria-label="Entrenamiento y alimentación">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <video muted playsinline preload="auto" aria-hidden="true" data-src="clip-scroll.mp4"></video>
+    <div class="shade"></div>
+    <div class="lines">
+      <div class="ph"><span>Entrenás fuerte.</span></div>
+      <div class="ph"><span>Comés a las apuradas.</span></div>
+      <div class="ph"><span>Te quedás sin nafta.</span></div>
+      <div class="ph"><span>Cambiemos el combustible.</span></div>
+    </div>
+    <div class="end"><p>Un plan pensado para tu deporte, tus horarios y lo que te gusta comer.</p><a class="btn wa" data-msg="Hola Mauro, quiero empezar un plan de nutrición deportiva." href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Empezar mi plan</a></div>
+    <div class="prog" aria-hidden="true"><i></i></div>
+    <div class="hint" aria-hidden="true">Deslizá ↓</div>
+  </div>
+</section>
+
+<style>
 .about{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1040px;margin:0 auto}
 .portrait{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#e3f1f4,#bfdfe6);display:grid;place-items:center;color:#1f7f95}
-.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.portrait img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;transform:translateY(calc((var(--p,.5) - .5)*-12%)) scale(calc(1.14 - var(--p,.5)*.14))}
+.portrait{clip-path:inset(calc((1 - min(var(--p,1)*2.2,1))*14%) round 24px)}
 .portrait svg{width:34%;opacity:.7}
 .about h2{text-align:left}
 .about p{color:var(--mute);margin:16px 0 0}
@@ -235,7 +274,7 @@ html.js .mani.in .words i{transform:scaleY(1)}
 </style>
 <section class="sec" id="sobre-mi">
   <div class="about">
-    <div class="portrait" data-r style="--d:0.00s"><svg viewBox="0 0 48 48"><use href="#mm"/></svg><img src="mauro-retrato.jpg" alt="Lic. Mauro Juan Merayo" onerror="this.remove()"></div>
+    <div class="portrait" data-scroll><svg viewBox="0 0 48 48"><use href="#mm"/></svg><img src="mauro-retrato.jpg" alt="Lic. Mauro Juan Merayo" onerror="this.remove()"></div>
     <div>
       <h2>Hola, soy Mauro</h2>
       <p>Soy Mauro Juan Merayo, licenciado en Nutrición y especialista en nutrición deportiva. Trabajo con deportistas y personas activas que quieren rendir más, recuperarse mejor y llegar a su objetivo sin dietas imposibles.</p>
@@ -258,6 +297,17 @@ html.js .mani.in .words i{transform:scaleY(1)}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center}
 .ic{width:60px;height:60px;margin:0 auto 16px;border-radius:18px;background:var(--wash);color:var(--teal);display:grid;place-items:center}.ic svg{width:28px;height:28px}
 .card p{color:var(--mute);margin:8px 0 0;font-size:15px}
+.reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:880px;margin:44px auto 0}
+.clip{position:relative;aspect-ratio:3/4.2;border-radius:22px;overflow:hidden;background:#0e2a3a;color:#fff;transform:translateY(calc((.5 - var(--p,.5))*var(--sp,40px)))}
+.clip:nth-child(2){--sp:-30px}.clip:nth-child(3){--sp:70px}
+.clip video,.clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clip .ph2{position:absolute;inset:-20%;background:radial-gradient(60% 40% at 30% 30%,rgba(108,195,213,.55),transparent 70%),radial-gradient(50% 40% at 75% 70%,rgba(246,200,150,.45),transparent 70%),linear-gradient(160deg,#16485a,#0e2a3a);animation:drift2 9s ease-in-out infinite alternate}
+.clip:nth-child(2) .ph2{animation-delay:-3s}.clip:nth-child(3) .ph2{animation-delay:-6s}
+.clip .ph2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(255,255,255,.07) 46px 48px);transform:translateX(calc(var(--p,.5)*-120px))}
+@keyframes drift2{to{transform:translate(6%,-5%) scale(1.08)}}
+.clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 18px;background:linear-gradient(transparent,rgba(14,42,58,.85));font:600 18px Outfit,sans-serif}
+.clip figcaption small{display:block;font:400 13px "Nunito Sans",sans-serif;opacity:.85;margin-top:2px}
+@media(max-width:700px){.reel{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:68%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 6px;scrollbar-width:none}.clip{scroll-snap-align:center;transform:none}}
 @media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cards{grid-template-columns:1fr}}
 </style>
 <section class="sec dep" id="deportiva">
@@ -269,6 +319,11 @@ html.js .mani.in .words i{transform:scaleY(1)}
     <article class="card" data-r style="--d:0.16s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div><h3>Recuperación</h3><p>Proteínas, hidratación y descanso para volver a entrenar en forma.</p></article>
     <article class="card" data-r style="--d:0.24s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4M3 13l2-6h14l2 6v5H3v-5Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div><h3>Competencias y viajes</h3><p>Un plan para el día de la competencia, los findes y cuando viajás.</p></article>
   </div>
+  <div class="reel">
+    <figure class="clip" data-scroll style="margin:0"><div class="ph2"></div><video muted playsinline loop preload="none" data-src="clip-1.mp4" aria-hidden="true"></video><figcaption>En la consulta<small>Medidas, objetivos y tu rutina</small></figcaption></figure>
+    <figure class="clip" data-scroll style="margin:0"><div class="ph2"></div><video muted playsinline loop preload="none" data-src="clip-2.mp4" aria-hidden="true"></video><figcaption>En el entrenamiento<small>Energía para rendir y recuperarte</small></figcaption></figure>
+    <figure class="clip" data-scroll style="margin:0"><div class="ph2"></div><video muted playsinline loop preload="none" data-src="clip-3.mp4" aria-hidden="true"></video><figcaption>En tu día a día<small>Opciones reales para cada comida</small></figcaption></figure>
+  </div>
 </section>
 
 <style>
@@ -278,7 +333,7 @@ html.js .mani.in .words i{transform:scaleY(1)}
 .step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px}
 .step b{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);display:grid;place-items:center;font:500 16px Outfit,sans-serif}
 .step p{color:var(--mute);margin:4px 0 0;font-size:15px}
-.sheet{background:#fff;color:#0e2a3a;border-radius:22px;border:1px solid #e1edf0;box-shadow:0 30px 60px -36px rgba(14,42,58,.45);padding:24px;font-size:14px;transform:rotate(1.2deg)}
+.sheet{--rot:calc(4deg - var(--p,.5)*5.5deg);background:#fff;color:#0e2a3a;border-radius:22px;border:1px solid #e1edf0;box-shadow:0 30px 60px -36px rgba(14,42,58,.45);padding:24px;font-size:14px;transform:rotate(var(--rot)) translateY(calc((.5 - var(--p,.5))*40px))}
 .sheet .hd{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid #e1edf0}
 .sheet .hd b{font:600 15px Outfit,sans-serif}.sheet .hd span{font-size:12px;color:#587180}
 .sheet .obj{margin:14px 0;padding:10px 14px;border-radius:12px;background:#e3f1f4;color:#1f7f95;font:500 14px Outfit,sans-serif}
@@ -302,7 +357,7 @@ html.js .mani.in .words i{transform:scaleY(1)}
         <div class="step" data-r style="--d:0.24s"><b>4</b><div><h3>Seguimiento</h3><p>Control mensual para medir tu evolución y ajustar el plan. Te recuerdo cada turno por WhatsApp.</p></div></div>
       </div>
     </div>
-    <figure class="sheet" data-r style="margin:0" aria-label="Ejemplo de un plan de alimentación de Mauro">
+    <figure class="sheet" data-scroll style="margin:0" aria-label="Ejemplo de un plan de alimentación de Mauro">
       <div class="hd"><b>Lic. Mauro Juan Merayo</b><span>Plan de alimentación</span></div>
       <div class="obj">Objetivo: mejorar el aporte calórico y proteico con alimentos de buena calidad.</div>
       <div class="meal"><h4>Desayuno</h4><div><i>Opción 1</i>2 tostadas con huevos revueltos y queso untable.</div><div><i>Opción 2</i>Yogur natural con copos, frutos secos y fruta.</div></div>
@@ -447,6 +502,67 @@ html.js .mani.in .words i{transform:scaleY(1)}
     a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
   });
 }
+
+// ---- Movimiento con el scroll ----
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const items = [...document.querySelectorAll("[data-scroll]")];
+  const ride = document.getElementById("en-movimiento");
+  const stage = ride.querySelector(".stage"), cv = ride.querySelector("canvas"), vid = ride.querySelector("video");
+  const phs = [...ride.querySelectorAll(".ph")], end = ride.querySelector(".end"), hint = ride.querySelector(".hint");
+  let hasVid = false;
+  // Cargar videos solo si existen (si no, queda la animación de reemplazo)
+  const tryVideo = (v, onok) => { const src = v.dataset.src; fetch(src, { method: "HEAD" }).then((r) => { if (r.ok && (r.headers.get("content-type") || "").includes("video")) { v.src = src; onok && onok(); } }).catch(() => {}); };
+  tryVideo(vid, () => { vid.addEventListener("loadedmetadata", () => { hasVid = true; ride.classList.add("hasvid"); }, { once: true }); vid.load(); });
+  const clips = [...document.querySelectorAll(".clip video")];
+  if ("IntersectionObserver" in window) {
+    const vo = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting) { if (!v.dataset.tried) { v.dataset.tried = 1; tryVideo(v, () => { v.addEventListener("canplay", () => { v.previousElementSibling.style.display = "none"; if (!reduce) v.play().catch(() => {}); }, { once: true }); v.preload = "auto"; v.load(); }); } else if (v.src && !reduce) v.play().catch(() => {}); } else if (v.src) v.pause(); }), { threshold: 0.2 });
+    clips.forEach((v) => vo.observe(v));
+  }
+  // Dibujo de ruta en movimiento (reemplazo del video)
+  const ctx = cv.getContext("2d"); let W = 0, H = 0, dpr = 1;
+  const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  const draw = (p) => {
+    if (hasVid) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const tilt = Math.sin(p * Math.PI * 3) * 0.05, hz = H * (0.46 + Math.sin(p * Math.PI * 2) * 0.02), vx = W * (0.5 + Math.sin(p * Math.PI * 2.4) * 0.08);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(tilt); ctx.scale(1.2, 1.2); ctx.translate(-W / 2, -H / 2);
+    let g = ctx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#5fa9bb"); g.addColorStop(0.65, "#b9dbe0"); g.addColorStop(1, "#f7d9a8"); ctx.fillStyle = g; ctx.fillRect(-W, -H, W * 3, hz + H);
+    g = ctx.createRadialGradient(vx + W * 0.12, hz, 0, vx + W * 0.12, hz, W * 0.5); g.addColorStop(0, "rgba(255,236,200,.95)"); g.addColorStop(1, "rgba(255,236,200,0)"); ctx.fillStyle = g; ctx.fillRect(-W, -H, W * 3, hz + H);
+    g = ctx.createLinearGradient(0, hz, 0, H * 1.3); g.addColorStop(0, "#5f7f6f"); g.addColorStop(1, "#1f3a33"); ctx.fillStyle = g; ctx.fillRect(-W, hz, W * 3, H * 2);
+    // ruta
+    ctx.fillStyle = "#2b3a42"; ctx.beginPath(); ctx.moveTo(vx - 6, hz); ctx.lineTo(vx + 6, hz); ctx.lineTo(W * 1.25, H * 1.3); ctx.lineTo(-W * 0.25, H * 1.3); ctx.closePath(); ctx.fill();
+    // bordes y líneas que corren hacia vos
+    const off = (p * 26) % 1;
+    for (let k = 0; k < 14; k++) {
+      const z1 = 1 / (k + off + 0.6), z2 = 1 / (k + off + 1.05), y1 = hz + (H * 1.3 - hz) * z1, y2 = hz + (H * 1.3 - hz) * z2;
+      const x = (y, f) => vx + (f * W * 0.75) * ((y - hz) / (H * 1.3 - hz));
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.moveTo(x(y1, -0.02), y1); ctx.lineTo(x(y1, 0.02), y1); ctx.lineTo(x(y2, 0.02), y2); ctx.lineTo(x(y2, -0.02), y2); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3; [-1, 1].forEach((f) => { ctx.beginPath(); ctx.moveTo(vx + f * 5, hz); ctx.lineTo(vx + f * W * 0.66, H * 1.3); ctx.stroke(); });
+    // estelas de velocidad a los costados
+    for (let k = 0; k < 18; k++) { const a = (k * 97.3 + p * 900) % 100 / 100, side = k % 2 ? 1 : -1, r = 0.15 + a * 0.85, y = hz + (H - hz) * (0.1 + ((k * 37) % 70) / 100) * r; ctx.strokeStyle = "rgba(255,255,255," + (0.05 + a * 0.18) + ")"; ctx.lineWidth = 1 + a * 3; ctx.beginPath(); ctx.moveTo(vx + side * W * 0.35 * r, y - 20 * r); ctx.lineTo(vx + side * W * 0.9 * r, y - 50 * r); ctx.stroke(); }
+    ctx.restore();
+  };
+  let ticking = false;
+  const update = () => {
+    ticking = false; const vh = innerHeight;
+    items.forEach((el) => { const r = el.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); el.style.setProperty("--p", p.toFixed(3)); });
+    const r = ride.getBoundingClientRect(), total = r.height - vh, p = Math.min(1, Math.max(0, -r.top / total));
+    if (r.bottom > 0 && r.top < vh) {
+      stage.style.setProperty("--p", p.toFixed(3));
+      const n = Math.min(phs.length - 1, Math.floor(p * phs.length * 1.08));
+      phs.forEach((ph, k) => ph.classList.toggle("on", reduce || k <= n));
+      end.classList.toggle("on", reduce || p > 0.8); hint.style.opacity = p > 0.06 ? 0 : 0.75;
+      if (hasVid && vid.duration) { const t = p * (vid.duration - 0.05); if (Math.abs(vid.currentTime - t) > 0.03) vid.currentTime = t; }
+      draw(reduce ? 0.3 : p);
+    }
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  size(); update(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", () => { size(); update(); });
+  // iOS: desbloquear el video al primer toque para poder avanzarlo con el scroll
+  addEventListener("touchstart", () => { if (vid.src) vid.play().then(() => vid.pause()).catch(() => {}); }, { once: true, passive: true });
+})();
 </script>
 </body>
 </html>
