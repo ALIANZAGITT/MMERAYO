@@ -39,6 +39,7 @@ WA_TEMPLATE = "recordartorio"           # TEMPORAL: la de marketing ya aprobada.
 WA_LANG = "es_AR"
 MAURO_WHATSAPP = "5492804676970"        # a este número le llegan los avisos de pacientes que escriben o piden reprogramar
 AVISO_TEMPLATE = ""                     # poner "aviso_paciente" cuando Meta apruebe esa plantilla
+WA_WABA_ID = "1484147826425565"   # cuenta de WhatsApp Business "MMerayo"
 WA_PHONE_ID = "1493504217178949"          # línea Tuenti +54 9 3773 47-2507 (cuenta de WhatsApp "MMerayo" 1484147826425565)
 # Número de prueba de Meta, por si hace falta volver: "1480082158529555"
 

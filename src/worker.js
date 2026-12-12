@@ -63,9 +63,10 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
-      if (url.pathname.startsWith("/api/") || url.pathname === "/whatsapp" || url.pathname.startsWith("/oauth") || url.pathname === "/conectar") await ensureSchema(env);
+      if (url.pathname.startsWith("/api/") || url.pathname === "/whatsapp" || url.pathname.startsWith("/oauth") || url.pathname === "/conectar" || url.pathname === "/whatsapp-suscribir") await ensureSchema(env);
       if (url.pathname.startsWith("/api/")) return await api(req, env, ctx, url);
       if (url.pathname === "/whatsapp") return await whatsappWebhook(req, env, url);
+      if (url.pathname === "/whatsapp-suscribir") return (await isAuthed(req, env)) ? suscribirWaba(env) : Response.redirect(`${url.origin}/admin/`, 302);
       if (url.pathname === "/conectar") return (await isAuthed(req, env)) ? connectGoogle(env, url) : Response.redirect(`${url.origin}/admin/`, 302);
       if (url.pathname === "/oauth/callback") return await oauthCallback(env, url);
       if (url.pathname === "/admin") return Response.redirect(`${url.origin}/admin/`, 301);
@@ -533,4 +534,17 @@ async function gcalDelete(env, t, token) {
   if (!token) return;
   await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(env.CALENDAR_ID || "primary")}/events/${encodeURIComponent(t.gcal_id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
   await env.DB.prepare("UPDATE turnos SET gcal_id = NULL WHERE id = ?").bind(t.id).run().catch(() => {});
+}
+
+// Suscribe la cuenta de WhatsApp Business (WABA) a la app, para que Meta mande las respuestas de los pacientes al webhook
+async function suscribirWaba(env) {
+  const page = (titulo, texto, ok) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp</title><body style="font:17px system-ui,sans-serif;background:#e9f4f6;color:#0e2a3a;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px"><div style="background:#fff;border-radius:20px;padding:28px;max-width:460px"><h2 style="margin:0 0 10px">${ok ? "✅" : "⚠️"} ${titulo}</h2><p style="line-height:1.5">${texto}</p><a href="/admin/" style="color:#1f7f95;font-weight:600">Volver al panel</a></div>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  const waba = env.WA_WABA_ID;
+  if (!env.WA_TOKEN || !waba) return page("Falta configurar", "Faltan WA_TOKEN o WA_WABA_ID.", false);
+  const g = (method) => fetch(`https://graph.facebook.com/v21.0/${waba}/subscribed_apps`, { method, headers: { Authorization: `Bearer ${env.WA_TOKEN}` } }).then(async (r) => ({ ok: r.ok, j: await r.json().catch(() => ({})) }));
+  const post = await g("POST");
+  if (!post.ok) return page("No se pudo suscribir", esc(post.j.error?.message || "Error desconocido de Meta."), false);
+  const list = await g("GET");
+  const apps = (list.j.data || []).map((a) => esc(a.whatsapp_business_api_data?.name || a.name || a.id || "app")).join(", ");
+  return page("Listo", `La cuenta de WhatsApp quedó conectada a la app${apps ? ` (<b>${apps}</b>)` : ""}. Ahora las respuestas de los pacientes llegan al panel. Probá escribiendo "hola" a la línea del consultorio.`, true);
 }
