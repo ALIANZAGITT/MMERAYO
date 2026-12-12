@@ -90,8 +90,8 @@ html.js [data-r].in{opacity:1;transform:none}
 .ctas .btn.alt{background:#fff;color:#0e2a3a;box-shadow:0 2px 14px rgba(14,42,58,.1)}
 .mini{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;margin:22px 0 0;font:500 14px Outfit,sans-serif;color:#45606e}
 .mini li{display:flex;align-items:center;gap:6px}.mini svg{width:16px;height:16px;color:#1f7f95;flex:none}
-.pic{position:relative;min-height:540px;align-self:end}
-.pic .halo{position:absolute;left:50%;bottom:8%;width:min(440px,92%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 72%)}
+.pic{position:relative;min-height:540px;align-self:end;overflow:hidden;padding-top:8px}
+.pic .halo{position:absolute;left:50%;bottom:4%;width:min(440px,86%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 72%)}
 .pic .cut{position:absolute;left:50%;bottom:-2px;height:100%;max-width:100%;transform:translateX(-50%);object-fit:contain;object-position:bottom;animation:rise .9s ease both}
 .pic .sil{display:none;position:absolute;left:50%;bottom:-2px;height:92%;transform:translateX(-50%)}
 .pic.nofoto .sil{display:block}
@@ -99,7 +99,7 @@ html.js [data-r].in{opacity:1;transform:none}
 .pic.nofoto .cap{display:block}
 .chip{position:absolute;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 16px 34px -16px rgba(14,42,58,.4);font:600 15px/1.25 Outfit,sans-serif;color:#0e2a3a;display:flex;gap:10px;align-items:center;animation:bob 7s ease-in-out infinite}
 .chip svg{width:22px;height:22px;color:#1f7f95;flex:none}.chip small{display:block;font:400 13px "Nunito Sans",sans-serif;color:#587180}
-.chip.c1{left:0;top:26%}.chip.c2{right:0;top:58%;animation-delay:-3s}
+.chip.c1{left:4px;bottom:34%}.chip.c2{right:4px;bottom:12%;animation-delay:-3s}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,24px)}}
 .bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:16px;border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 40px -20px rgba(14,42,58,.4);position:relative;z-index:3}
@@ -119,7 +119,8 @@ html.js [data-r].in{opacity:1;transform:none}
   .mini{order:7;margin:16px 0 18px;font-size:13px}
   .bar{order:8;grid-template-columns:1fr}
   .chip{padding:9px 12px;font-size:13px;border-radius:13px}.chip small{font-size:11px}.chip svg{width:18px;height:18px}
-  .chip.c1{left:14px;top:16%}.chip.c2{right:14px;top:auto;bottom:16%}
+  .chip.c1{left:10px;bottom:30%}.chip.c2{right:10px;bottom:6%}
+  .pic .halo{width:min(290px,78%);bottom:0}
 }
 </style>
 <div class="heroWrap" id="inicio"><section class="hero">
