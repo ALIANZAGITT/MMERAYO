@@ -101,9 +101,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="demo hide" id="demo">Modo demostración: los turnos son de ejemplo y no se guardan.</div>
   <div class="tb">
     <div class="tabs" role="tablist">
-      <button role="tab" data-v="semana" aria-selected="true">Semana</button>
+      <button role="tab" data-v="dia" aria-selected="true">Hoy</button>
+      <button role="tab" data-v="semana" aria-selected="false">Semana</button>
       <button role="tab" data-v="mes" aria-selected="false">Mes</button>
-      <button role="tab" data-v="manana" aria-selected="false">Recordatorios</button>
+      <button role="tab" data-v="stats" aria-selected="false">Estadísticas</button>
     </div>
     <div class="nav"><button id="prev" aria-label="Anterior">‹</button><button id="hoy">Hoy</button><button id="next" aria-label="Siguiente">›</button><span class="lbl" id="lbl"></span></div>
   </div>
@@ -145,7 +146,45 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 
 <style>
+.dview{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.box{background:var(--bg);border-radius:18px;padding:18px;box-shadow:0 10px 30px -26px rgba(14,42,58,.5)}
+.box>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.box h2{font-size:19px}.box .sub2{color:var(--mute);font-size:14px}
+.next{display:flex;gap:12px;align-items:center;background:var(--wash);border-radius:14px;padding:12px 14px;margin-bottom:12px;flex-wrap:wrap}
+.next b{font:600 22px Outfit,sans-serif;color:var(--teal)}.next span{color:var(--ink)}
+.tl{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 14px;padding:14px 4px;border-top:1px solid var(--line)}
+.tl:first-of-type{border-top:0}
+.tl .hh{font:600 22px/1.1 Outfit,sans-serif;color:var(--teal)}.tl .hh small{display:block;font:400 13px "Nunito Sans",sans-serif;color:var(--mute);margin-top:3px}
+.tl .who2{font:600 17px Outfit,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tl .meta{color:var(--mute);font-size:14px}
+.tl .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tl .act .btn{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.tl.past{opacity:.6}.tl.now{background:color-mix(in srgb,var(--teal) 7%,transparent);border-radius:12px}
+.tl.cancelado .who2{text-decoration:line-through;opacity:.6}
+.nlist{display:grid;gap:10px}
+.alert{border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:6px;border:1px solid var(--line);background:var(--soft)}
+.alert.warn2{border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 10%,var(--bg))}
+.alert.ok2{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.alert b{font:600 15px Outfit,sans-serif}.alert .btn{min-height:34px;padding:0 12px;font-size:13px;justify-self:start}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.kpi b{display:block;font:600 22px Outfit,sans-serif;color:var(--ink)}.kpi span{font-size:12px;color:var(--mute)}
+@media(max-width:960px){.dview{grid-template-columns:1fr}}
+@media(max-width:640px){.tabs button{padding:8px 4px;font-size:13px}.nav{flex-wrap:wrap}.nav .lbl{white-space:normal;flex:1 1 100%;font-size:15px;padding:4px 2px 0}}
+@media(max-width:480px){.tl{grid-template-columns:62px minmax(0,1fr);gap:4px 10px}.tl .hh{font-size:19px}}
 .rem{display:grid;gap:10px;max-width:760px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.sk{background:var(--bg);border-radius:16px;padding:16px;box-shadow:0 10px 30px -26px rgba(14,42,58,.5)}
+.sk b{display:block;font:600 30px/1.1 Outfit,sans-serif;color:var(--ink)}.sk span{font-size:13px;color:var(--mute)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:180px;padding-top:10px}
+.chart .col{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.chart .v{background:color-mix(in srgb,var(--teal) 35%,transparent);border-radius:4px 4px 0 0}
+.chart .c{position:absolute;left:0;right:0;bottom:0;background:#25d366;border-radius:4px 4px 0 0}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:8px}.bar2{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar2 .tr{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}.bar2 .fl{height:100%;background:var(--teal);border-radius:999px}
+.bar2 .nn{text-align:right;font-weight:600}
+.s2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:860px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.s2{grid-template-columns:1fr}}
 .rc{background:var(--bg);border-radius:16px;padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start}
 .rc .hr{font:600 20px Outfit,sans-serif;color:var(--teal);grid-row:span 3}
 .rc .nm{font:600 16px Outfit,sans-serif}.rc .dt{color:var(--mute);font-size:14px}
@@ -227,7 +266,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   const argToday = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
   const toast = (msg) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
 
-  const S = { view: "semana", cur: argToday(), hoy: argToday(), turnos: [], demo: false, info: {}, editing: null };
+  const S = { view: "dia", cur: argToday(), hoy: argToday(), turnos: [], demo: false, info: {}, editing: null };
 
   // ---------- datos: API real o demostración ----------
   const DEMO = (() => {
@@ -272,6 +311,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   ];
   const demoMsgs = (f) => DEMO_MSGS.filter(f).map((m) => { const t = DEMO.find((x) => x.id === m.turno_id); return { ...m, inicio: t?.inicio, turno_nombre: t?.nombre }; });
   async function demoApi(path, opt) {
+    if (path === "/estadisticas") { const dias = Array.from({ length: 30 }, (_, i) => { const v = 8 + ((i * 7) % 13) + (i > 20 ? 6 : 0); return { dia: addDays(argToday(), i - 29), visitas: v, clics: Math.round(v * 0.22) }; });
+      return { dias, visitasPorOrigen: [{ origen: "instagram", n: 182 }, { origen: "google", n: 96 }, { origen: "directo", n: 61 }, { origen: "whatsapp", n: 34 }], clicsPorSeccion: [{ origen: "barra-portada", n: 31 }, { origen: "boton-flotante", n: 22 }, { origen: "identificas", n: 14 }, { origen: "contacto", n: 9 }, { origen: "ubicacion", n: 5 }], turnosPorEstado: { atendido: 41, ausente: 3, confirmado: 9, pendiente: 6, cancelado: 2 }, recordatorios: 52, mensajesPorTipo: { confirmo: 37, reprogramar: 6, texto: 11 } }; }
     if (path.startsWith("/mensajes/leidos")) { const b = opt.body ? JSON.parse(opt.body) : {}; DEMO_MSGS.forEach((m) => { if (b.turno ? m.turno_id === b.turno : b.ids ? b.ids.includes(m.id) : true) m.leido = 1; }); return { ok: true }; }
     if (path.startsWith("/mensajes")) { const q = new URLSearchParams(path.split("?")[1] || ""); const list = q.get("turno") ? demoMsgs((m) => m.turno_id === q.get("turno")) : demoMsgs(() => true).sort((a, b) => a.leido - b.leido || b.recibido_at.localeCompare(a.recibido_at)); return { mensajes: list, nuevos: DEMO_MSGS.filter((m) => !m.leido).length }; }
     const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : {};
@@ -301,10 +342,12 @@ button,input,select,textarea{font:inherit;color:inherit}
   function range() {
     if (S.view === "semana") { const a = weekStart(S.cur); return [a, addDays(a, 6)]; }
     if (S.view === "mes") { const first = S.cur.slice(0, 8) + "01"; const a = weekStart(first); return [a, addDays(a, 41)]; }
-    const tm = addDays(S.hoy, 1); return [S.hoy, tm];
+    return [S.cur, addDays(S.cur, 1)];
   }
 
   async function load() {
+    document.querySelector(".nav").style.visibility = S.view === "stats" ? "hidden" : "";
+    if (S.view === "stats") { try { S.stats = await api("/estadisticas"); } catch (e) { if (e.message !== "401") toast(e.message); return; } render(); return; }
     const [a, b] = range();
     try { S.turnos = (await api(`/turnos?desde=${a}&hasta=${b}`)).turnos; } catch (e) { if (e.message !== "401") toast(e.message); return; }
     render(); if (S.scrollToday) { S.scrollToday = false; focusToday(); }
@@ -312,19 +355,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   function label() {
     const [a, b] = range();
+    if (S.view === "stats") return "Últimos 30 días";
     if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); return `${MESES[m - 1]} ${y}`; }
-    if (S.view === "manana") return "Hoy y mañana";
+    if (S.view === "dia") { const dd = s2d(S.cur), pre = S.cur === S.hoy ? "Hoy · " : S.cur === addDays(S.hoy, 1) ? "Mañana · " : S.cur === addDays(S.hoy, -1) ? "Ayer · " : ""; return `${pre}${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][dd.getUTCDay()]} ${dd.getUTCDate()} de ${MESES[dd.getUTCMonth()]}`; }
     const da = s2d(a), db = s2d(b);
     return da.getUTCMonth() === db.getUTCMonth() ? `${da.getUTCDate()} al ${db.getUTCDate()} de ${MESES[db.getUTCMonth()]}` : `${da.getUTCDate()} ${MESES[da.getUTCMonth()].slice(0, 3)} al ${db.getUTCDate()} ${MESES[db.getUTCMonth()].slice(0, 3)}`;
   }
 
   function stats() {
+    if (S.view === "stats") { $("#stats").innerHTML = ""; return; }
     const act = S.turnos.filter((t) => t.estado !== "cancelado");
-    const scope = S.view === "mes" ? act.filter((t) => t.inicio.slice(0, 7) === S.cur.slice(0, 7)) : act;
+    const scope = S.view === "mes" ? act.filter((t) => t.inicio.slice(0, 7) === S.cur.slice(0, 7)) : S.view === "dia" ? act.filter((t) => t.inicio.startsWith(S.cur)) : act;
     const conf = scope.filter((t) => t.estado === "confirmado").length;
     const tm = addDays(S.hoy, 1);
     const falta = act.filter((t) => t.inicio.startsWith(tm) && !t.recordatorio_at).length;
-    $("#stats").innerHTML = `<span><b>${scope.length}</b> ${scope.length === 1 ? "turno" : "turnos"} ${S.view === "mes" ? "en el mes" : S.view === "semana" ? "en la semana" : "hoy y mañana"}</span><span><b>${conf}</b> confirmados</span>` +
+    $("#stats").innerHTML = `<span><b>${scope.length}</b> ${scope.length === 1 ? "turno" : "turnos"} ${S.view === "mes" ? "en el mes" : S.view === "semana" ? "en la semana" : S.cur === S.hoy ? "hoy" : "ese día"}</span><span><b>${conf}</b> confirmados</span>` +
       (S.info.modo !== "automatico" ? `<span><b>${falta}</b> recordatorios de mañana sin mandar</span>` : "") +
       (S.info.clics ? `<span title="Veces que tocaron un botón de WhatsApp en la web">📲 Consultas desde la web: <b>${Number(S.info.clics.semana)}</b> esta semana · <b>${Number(S.info.clics.mes)}</b> en 30 días</span>` : "");
   }
@@ -350,19 +395,107 @@ button,input,select,textarea{font:inherit;color:inherit}
         return `<button class="cell ${d.slice(0, 7) !== mon ? "out" : ""} ${d === S.hoy ? "today" : ""}" data-go="${d}"><span class="num">${s2d(d).getUTCDate()}</span>
           ${list.slice(0, 3).map((t) => `<span class="e" style="--c:${COL[t.estado]}">${esc(t.inicio.slice(11))} ${esc(t.nombre.split(" ")[0])}</span>`).join("")}
           ${list.length > 3 ? `<span class="more">+${list.length - 3} más</span>` : ""}${list.length ? `<span class="cnt">${list.length}</span>` : ""}</button>`; }).join("")}</div></div>`;
+    } else if (S.view === "stats") {
+      v.innerHTML = renderStats(S.stats || {});
     } else {
-      const tm = addDays(S.hoy, 1), auto = S.info.modo === "automatico";
-      const sec = (d, title) => { const list = (by[d] || []).filter((t) => t.estado !== "cancelado");
-        return `<h3 style="margin:18px 0 10px">${title}</h3>` + (list.map((t) => `<article class="rc"><div class="hr">${esc(t.inicio.slice(11))}</div>
-          <div class="nm">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado])}</span></div>
-          <div class="dt">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · WhatsApp ${esc(t.telefono_raw)}</div>
-          <div class="act">${d === tm && !auto ? `<a class="btn wa" href="${esc(t.wa)}" target="_blank" rel="noopener" data-rec="${esc(t.id)}"><svg width="18" height="18"><use href="#wa"/></svg>Enviar recordatorio</a>` : ""}
-            ${auto ? `<button class="btn wa" data-send="${esc(t.id)}"><svg width="18" height="18"><use href="#wa"/></svg>${t.recordatorio_at ? "Reenviar" : "Enviar ahora"}</button>` : ""}
-            ${t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado</span>` : d === tm && auto ? `<span class="dt">Se envía solo 24 h antes</span>` : ""}
-            <button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button><button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></article>`).join("") || `<p class="empty">No hay turnos.</p>`); };
-      v.innerHTML = `<div class="rem"><p class="hint">${auto ? "Los recordatorios salen solos por WhatsApp 24 h antes. Cuando el paciente responde, el estado cambia acá." : "Tocá “Enviar recordatorio”: se abre el chat del paciente en tu WhatsApp con el mensaje ya escrito, y queda marcado como enviado."}</p>
-        ${sec(tm, "Mañana")}${sec(S.hoy, "Hoy")}</div>`;
+      v.innerHTML = renderDia(by);
+      fillNotif();
     }
+  }
+
+  // ---------- vista del día (pantalla principal) ----------
+  const nowLocal = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16);
+  const enCuanto = (ini) => { const m = Math.round((new Date(ini + ":00Z") - new Date(nowLocal() + ":00Z")) / 60e3); return m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
+  function renderDia(by) {
+    const d = S.cur, esHoy = d === S.hoy, tm = addDays(d, 1), auto = S.info.modo === "automatico", now = nowLocal();
+    const todos = by[d] || [], list = todos.filter((t) => t.estado !== "cancelado"), canc = todos.filter((t) => t.estado === "cancelado");
+    const prox = esHoy ? list.find((t) => t.inicio > now) : null;
+    const fila = (t) => {
+      const pasado = esHoy && fin(t) <= now.slice(11) , ahora = esHoy && t.inicio.slice(11) <= now.slice(11) && !pasado;
+      const terminado = pasado || d < S.hoy;
+      return `<article class="tl ${terminado ? "past" : ""} ${ahora ? "now" : ""} ${esc(t.estado)}">
+        <div class="hh">${esc(t.inicio.slice(11))}<small>hasta ${esc(fin(t))}</small></div>
+        <div><div class="who2">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span>${ahora ? `<span class="pill" style="--c:var(--teal)">Ahora</span>` : ""}${t.msg_nuevos ? `<span class="bub" style="margin:0">💬 ${Number(t.msg_nuevos)}</span>` : ""}</div>
+          <div class="meta">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · ${esc(t.telefono_raw)}${t.recordatorio_at ? " · ✓ recordatorio enviado" : ""}</div>
+          ${t.notas ? `<div class="meta">📝 ${esc(t.notas)}</div>` : ""}
+          <div class="act">${terminado || ahora
+            ? `<button class="btn ghost" data-est="atendido" data-tid="${esc(t.id)}">✓ Atendido</button><button class="btn ghost" data-est="ausente" data-tid="${esc(t.id)}">No vino</button>`
+            : `<button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button>`}
+            <a class="btn ghost" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#wa"/></svg>WhatsApp</a>
+            <button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></div></article>`;
+    };
+    const filaManana = (t) => `<article class="tl"><div class="hh">${esc(t.inicio.slice(11))}<small>hasta ${esc(fin(t))}</small></div>
+        <div><div class="who2">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span></div>
+          <div class="meta">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"}</div>
+          <div class="act">${t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado</span>` : auto ? `<span class="meta">El recordatorio sale solo 24 h antes</span>` : ""}
+            ${auto ? `<button class="btn wa" data-send="${esc(t.id)}"><svg width="16" height="16"><use href="#wa"/></svg>${t.recordatorio_at ? "Reenviar" : "Enviar ahora"}</button>`
+                   : `<a class="btn wa" href="${esc(t.wa)}" target="_blank" rel="noopener" data-rec="${esc(t.id)}"><svg width="16" height="16"><use href="#wa"/></svg>Enviar recordatorio</a>`}
+            <button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></div></article>`;
+    const manana = (by[tm] || []).filter((t) => t.estado !== "cancelado");
+    return `<div class="dview">
+      <div style="display:grid;gap:16px">
+        <section class="box"><header><h2>${esHoy ? "Turnos de hoy" : "Turnos del día"}</h2><span class="sub2">${list.length} ${list.length === 1 ? "turno" : "turnos"}${canc.length ? ` · ${canc.length} cancelado${canc.length > 1 ? "s" : ""}` : ""}</span></header>
+          ${prox ? `<div class="next"><b>${esc(prox.inicio.slice(11))}</b><span>Próximo: <strong>${esc(prox.nombre)}</strong> · ${esc(enCuanto(prox.inicio))}</span></div>` : esHoy && list.length ? `<div class="next"><span>No quedan más turnos por hoy.</span></div>` : ""}
+          ${list.map(fila).join("") || `<p class="empty">No hay turnos ${esHoy ? "hoy" : "este día"}.</p>`}
+          ${canc.map(fila).join("")}
+          <button class="add" data-day="${d}" style="width:100%;margin-top:10px">+ Agregar turno ${esHoy ? "para hoy" : ""}</button>
+        </section>
+        <section class="box"><header><h2>${esHoy ? "Mañana" : "Día siguiente"}: recordatorios</h2><span class="sub2">${manana.length} ${manana.length === 1 ? "turno" : "turnos"}</span></header>
+          ${manana.map(filaManana).join("") || `<p class="empty">No hay turnos.</p>`}
+        </section>
+      </div>
+      <aside class="side"><section class="box"><header><h2>Notificaciones</h2></header><div id="notif" class="nlist"><p class="empty">Cargando…</p></div></section></aside>
+    </div>`;
+  }
+
+  function renderStats(st) {
+    const dias = st.dias || [], sum = (k) => dias.reduce((a, d) => a + (d[k] || 0), 0);
+    const vis = sum("visitas"), cli = sum("clics"), conv = vis ? Math.round((cli / vis) * 100) : 0;
+    const te = st.turnosPorEstado || {}, totalT = Object.values(te).reduce((a, b) => a + b, 0) - (te.cancelado || 0);
+    const conf = (st.mensajesPorTipo || {}).confirmo || 0, repro = (st.mensajesPorTipo || {}).reprogramar || 0;
+    const max = Math.max(1, ...dias.map((d) => Math.max(d.visitas, d.clics)));
+    const ORIG = { directo: "Directo", google: "Google", instagram: "Instagram", facebook: "Facebook", whatsapp: "WhatsApp", otros: "Otros" };
+    const SEC = { inicio: "Portada", "barra-portada": "Barra de turno", identificas: "¿Te pasa…?", deportiva: "Acompañamiento", metodo: "Mi método", preguntas: "Preguntas", ubicacion: "Ubicación", contacto: "Pie de página", "boton-flotante": "Botón flotante", web: "Otros" };
+    const bars = (rows, names) => { const m = Math.max(1, ...(rows || []).map((r) => r.n)); return (rows || []).map((r) => `<div class="bar2"><span>${esc(names[r.origen] || r.origen)}</span><div class="tr"><div class="fl" style="width:${(r.n / m) * 100}%"></div></div><span class="nn">${Number(r.n)}</span></div>`).join("") || `<p class="empty">Todavía no hay datos.</p>`; };
+    return `<div class="sgrid">
+        <div class="sk"><b>${vis}</b><span>visitas a la web</span></div>
+        <div class="sk"><b>${cli}</b><span>tocaron WhatsApp</span></div>
+        <div class="sk"><b>${conv}%</b><span>de las visitas escribió</span></div>
+        <div class="sk"><b>${totalT}</b><span>turnos cargados</span></div>
+        <div class="sk"><b>${te.atendido || 0}</b><span>atendidos</span></div>
+        <div class="sk"><b>${te.ausente || 0}</b><span>no vinieron</span></div>
+        <div class="sk"><b>${st.recordatorios || 0}</b><span>recordatorios enviados</span></div>
+        <div class="sk"><b>${conf}</b><span>confirmaron con el botón${repro ? ` · ${repro} pidieron cambio` : ""}</span></div>
+      </div>
+      <section class="box"><header><h2>Visitas y consultas por día</h2><div class="legend"><span><i style="background:color-mix(in srgb,var(--teal) 35%,transparent)"></i>Visitas</span><span><i style="background:#25d366"></i>Tocaron WhatsApp</span></div></header>
+        <div class="chart" role="img" aria-label="Visitas y clics a WhatsApp de los últimos 30 días">${dias.map((d) => `<div class="col" title="${esc(d.dia.slice(8))}/${esc(d.dia.slice(5, 7))}: ${d.visitas} visitas, ${d.clics} WhatsApp"><div class="v" style="height:${(d.visitas / max) * 100}%"></div><div class="c" style="height:${(d.clics / max) * 100}%"></div></div>`).join("")}</div>
+        <div class="axis"><span>${dias[0] ? esc(dias[0].dia.slice(8) + "/" + dias[0].dia.slice(5, 7)) : ""}</span><span>Hoy</span></div>
+      </section>
+      <div class="s2">
+        <section class="box"><header><h2>De dónde vienen las visitas</h2></header><div class="bars">${bars(st.visitasPorOrigen, ORIG)}</div></section>
+        <section class="box"><header><h2>Qué botón tocan</h2></header><div class="bars">${bars(st.clicsPorSeccion, SEC)}</div></section>
+      </div>
+      <p class="note" style="margin-top:12px">Se cuentan visitas y toques sin guardar datos de las personas. Las visitas se empezaron a contar el 12/12.</p>`;
+  }
+
+  async function fillNotif() {
+    const box = $("#notif"); if (!box) return;
+    const tm = addDays(S.hoy, 1);
+    const repro = S.turnos.filter((t) => t.estado === "reprogramar");
+    const sinRec = S.info.modo === "automatico" ? [] : S.turnos.filter((t) => t.inicio.startsWith(tm) && !t.recordatorio_at && t.estado !== "cancelado");
+    const sinConf = S.turnos.filter((t) => t.inicio.startsWith(tm) && t.estado === "pendiente" && t.recordatorio_at);
+    let msgs = [], nuevos = 0;
+    try { const r = await api("/mensajes"); msgs = r.mensajes.filter((m) => !m.leido).slice(0, 5); nuevos = r.nuevos; setCount(nuevos); } catch {}
+    const c = S.info.clics || { hoy: 0, semana: 0 };
+    const parts = [];
+    parts.push(`<div class="kpis"><div class="kpi"><b>${nuevos}</b><span>mensajes nuevos</span></div><div class="kpi"><b>${repro.length}</b><span>piden reprogramar</span></div><div class="kpi"><b>${Number(c.hoy)}</b><span>consultas web hoy</span></div></div>`);
+    repro.forEach((t) => parts.push(`<div class="alert warn2"><b>🟠 ${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${t.inicio.startsWith(S.hoy) ? "hoy" : "mañana"}</span><a class="btn wa" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener">Escribirle</a></div>`));
+    if (sinRec.length) parts.push(`<div class="alert"><b>📩 ${sinRec.length} recordatorio${sinRec.length > 1 ? "s" : ""} de mañana sin mandar</b><span>Mandalos desde la sección "Mañana: recordatorios".</span></div>`);
+    if (sinConf.length) parts.push(`<div class="alert"><b>⏳ ${sinConf.length} de mañana sin confirmar</b><span>${sinConf.map((t) => esc(t.nombre.split(" ")[0]) + " " + esc(t.inicio.slice(11))).join(" · ")}</span></div>`);
+    msgs.forEach((m) => parts.push(msgItem(m)));
+    if (!repro.length && !sinRec.length && !sinConf.length && !msgs.length) parts.push(`<div class="alert ok2"><b>✓ Todo al día</b><span>No hay mensajes nuevos ni turnos pendientes de respuesta.</span></div>`);
+    parts.push(`<button class="btn ghost" id="verMsgs" style="justify-self:start">Ver todos los mensajes</button>`);
+    box.innerHTML = parts.join("");
   }
 
   // En el celular, la semana arranca mostrando el día de hoy
@@ -370,7 +503,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   // ---------- navegación ----------
   document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.view = b.dataset.v; load(); });
-  const step = (n) => { if (S.view === "semana") S.cur = addDays(S.cur, 7 * n); else if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); S.cur = d2s(d); } load(); };
+  const step = (n) => { if (S.view === "dia") S.cur = addDays(S.cur, n); else if (S.view === "semana") S.cur = addDays(S.cur, 7 * n); else if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); S.cur = d2s(d); } load(); };
   $("#prev").addEventListener("click", () => step(-1)); $("#next").addEventListener("click", () => step(1));
   $("#hoy").addEventListener("click", () => { S.cur = S.hoy; S.scrollToday = true; load(); });
 
@@ -378,6 +511,11 @@ button,input,select,textarea{font:inherit;color:inherit}
     const t = e.target.closest("[data-id],[data-edit]"); if (t) return openForm(S.turnos.find((x) => x.id === (t.dataset.id || t.dataset.edit)));
     const add = e.target.closest("[data-day]"); if (add) return openForm(null, add.dataset.day);
     const go = e.target.closest("[data-go]"); if (go) { S.cur = go.dataset.go; S.view = "semana"; return load(); }
+    if (e.target.closest("#verMsgs")) { $("#drawer").classList.remove("hide"); refreshMsgs(true); return; }
+    const rd2 = e.target.closest("[data-read]");
+    if (rd2) { await api("/mensajes/leidos", { method: "POST", body: JSON.stringify({ ids: [rd2.dataset.read] }) }).catch(() => {}); load(); return; }
+    const op2 = e.target.closest("[data-open]");
+    if (op2) { const t = S.turnos.find((x) => x.id === op2.dataset.open); if (t) return openForm(t); S.view = "semana"; S.cur = op2.dataset.day || S.cur; await load(); const t2 = S.turnos.find((x) => x.id === op2.dataset.open); if (t2) openForm(t2); return; }
     const snd = e.target.closest("[data-send]");
     if (snd) { snd.disabled = true; try { await api(`/turnos/${snd.dataset.send}/enviar`, { method: "POST" }); toast("Recordatorio enviado por WhatsApp"); load(); } catch (err) { snd.disabled = false; toast(err.message); } return; }
     const rec = e.target.closest("[data-rec]"); if (rec) { api(`/turnos/${rec.dataset.rec}/recordado`, { method: "POST" }).then(load).catch(() => {}); return; }
@@ -456,7 +594,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     try {
       await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
       close(); toast(S.editing ? "Turno actualizado" : "Turno cargado · el recordatorio sale el día anterior");
-      S.cur = body.inicio.slice(0, 10); if (S.view === "manana") S.view = "semana"; load();
+      S.cur = body.inicio.slice(0, 10); load();
     } catch (err) {
       if (err.status === 409) { $("#confT").textContent = err.message; $("#conf").classList.remove("hide"); }
       else if (err.message !== "401") $("#fErr").textContent = err.message;

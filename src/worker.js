@@ -32,6 +32,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_mensajes_turno ON mensajes (turno_id)`,
   `CREATE INDEX IF NOT EXISTS idx_mensajes_leido ON mensajes (leido)`,
   `CREATE TABLE IF NOT EXISTS clics (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
+  `CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
@@ -84,6 +85,7 @@ async function api(req, env, ctx, url) {
 
   if (path === "/login" && m === "POST") return login(req, env);
   if (path === "/clic" && m === "POST") return registrarClic(req, env);
+  if (path === "/visita" && m === "POST") return registrarVisita(req, env);
   if (path === "/logout" && m === "POST") return json({ ok: true }, 200, { "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
   if (!(await isAuthed(req, env))) return json({ error: "Sesión vencida. Volvé a entrar." }, 401);
   if (m !== "GET" && !(req.headers.get("content-type") || "").includes("application/json") && !path.endsWith("/recordado") && !path.endsWith("/enviar")) {
@@ -109,6 +111,8 @@ async function api(req, env, ctx, url) {
       .bind(desde, hasta + "T99").all();
     return json({ turnos: results.map((r) => withLinks(r, env)) });
   }
+
+  if (path === "/estadisticas" && m === "GET") return json(await estadisticas(env));
 
   if (path === "/mensajes" && m === "GET") {
     const turno = url.searchParams.get("turno");
@@ -213,6 +217,40 @@ async function registrarClic(req, env) {
   const o = String(origen || "web").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "web";
   await env.DB.prepare("INSERT INTO clics (dia, origen, n) VALUES (?, ?, 1) ON CONFLICT(dia, origen) DO UPDATE SET n = n + 1").bind(argDate(new Date()), o).run();
   return new Response(null, { status: 204 });
+}
+
+// Cuenta visitas a la web por día y de dónde vienen (Google, Instagram, WhatsApp, directo). Sin datos personales.
+async function registrarVisita(req, env) {
+  const ua = req.headers.get("user-agent") || "";
+  if (/bot|crawl|spider|preview|facebookexternalhit|whatsapp|lighthouse|headless/i.test(ua)) return new Response(null, { status: 204 });
+  const { ref } = await req.json().catch(() => ({}));
+  const r = String(ref || "").toLowerCase();
+  const origen = !r ? "directo" : /google\./.test(r) ? "google" : /instagram/.test(r) ? "instagram" : /facebook|fb\./.test(r) ? "facebook" : /whatsapp|wa\.me/.test(r) ? "whatsapp" : "otros";
+  await env.DB.prepare("INSERT INTO visitas (dia, origen, n) VALUES (?, ?, 1) ON CONFLICT(dia, origen) DO UPDATE SET n = n + 1").bind(argDate(new Date()), origen).run();
+  return new Response(null, { status: 204 });
+}
+
+async function estadisticas(env) {
+  const desde = argDate(new Date(), -29), hoy = argDate(new Date());
+  const [vis, cli, visOrig, cliOrig, turnos, rec, msgs] = await Promise.all([
+    env.DB.prepare("SELECT dia, SUM(n) AS n FROM visitas WHERE dia >= ? GROUP BY dia").bind(desde).all(),
+    env.DB.prepare("SELECT dia, SUM(n) AS n FROM clics WHERE dia >= ? GROUP BY dia").bind(desde).all(),
+    env.DB.prepare("SELECT origen, SUM(n) AS n FROM visitas WHERE dia >= ? GROUP BY origen ORDER BY n DESC").bind(desde).all(),
+    env.DB.prepare("SELECT origen, SUM(n) AS n FROM clics WHERE dia >= ? GROUP BY origen ORDER BY n DESC").bind(desde).all(),
+    env.DB.prepare("SELECT estado, COUNT(*) AS n FROM turnos WHERE inicio >= ? AND inicio < ? GROUP BY estado").bind(desde, hoy + "T99").all(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM turnos WHERE recordatorio_at IS NOT NULL AND inicio >= ?").bind(desde).first(),
+    env.DB.prepare("SELECT tipo, COUNT(*) AS n FROM mensajes WHERE recibido_at >= ? GROUP BY tipo").bind(desde + "T00:00").all(),
+  ]);
+  const dias = Array.from({ length: 30 }, (_, i) => argDate(new Date(), i - 29));
+  const map = (rows) => Object.fromEntries(rows.results.map((r) => [r.dia, r.n]));
+  const v = map(vis), c = map(cli);
+  return {
+    dias: dias.map((d) => ({ dia: d, visitas: v[d] || 0, clics: c[d] || 0 })),
+    visitasPorOrigen: visOrig.results, clicsPorSeccion: cliOrig.results,
+    turnosPorEstado: Object.fromEntries(turnos.results.map((r) => [r.estado, r.n])),
+    recordatorios: rec?.n || 0,
+    mensajesPorTipo: Object.fromEntries(msgs.results.map((r) => [r.tipo, r.n])),
+  };
 }
 
 async function resumenClics(env) {

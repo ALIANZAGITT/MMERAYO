@@ -352,6 +352,8 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
   const fab = document.querySelector(".fab");
   const onScroll = () => fab.classList.toggle("show", scrollY > innerHeight * 0.8);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  // Cuenta visitas y de dónde vienen (se ve en el panel). No guarda datos de la persona.
+  try { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); navigator.sendBeacon("/api/visita", new Blob([JSON.stringify({ ref: document.referrer && !document.referrer.includes(location.host) ? document.referrer : "" })], { type: "application/json" })); } } catch (e) {}
   // Cuenta cuántas veces tocan WhatsApp (se ve en el panel). No guarda datos de la persona.
   const clic = (origen) => { try { navigator.sendBeacon("/api/clic", new Blob([JSON.stringify({ origen })], { type: "application/json" })); } catch (e) {} };
   document.addEventListener("click", (e) => { const a = e.target.closest("a.wa"); if (a) clic(a.closest("section,header,footer")?.id || (a.classList.contains("fab") ? "boton-flotante" : "web")); });
