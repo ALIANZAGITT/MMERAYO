@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nutricionista deportivo · Lic. Mauro Juan Merayo</title>
 <meta name="description" content="Lic. Mauro Juan Merayo, nutricionista especializado en nutrición deportiva. Planes de alimentación a medida para rendir más, recuperarte mejor y llegar a tu objetivo. Consultas presenciales y online. Turnos por WhatsApp.">
@@ -48,6 +49,8 @@ h2{font-size:clamp(28px,3.4vw,38px);text-align:center}h3{font-size:19px}
 .btn:hover{background:var(--deep);transform:translateY(-1px)}.btn svg{width:18px;height:18px;flex:none}
 a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--teal2);outline-offset:3px}
 .note{font-size:13px;color:var(--mute)}
+html.js [data-r]{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--d,0s)}
+html.js [data-r].in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -83,7 +86,9 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 .hero p{font-size:18px;color:#45606e;max-width:26em;margin:0}
 .ph{position:relative}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
-.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph svg{position:absolute;inset:0;width:100%;height:100%;animation:bob 9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-1deg)}}
+.ph img{animation:kb 22s ease-in-out infinite alternate}@keyframes kb{to{transform:scale(1.08)}}
 .ph .cap{position:absolute;right:20px;top:20px;font:12px "Nunito Sans",sans-serif;color:#45606e;background:rgba(255,255,255,.7);padding:4px 10px;border-radius:999px}
 .bar{position:absolute;z-index:3;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(16px,3vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:16px;border-radius:20px;background:rgba(255,255,255,.62);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 40px -20px rgba(14,42,58,.4)}
 .bar label{font:500 13px Outfit,sans-serif;color:#0e2a3a;display:grid;gap:6px}
@@ -121,6 +126,48 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 </section></div>
 
 <style>
+.mani{position:relative;margin:clamp(24px,4vw,48px) clamp(12px,2.5vw,32px) 0;border-radius:28px;overflow:hidden;min-height:clamp(560px,82vh,780px);display:grid;place-items:center;color:#fff;isolation:isolate;background:#0e2a3a}
+.mani .bg{position:absolute;inset:-6%;z-index:-3;background:radial-gradient(55% 45% at 72% 28%,#3aa3b5 0%,transparent 62%),radial-gradient(50% 55% at 18% 82%,#1f7f95 0%,transparent 60%),linear-gradient(160deg,#0e2a3a,#13465a 55%,#1f7f95);animation:drift 20s ease-in-out infinite alternate}
+.mani .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(2.5px) saturate(.92)}
+.mani::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,42,58,.2),rgba(14,42,58,.5))}
+.streaks{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.streaks span{position:absolute;left:-40%;height:2px;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);filter:blur(1px);animation:streak 6s linear infinite}
+.streaks span:nth-child(1){top:22%;animation-delay:0s}.streaks span:nth-child(2){top:41%;width:55%;animation-duration:7.5s;animation-delay:1.2s;opacity:.6}
+.streaks span:nth-child(3){top:63%;animation-duration:5.5s;animation-delay:2.4s}.streaks span:nth-child(4){top:80%;width:30%;animation-duration:8s;animation-delay:.6s;opacity:.5}
+@keyframes drift{from{transform:translate3d(-2%,0,0) scale(1.04)}to{transform:translate3d(2%,-1.5%,0) scale(1.1)}}
+@keyframes streak{to{left:110%}}
+.words{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 20px}
+.words p{margin:0;font:600 clamp(24px,3vw,34px)/1.1 Outfit,sans-serif;letter-spacing:-.01em}
+.words i{display:block;width:2px;height:clamp(30px,5.5vh,56px);background:rgba(255,255,255,.8);margin:14px 0;transform-origin:top}
+.words .sign{margin-top:6px;font:500 clamp(26px,3.4vw,38px)/1 Outfit,sans-serif}
+.words .sign small{display:block;margin-top:10px;font:500 13px Outfit,sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+html.js .words p,html.js .words .sign{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--d,0s)}
+html.js .words i{transform:scaleY(0);transition:transform .5s ease;transition-delay:var(--d,0s)}
+html.js .mani.in .words p,html.js .mani.in .words .sign{opacity:1;transform:none}
+html.js .mani.in .words i{transform:scaleY(1)}
+.marq{overflow:hidden;margin-top:clamp(28px,4vw,48px);border-block:1px solid var(--line);background:var(--card)}
+.marq div{display:flex;gap:42px;width:max-content;padding:18px 0;animation:marq 38s linear infinite;font:600 clamp(18px,2vw,24px) Outfit,sans-serif;color:var(--teal);white-space:nowrap}
+.marq span::after{content:"•";margin-left:42px;color:var(--aqua)}
+@keyframes marq{to{transform:translateX(-50%)}}
+</style>
+<section class="mani" id="manifiesto" aria-label="Mente, cuerpo y alimentación">
+  <div class="bg"><img src="movimiento.jpg" alt="" onerror="this.remove()"></div>
+  <div class="streaks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="words">
+    <p style="--d:.0s">Entrenamiento.</p><i style="--d:.25s"></i>
+    <p style="--d:.45s">Alimentación.</p><i style="--d:.7s"></i>
+    <p style="--d:.9s">Energía.</p><i style="--d:1.15s"></i>
+    <p style="--d:1.35s">Recuperación.</p><i style="--d:1.6s"></i>
+    <p style="--d:1.8s">Rendimiento.</p><i style="--d:2.05s"></i>
+    <div class="sign" style="--d:2.3s">Mauro Merayo<small>Nutrición deportiva</small></div>
+  </div>
+</section>
+<div class="marq" aria-hidden="true"><div>
+  <span>Rendimiento</span><span>Recuperación</span><span>Composición corporal</span><span>Competencia</span><span>Hidratación</span><span>Planes con opciones</span><span>Presencial y online</span>
+  <span>Rendimiento</span><span>Recuperación</span><span>Composición corporal</span><span>Competencia</span><span>Hidratación</span><span>Planes con opciones</span><span>Presencial y online</span>
+</div></div>
+
+<style>
 .idt{max-width:1100px;margin:0 auto}
 .idg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .idc{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 30px -26px rgba(14,42,58,.4)}
@@ -132,15 +179,15 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 @media(max-width:900px){.idg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.idg{grid-template-columns:1fr}}
 </style>
 <section class="sec" id="identificas"><div class="idt">
-  <h2>¿Te pasa alguna de estas?</h2>
-  <p class="sub">Son las consultas que más escucho de quienes entrenan.</p>
+  <h2 data-r>¿Te pasa alguna de estas?</h2>
+  <p class="sub" data-r>Son las consultas que más escucho de quienes entrenan.</p>
   <div class="idg">
-    <div class="idc"><i>✓</i><div><h3>Entrenás, pero no ves resultados</h3><p>Le ponés ganas al gimnasio o a la cancha y el cuerpo no acompaña.</p></div></div>
-    <div class="idc"><i>✓</i><div><h3>Te falta energía para entrenar</h3><p>Llegás cansado o te quedás sin nafta a mitad del entrenamiento.</p></div></div>
-    <div class="idc"><i>✓</i><div><h3>No sabés qué comer antes y después</h3><p>Ni cuánto, ni a qué hora, según tu deporte y tu horario.</p></div></div>
-    <div class="idc"><i>✓</i><div><h3>Querés ganar músculo sin sumar grasa</h3><p>O bajar grasa sin perder fuerza ni rendimiento.</p></div></div>
-    <div class="idc"><i>✓</i><div><h3>Se viene una competencia</h3><p>Y no sabés cómo prepararte los días previos ni el día de la prueba.</p></div></div>
-    <div class="idc"><i>✓</i><div><h3>Comés a las apuradas</h3><p>Entre el trabajo y el entrenamiento, terminás comiendo lo que hay.</p></div></div>
+    <div class="idc" data-r style="--d:0.00s"><i>✓</i><div><h3>Entrenás, pero no ves resultados</h3><p>Le ponés ganas al gimnasio o a la cancha y el cuerpo no acompaña.</p></div></div>
+    <div class="idc" data-r style="--d:0.08s"><i>✓</i><div><h3>Te falta energía para entrenar</h3><p>Llegás cansado o te quedás sin nafta a mitad del entrenamiento.</p></div></div>
+    <div class="idc" data-r style="--d:0.16s"><i>✓</i><div><h3>No sabés qué comer antes y después</h3><p>Ni cuánto, ni a qué hora, según tu deporte y tu horario.</p></div></div>
+    <div class="idc" data-r style="--d:0.24s"><i>✓</i><div><h3>Querés ganar músculo sin sumar grasa</h3><p>O bajar grasa sin perder fuerza ni rendimiento.</p></div></div>
+    <div class="idc" data-r style="--d:0.00s"><i>✓</i><div><h3>Se viene una competencia</h3><p>Y no sabés cómo prepararte los días previos ni el día de la prueba.</p></div></div>
+    <div class="idc" data-r style="--d:0.08s"><i>✓</i><div><h3>Comés a las apuradas</h3><p>Entre el trabajo y el entrenamiento, terminás comiendo lo que hay.</p></div></div>
   </div>
   <div class="quote"><p>Si te identificaste con alguna, <b>armemos juntos un plan que puedas sostener.</b></p><a class="btn wa" data-msg="Hola Mauro, me identifiqué con lo que contás en la web y quiero pedir un turno." href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Quiero mi plan</a></div>
 </div></section>
@@ -161,18 +208,18 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 </style>
 <section class="sec" id="sobre-mi">
   <div class="about">
-    <div class="portrait"><svg viewBox="0 0 48 48"><use href="#mm"/></svg><img src="mauro-retrato.jpg" alt="Lic. Mauro Juan Merayo" onerror="this.remove()"></div>
+    <div class="portrait" data-r style="--d:0.00s"><svg viewBox="0 0 48 48"><use href="#mm"/></svg><img src="mauro-retrato.jpg" alt="Lic. Mauro Juan Merayo" onerror="this.remove()"></div>
     <div>
       <h2>Hola, soy Mauro</h2>
       <p>Soy Mauro Juan Merayo, licenciado en Nutrición y especialista en nutrición deportiva. Trabajo con deportistas y personas activas que quieren rendir más, recuperarse mejor y llegar a su objetivo sin dietas imposibles.</p>
       <p>Mi forma de trabajar es práctica: un plan con opciones reales para cada comida, pensado para tus entrenamientos, tus horarios y lo que te gusta comer.</p>
-      <dl class="facts">
+      <dl class="facts" data-r>
         <div><dt>Título</dt><dd>Lic. en Nutrición</dd></div>
         <div><dt>Especialidad</dt><dd>Nutrición deportiva</dd></div>
         <div><dt>Atención</dt><dd>Presencial y online</dd></div>
         <div><dt>Seguimiento</dt><dd>Controles mensuales</dd></div>
       </dl>
-      <div class="form"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></i><div><b>Formación y especializaciones</b><span>Licenciatura en Nutrición · Especialización en nutrición deportiva · Universidad y cursos a confirmar</span></div></div>
+      <div class="form" data-r style="--d:0.00s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></i><div><b>Formación y especializaciones</b><span>Licenciatura en Nutrición · Especialización en nutrición deportiva · Universidad y cursos a confirmar</span></div></div>
       <p class="note">Texto de ejemplo: se reemplaza por el de Mauro (formación, deportes y equipos con los que trabaja).</p>
     </div>
   </div>
@@ -187,13 +234,13 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 @media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cards{grid-template-columns:1fr}}
 </style>
 <section class="sec dep" id="deportiva">
-  <h2>Un acompañamiento que va más allá del plan</h2>
-  <p class="sub">Nutrición deportiva para quien entrena, compite o simplemente quiere moverse mejor. Cada plan parte de tu deporte y tu objetivo.</p>
+  <h2 data-r>Un acompañamiento que va más allá del plan</h2>
+  <p class="sub" data-r>Nutrición deportiva para quien entrena, compite o simplemente quiere moverse mejor. Cada plan parte de tu deporte y tu objetivo.</p>
   <div class="cards">
-    <article class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z"/></svg></div><h3>Rendimiento</h3><p>Energía para entrenar y competir: qué comer antes, durante y después.</p></article>
-    <article class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/><path d="M5 21c.8-4 3.6-6.5 7-6.5s6.2 2.5 7 6.5"/></svg></div><h3>Composición corporal</h3><p>Ganar músculo o bajar grasa con medidas reales y metas claras.</p></article>
-    <article class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div><h3>Recuperación</h3><p>Proteínas, hidratación y descanso para volver a entrenar en forma.</p></article>
-    <article class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4M3 13l2-6h14l2 6v5H3v-5Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div><h3>Competencias y viajes</h3><p>Un plan para el día de la competencia, los findes y cuando viajás.</p></article>
+    <article class="card" data-r style="--d:0.00s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z"/></svg></div><h3>Rendimiento</h3><p>Energía para entrenar y competir: qué comer antes, durante y después.</p></article>
+    <article class="card" data-r style="--d:0.08s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/><path d="M5 21c.8-4 3.6-6.5 7-6.5s6.2 2.5 7 6.5"/></svg></div><h3>Composición corporal</h3><p>Ganar músculo o bajar grasa con medidas reales y metas claras.</p></article>
+    <article class="card" data-r style="--d:0.16s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div><h3>Recuperación</h3><p>Proteínas, hidratación y descanso para volver a entrenar en forma.</p></article>
+    <article class="card" data-r style="--d:0.24s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4M3 13l2-6h14l2 6v5H3v-5Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div><h3>Competencias y viajes</h3><p>Un plan para el día de la competencia, los findes y cuando viajás.</p></article>
   </div>
 </section>
 
@@ -219,16 +266,16 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 <section class="sec" id="metodo">
   <div class="met">
     <div>
-      <h2>Mi método</h2>
+      <h2 data-r>Mi método</h2>
       <p>Un sistema simple que se sostiene en el tiempo, porque se adapta a tu vida y no al revés.</p>
       <div class="steps">
-        <div class="step"><b>1</b><div><h3>Evaluación</h3><p>Tus entrenamientos, horarios, hábitos y medidas corporales. Definimos un objetivo concreto.</p></div></div>
-        <div class="step"><b>2</b><div><h3>Plan con opciones</h3><p>Para cada comida tenés dos o más opciones, con porciones y productos fáciles de conseguir.</p></div></div>
-        <div class="step"><b>3</b><div><h3>Anticipar la situación</h3><p>Qué comer si salís temprano, si no llegás a almorzar, si viajás o tenés competencia.</p></div></div>
-        <div class="step"><b>4</b><div><h3>Seguimiento</h3><p>Control mensual para medir tu evolución y ajustar el plan. Te recuerdo cada turno por WhatsApp.</p></div></div>
+        <div class="step" data-r style="--d:0.00s"><b>1</b><div><h3>Evaluación</h3><p>Tus entrenamientos, horarios, hábitos y medidas corporales. Definimos un objetivo concreto.</p></div></div>
+        <div class="step" data-r style="--d:0.08s"><b>2</b><div><h3>Plan con opciones</h3><p>Para cada comida tenés dos o más opciones, con porciones y productos fáciles de conseguir.</p></div></div>
+        <div class="step" data-r style="--d:0.16s"><b>3</b><div><h3>Anticipar la situación</h3><p>Qué comer si salís temprano, si no llegás a almorzar, si viajás o tenés competencia.</p></div></div>
+        <div class="step" data-r style="--d:0.24s"><b>4</b><div><h3>Seguimiento</h3><p>Control mensual para medir tu evolución y ajustar el plan. Te recuerdo cada turno por WhatsApp.</p></div></div>
       </div>
     </div>
-    <figure class="sheet" style="margin:0" aria-label="Ejemplo de un plan de alimentación de Mauro">
+    <figure class="sheet" data-r style="margin:0" aria-label="Ejemplo de un plan de alimentación de Mauro">
       <div class="hd"><b>Lic. Mauro Juan Merayo</b><span>Plan de alimentación</span></div>
       <div class="obj">Objetivo: mejorar el aporte calórico y proteico con alimentos de buena calidad.</div>
       <div class="meal"><h4>Desayuno</h4><div><i>Opción 1</i>2 tostadas con huevos revueltos y queso untable.</div><div><i>Opción 2</i>Yogur natural con copos, frutos secos y fruta.</div></div>
@@ -251,15 +298,15 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 .faq .note{text-align:center;margin-top:8px}
 </style>
 <section class="sec" id="preguntas">
-  <h2>Preguntas frecuentes</h2>
-  <p class="sub">Si te queda alguna duda, escribime por WhatsApp.</p>
+  <h2 data-r>Preguntas frecuentes</h2>
+  <p class="sub" data-r>Si te queda alguna duda, escribime por WhatsApp.</p>
   <div class="faq">
-    <details><summary>¿Cuánto dura la consulta?</summary><p>La primera consulta dura alrededor de 45 minutos: charlamos sobre tu rutina y tu deporte, tomamos medidas y armamos el plan. Los controles son más cortos.</p></details>
-    <details><summary>¿Cada cuánto son los controles?</summary><p>Aproximadamente una vez por mes. En cada control medimos tu evolución y ajustamos el plan. Antes de competencias importantes podemos vernos más seguido.</p></details>
-    <details><summary>¿Qué tengo que llevar a la primera consulta?</summary><p>Ropa cómoda para tomar medidas, estudios de laboratorio recientes si tenés, y una idea de tus horarios de entrenamiento y de comidas.</p></details>
-    <details><summary>¿Cómo es la consulta online?</summary><p>Nos vemos por videollamada y te mando el plan por WhatsApp o por mail. Sirve si no estás cerca del consultorio o si viajás seguido.</p></details>
-    <details><summary>¿Atendés por obra social o prepaga?</summary><p>Escribime por WhatsApp contándome cuál tenés y te digo cómo es la atención y si podés pedir reintegro.</p></details>
-    <details><summary>¿Cómo saco, confirmo o cambio un turno?</summary><p>Por WhatsApp. El día anterior te llega un recordatorio con botones para confirmar o pedir otro horario, así no perdés tu lugar.</p></details>
+    <details data-r><summary>¿Cuánto dura la consulta?</summary><p>La primera consulta dura alrededor de 45 minutos: charlamos sobre tu rutina y tu deporte, tomamos medidas y armamos el plan. Los controles son más cortos.</p></details>
+    <details data-r><summary>¿Cada cuánto son los controles?</summary><p>Aproximadamente una vez por mes. En cada control medimos tu evolución y ajustamos el plan. Antes de competencias importantes podemos vernos más seguido.</p></details>
+    <details data-r><summary>¿Qué tengo que llevar a la primera consulta?</summary><p>Ropa cómoda para tomar medidas, estudios de laboratorio recientes si tenés, y una idea de tus horarios de entrenamiento y de comidas.</p></details>
+    <details data-r><summary>¿Cómo es la consulta online?</summary><p>Nos vemos por videollamada y te mando el plan por WhatsApp o por mail. Sirve si no estás cerca del consultorio o si viajás seguido.</p></details>
+    <details data-r><summary>¿Atendés por obra social o prepaga?</summary><p>Escribime por WhatsApp contándome cuál tenés y te digo cómo es la atención y si podés pedir reintegro.</p></details>
+    <details data-r><summary>¿Cómo saco, confirmo o cambio un turno?</summary><p>Por WhatsApp. El día anterior te llega un recordatorio con botones para confirmar o pedir otro horario, así no perdés tu lugar.</p></details>
     <p class="note">Respuestas de ejemplo: Mauro las confirma antes de publicar.</p>
   </div>
 </section>
@@ -284,16 +331,16 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 @media(max-width:860px){.ubiG{grid-template-columns:1fr}.map{min-height:300px}}
 </style>
 <section class="sec ubi" id="ubicacion">
-  <h2>Ubicación</h2>
-  <p class="sub">Atiendo en el consultorio y también online, por videollamada.</p>
+  <h2 data-r>Ubicación</h2>
+  <p class="sub" data-r>Atiendo en el consultorio y también online, por videollamada.</p>
   <div class="ubiG">
-    <div class="map" id="map">
+    <div class="map" id="map" data-r>
       <div class="ph2">
         <svg viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#fff" stroke-width="14" fill="none" opacity=".9"><path d="M-10 120h620M-10 270h620M150-10v400M420-10v400"/></g><g stroke="#fff" stroke-width="6" fill="none" opacity=".7"><path d="M-10 40l620 300M280-10v400"/></g><g fill="#cfe7d6"><rect x="170" y="140" width="90" height="110" rx="8"/><rect x="440" y="290" width="140" height="80" rx="8"/></g></svg>
         <div class="pin"><i></i><span>El mapa aparece al cargar la dirección</span></div>
       </div>
     </div>
-    <div class="info">
+    <div class="info" data-r style="--d:.12s">
       <h3>Consultorio</h3>
       <dl>
         <div><dt>Dirección</dt><dd id="dir">A confirmar</dd></div>
@@ -320,7 +367,7 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
 </style>
 <footer class="foot" id="contacto">
   <div class="fgrid">
-    <div><h2>¿Empezamos?</h2><p>Contame qué deporte hacés y cuál es tu objetivo, y coordinamos tu primera consulta.</p><a class="btn wa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Escribime por WhatsApp</a></div>
+    <div><h2 data-r>¿Empezamos?</h2><p>Contame qué deporte hacés y cuál es tu objetivo, y coordinamos tu primera consulta.</p><a class="btn wa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Escribime por WhatsApp</a></div>
     <div><h3>Contacto</h3><dl><dt>Turnos por WhatsApp</dt><dd><a class="wa" href="#" target="_blank" rel="noopener">280 467-6970</a></dd><dt>Mail</dt><dd><a href="mailto:mauromerayo@hotmail.com">mauromerayo@hotmail.com</a></dd><dt>Instagram</dt><dd>A confirmar</dd></dl></div>
     <div><h3>Consultorio</h3><dl><dt>Dirección</dt><dd><a href="#ubicacion">Ver mapa y cómo llegar</a></dd><dt>Online</dt><dd>Por videollamada</dd></dl></div>
   </div>
@@ -352,6 +399,12 @@ a:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--
   const fab = document.querySelector(".fab");
   const onScroll = () => fab.classList.toggle("show", scrollY > innerHeight * 0.8);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  // Animaciones al bajar: cada bloque aparece cuando entra en pantalla
+  const items = document.querySelectorAll("[data-r], .mani");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+    items.forEach((el) => io.observe(el));
+  } else items.forEach((el) => el.classList.add("in"));
   // Cuenta visitas y de dónde vienen (se ve en el panel). No guarda datos de la persona.
   try { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); navigator.sendBeacon("/api/visita", new Blob([JSON.stringify({ ref: document.referrer && !document.referrer.includes(location.host) ? document.referrer : "" })], { type: "application/json" })); } } catch (e) {}
   // Cuenta cuántas veces tocan WhatsApp (se ve en el panel). No guarda datos de la persona.
