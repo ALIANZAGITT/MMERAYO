@@ -173,21 +173,52 @@ html.js .words p,html.js .words .sign{opacity:0;transform:translateY(14px);trans
 html.js .words i{transform:scaleY(0);transition:transform .5s ease;transition-delay:var(--d,0s)}
 html.js .mani.in .words p,html.js .mani.in .words .sign{opacity:1;transform:none}
 html.js .mani.in .words i{transform:scaleY(1)}
+/* más movimiento: el fondo se acerca, los alimentos flotan y la palabra activa sigue el scroll */
+.mani .bg video{transform:scale(calc(1.2 - var(--p,.5)*.18)) translateY(calc((.5 - var(--p,.5))*6%))}
+.food{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.food svg{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.7;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25));transform:translate(-50%,calc((var(--p,.5) - .5)*var(--s))) rotate(calc((var(--p,.5) - .5)*var(--r)));animation:bob 5s ease-in-out infinite alternate}
+.food svg:nth-child(2n){animation-duration:6.5s;animation-delay:-2s}.food svg:nth-child(3n){animation-duration:4.2s;animation-delay:-1s}
+@keyframes bob{to{margin-top:-14px}}
+.words .eyebrow{font:600 12px Outfit,sans-serif;letter-spacing:.22em;text-transform:uppercase;padding:8px 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;margin-bottom:26px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.words p small{display:block;margin-top:6px;font:400 14px "Nunito Sans",sans-serif;letter-spacing:0;opacity:0;max-height:0;transition:opacity .4s,max-height .4s}
+html.js .mani.in .words p{opacity:.42;transition:opacity .45s,transform .45s}
+html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
+.words p.act small{opacity:.9;max-height:2em}
+.words i{position:relative;overflow:hidden;background:rgba(255,255,255,.3)}
+.words i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleY(var(--f,0));transform-origin:top;transition:transform .3s}
+@media (prefers-reduced-motion:reduce){.food svg{transform:translate(-50%,0)}html.js .mani.in .words p{opacity:1}}
+@media(max-width:600px){.food svg{width:calc(var(--z)*.9);height:calc(var(--z)*.9)}}
 .marq{overflow:hidden;margin-top:clamp(28px,4vw,48px);border-block:1px solid var(--line);background:var(--card)}
 .marq div{display:flex;gap:42px;width:max-content;padding:18px 0;animation:marq 38s linear infinite;font:600 clamp(18px,2vw,24px) Outfit,sans-serif;color:var(--teal);white-space:nowrap}
 .marq span::after{content:"•";margin-left:42px;color:var(--aqua)}
 @keyframes marq{to{transform:translateX(-50%)}}
 </style>
-<section class="mani" id="manifiesto" aria-label="Mente, cuerpo y alimentación">
+<section class="mani" id="manifiesto" data-scroll aria-label="Nutrición deportiva: alimentación, energía, recuperación y rendimiento">
   <div class="bg"><img src="movimiento.jpg" alt="" onerror="this.remove()"><video muted playsinline loop preload="none" data-src="clip-mani.mp4" aria-hidden="true"></video></div>
   <div class="streaks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="f-apple" viewBox="0 0 24 24"><path d="M12 7.5c-2-1.6-7-1.2-7 4.2S8.5 20 12 20s7-2.9 7-8.3-5-5.8-7-4.2Z"/><path d="M12 7.5c0-2.2 1.2-3.8 3.4-4.4"/></symbol>
+    <symbol id="f-banana" viewBox="0 0 24 24"><path d="M5 5c-.6 8.6 4.6 13 13.5 11.6-1.4 2.6-4.4 3.8-7.6 3.6C5.6 19.8 3 14.6 4 5.6Z"/></symbol>
+    <symbol id="f-bottle" viewBox="0 0 24 24"><path d="M10 2h4v3l1.4 2.4V20a2 2 0 0 1-2 2h-2.8a2 2 0 0 1-2-2V7.4L10 5V2Z"/><path d="M8.6 11h6.8M8.6 16h6.8"/></symbol>
+    <symbol id="f-egg" viewBox="0 0 24 24"><path d="M12 3c3.6 0 6.2 5 6.2 9.6S15.6 21 12 21s-6.2-3.8-6.2-8.4S8.4 3 12 3Z"/></symbol>
+    <symbol id="f-leaf" viewBox="0 0 24 24"><path d="M4.5 19.5C4.5 10.4 9.8 4.8 20 4c0 10.2-5.4 15.5-15.5 15.5Z"/><path d="M4.5 19.5 13.5 10.5"/></symbol>
+    <symbol id="f-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><path d="M2 5v5M2 7.5h0M22 5v14"/></symbol>
+  </svg>
+  <div class="food" aria-hidden="true">
+    <svg style="--x:8%;--y:14%;--s:-140px;--r:-30deg;--z:54px"><use href="#f-apple"/></svg>
+    <svg style="--x:84%;--y:10%;--s:-90px;--r:40deg;--z:46px"><use href="#f-banana"/></svg>
+    <svg style="--x:88%;--y:52%;--s:-170px;--r:-25deg;--z:50px"><use href="#f-bottle"/></svg>
+    <svg style="--x:6%;--y:58%;--s:-110px;--r:35deg;--z:40px"><use href="#f-egg"/></svg>
+    <svg style="--x:14%;--y:86%;--s:-190px;--r:-50deg;--z:48px"><use href="#f-leaf"/></svg>
+    <svg style="--x:80%;--y:84%;--s:-120px;--r:30deg;--z:58px"><use href="#f-plate"/></svg>
+  </div>
   <div class="words">
-    <p style="--d:.0s">Entrenamiento.</p><i style="--d:.25s"></i>
-    <p style="--d:.45s">Alimentación.</p><i style="--d:.7s"></i>
-    <p style="--d:.9s">Energía.</p><i style="--d:1.15s"></i>
-    <p style="--d:1.35s">Recuperación.</p><i style="--d:1.6s"></i>
-    <p style="--d:1.8s">Rendimiento.</p><i style="--d:2.05s"></i>
-    <div class="sign" style="--d:2.3s">Mauro Merayo<small>Nutrición deportiva</small></div>
+    <div class="eyebrow">Nutricionista deportivo</div>
+    <p style="--d:.0s">Alimentación.<small>Lo que comés define cómo entrenás</small></p><i style="--d:.25s"></i>
+    <p style="--d:.45s">Energía.<small>Combustible antes de entrenar</small></p><i style="--d:.7s"></i>
+    <p style="--d:.9s">Recuperación.<small>Proteínas e hidratación después</small></p><i style="--d:1.15s"></i>
+    <p style="--d:1.35s">Rendimiento.<small>Un plan para tu objetivo</small></p><i style="--d:1.6s"></i>
+    <div class="sign" style="--d:1.85s">Lic. Mauro Merayo<small>Nutrición deportiva</small></div>
   </div>
 </section>
 <div class="marq" aria-hidden="true"><div>
@@ -551,6 +582,7 @@ html.js .mani.in .words i{transform:scaleY(1)}
   const update = () => {
     ticking = false; const vh = innerHeight;
     items.forEach((el) => { const r = el.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); el.style.setProperty("--p", p.toFixed(3)); });
+    if (mani) { const r = mani.getBoundingClientRect(), q = Math.min(1, Math.max(0, (vh * 0.55 - r.top) / (r.height * 0.75))), ws = mani.querySelectorAll(".words p"), ls = mani.querySelectorAll(".words i"), n = Math.min(ws.length - 1, Math.floor(q * ws.length)); ws.forEach((w, k) => w.classList.toggle("act", reduce || k === n)); ls.forEach((l, k) => l.style.setProperty("--f", Math.min(1, Math.max(0, q * ws.length - k - 0.5)).toFixed(2))); }
     const r = ride.getBoundingClientRect(), total = r.height - vh, p = Math.min(1, Math.max(0, -r.top / total));
     if (r.bottom > 0 && r.top < vh) {
       stage.style.setProperty("--p", p.toFixed(3));
