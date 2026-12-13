@@ -73,6 +73,39 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;padding:14px 4px 10px}.stats b{color:var(--ink);font:600 15px Outfit,sans-serif}
 .msgb{position:relative}.msgb .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:999px;background:var(--bad);color:#fff;font:600 12px Outfit,sans-serif;display:grid;place-items:center;padding:0 6px}
 .alertas{display:grid;gap:8px;margin:0 0 12px}.al{padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.45}.al.error{background:#fdecea;color:#8a2a1c;border:1px solid #f5c6bf}.al.aviso{background:#fff7e6;color:#7a5410;border:1px solid #f3dfb0}
+/* ---------- pacientes ---------- */
+.pacbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.pacbar input{flex:1 1 220px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font:500 13px Outfit,sans-serif;color:var(--mute);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}
+.prow:hover{border-color:#bcdbe2;box-shadow:0 12px 26px -20px rgba(14,42,58,.5)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--wash);color:var(--teal);display:grid;place-items:center;font:600 15px Outfit,sans-serif}
+.prow b{font:600 16px Outfit,sans-serif;display:block}.prow small{color:var(--mute);font-size:13px}
+.prow .r{text-align:right;font-size:13px;color:var(--mute);display:grid;gap:2px}.prow .r .px{color:var(--ok);font-weight:600}.prow .r .vv{color:var(--warn);font-weight:600}
+.pempty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--bg);border-radius:18px;border:1px dashed var(--line)}
+.ficha{position:fixed;inset:0 0 0 auto;width:min(760px,100%);background:var(--page);z-index:56;box-shadow:-20px 0 60px -20px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.ficha>header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ficha>header h2{margin-right:auto;font-size:20px}.ficha>header small{display:block;color:var(--mute);font:400 13px "Nunito Sans",sans-serif}
+.fbody{overflow:auto;padding:16px;display:grid;gap:14px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px}.box h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.box h3 .sp{margin-left:auto}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g4{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.box label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.box input,.box textarea,.box select{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink);width:100%}
+.box textarea{min-height:76px;resize:vertical}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.kp div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kp b{font:600 20px Outfit,sans-serif;display:block}.kp small{color:var(--mute);font-size:12px}.kp .dn{color:var(--ok)}.kp .up{color:var(--warn)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.items{display:grid;gap:8px;margin-top:10px}.it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 12px;background:var(--soft);border-radius:12px;font-size:14px}
+.it time{font:600 13px Outfit,sans-serif;color:var(--teal);white-space:nowrap}.it p{margin:0;white-space:pre-wrap}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:8px}.x:hover{color:var(--bad);background:#fdecea}
+.hist{display:grid;gap:6px}.hist button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:var(--soft);border-radius:12px;padding:9px 12px;cursor:pointer;width:100%}
+.hist .pill{margin-left:auto}
+.offer{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;background:var(--deep);color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:min(520px,calc(100% - 24px));box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.offer p{margin:0;flex:1 1 220px;font-size:14px}.offer .btn{min-height:38px}.offer .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+@media(max-width:640px){.tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}.tabs button{flex:none;padding-inline:12px}.g2{grid-template-columns:1fr}.g4{grid-template-columns:repeat(3,minmax(0,1fr))}.g4 label:first-child{grid-column:1/-1}.g4 .btn{grid-column:1/-1}.prow{grid-template-columns:40px 1fr}.prow .r{grid-column:2;text-align:left;display:flex;gap:10px;flex-wrap:wrap}}
 @media(max-width:640px){.msgb .lbl2,.web .lbl2{display:none}}
 .btn.web{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .t .bub{display:inline-flex;align-items:center;gap:3px;font:600 11px Outfit,sans-serif;color:#fff;background:var(--bad);border-radius:999px;padding:1px 7px;margin-left:4px}
@@ -88,7 +121,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tag.reprogramar{background:color-mix(in srgb,var(--warn) 20%,transparent);color:#9a5a12}.tag.confirmo{background:color-mix(in srgb,var(--ok) 18%,transparent);color:#1d6b46}
 .fmsgs{display:grid;gap:8px}.fmsgs h3{font-size:14px;color:var(--mute);font-weight:500}
 .demo{background:#fff6dc;color:#7a5a12;border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 10px}
-@media(max-width:640px){.nav{margin-left:0;width:100%;justify-content:space-between}.tabs{width:100%}.tabs button{flex:1}.top .btn.new span{display:none}.badge{display:none}.top{flex-wrap:nowrap}.top .btn{padding:0 14px}}
+@media(max-width:640px){.nav{margin-left:0;width:100%;justify-content:space-between}.tabs{width:100%;overflow-x:auto;scrollbar-width:none}.tabs button{flex:1 0 auto;padding-inline:11px;font-size:14px}.top .btn.new span{display:none}.badge{display:none}.top{flex-wrap:nowrap}.top .btn{padding:0 14px}}
 </style>
 <main class="app hide" id="app">
   <header class="top">
@@ -109,6 +142,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button role="tab" data-v="dia" aria-selected="true">Hoy</button>
       <button role="tab" data-v="semana" aria-selected="false">Semana</button>
       <button role="tab" data-v="mes" aria-selected="false">Mes</button>
+      <button role="tab" data-v="pac" aria-selected="false">Pacientes</button>
       <button role="tab" data-v="stats" aria-selected="false">Estadísticas</button>
     </div>
     <div class="nav"><button id="prev" aria-label="Anterior">‹</button><button id="hoy">Hoy</button><button id="next" aria-label="Siguiente">›</button><span class="lbl" id="lbl"></span></div>
@@ -201,7 +235,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 
 <style>
-.ov{position:fixed;inset:0;background:rgba(8,26,34,.45);display:grid;place-items:end center;z-index:50;padding:0}
+.ov{position:fixed;inset:0;background:rgba(8,26,34,.45);display:grid;place-items:end center;z-index:62;padding:0}
 @media(min-width:640px){.ov{place-items:center;padding:20px}}
 .md{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px;display:grid;gap:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
 @media(min-width:640px){.md{border-radius:24px}}
@@ -216,8 +250,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 .ft .sp{margin-right:auto}
 .warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font:500 14px Outfit,sans-serif;z-index:60;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font:500 14px Outfit,sans-serif;z-index:80;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 </style>
+<aside class="ficha hide" id="ficha" aria-label="Ficha del paciente"></aside>
 <aside class="drawer hide" id="drawer" aria-label="Mensajes de pacientes">
   <header><h2>Mensajes de pacientes</h2><button class="btn ghost" id="allRead">Marcar todo leído</button><button class="btn ghost" id="drClose" aria-label="Cerrar">✕</button></header>
   <div class="dlist" id="dlist"></div>
@@ -285,7 +320,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       for (let i = 0; i < n; i++) {
         const day = addDays(base, w * 7 + d), h = 9 + ((i * 3 + d) % 9);
         const nm = names[k % names.length];
-        list.push({ id: "d" + k, nombre: nm, telefono: "54928046" + String(10000 + k).slice(-5), telefono_raw: "280 46" + String(10000 + k).slice(-5), inicio: `${day}T${String(h).padStart(2, "0")}:${i % 2 ? "30" : "00"}`, duracion: 45, tipo: tipos[k % tipos.length], modalidad: k % 4 === 0 ? "online" : "presencial", notas: "", estado: day < argToday() ? (k % 7 ? "atendido" : "ausente") : est[k % est.length], recordatorio_at: null });
+        list.push({ id: "d" + k, nombre: nm, telefono: "54928046" + String(10000 + (k % names.length)).slice(-5), telefono_raw: "280 46" + String(10000 + (k % names.length)).slice(-5), inicio: `${day}T${String(h).padStart(2, "0")}:${i % 2 ? "30" : "00"}`, duracion: 45, tipo: tipos[k % tipos.length], modalidad: k % 4 === 0 ? "online" : "presencial", notas: "", estado: day < argToday() ? (k % 7 ? "atendido" : "ausente") : est[k % est.length], recordatorio_at: null });
         k++;
       }
     }
@@ -309,6 +344,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   const withWa = (t) => ({ ...t, mensaje: demoMsg(t), wa: `https://wa.me/${t.telefono}?text=${encodeURIComponent(demoMsg(t))}` });
 
+  const DEMO_P = (() => { const tel = "5492804610001", hoy = argToday(), f = (n) => addDays(hoy, -n);
+    return { [tel]: { nombre: "Juan Pérez", telefono_raw: "280 4610001", deporte: "Running (maratón)", objetivo: "Bajar grasa y correr los 42 km en abril", inicio: f(150), notas: "Entrena a las 7 h. No come pescado. Toma 1 café por día.",
+      N: [{ id: "n1", fecha: f(3), texto: "Muy bien con el plan. Sumar colación con carbohidratos antes de las pasadas largas del domingo." }, { id: "n2", fecha: f(33), texto: "Le cuesta la cena por horarios de trabajo. Le pasé 3 opciones rápidas." }, { id: "n3", fecha: f(150), texto: "Primera consulta. Corre 40 km por semana. Objetivo: maratón de abril." }],
+      M: [[150, 82.4, 22.5, 92], [120, 81.1, 21.6, 90], [90, 80.2, 20.9, 89], [62, 79.0, 20.1, 87.5], [33, 78.6, 19.4, 86], [3, 77.5, 18.6, 85]].map(([d, peso, grasa, cintura], i) => ({ id: "md" + i, fecha: f(d), peso, grasa, cintura })) } }; })();
   const DEMO_MSGS = [
     { id: "m1", turno_id: "d1", telefono: "5492804610001", nombre: "Juan Pérez", tipo: "texto", texto: "Hola! No llego mañana a las 10, ¿puede ser a las 12?", recibido_at: new Date(Date.now() - 18 * 60e3).toISOString(), leido: 0 },
     { id: "m2", turno_id: "d2", telefono: "5492804610002", nombre: "Martina López", tipo: "reprogramar", texto: "Necesito reprogramar", recibido_at: new Date(Date.now() - 2 * 3600e3).toISOString(), leido: 0 },
@@ -323,6 +362,23 @@ button,input,select,textarea{font:inherit;color:inherit}
     const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : {};
     if (path === "/estado") return { clics: { hoy: 3, semana: 17, mes: 64 }, nuevos: DEMO_MSGS.filter((m) => !m.leido).length, modo: "automatico", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
     if (path.startsWith("/turnos?")) { const q = new URLSearchParams(path.split("?")[1]); return { turnos: DEMO.filter((t) => t.inicio >= q.get("desde") && t.inicio < q.get("hasta") + "T99").sort((a, b) => a.inicio.localeCompare(b.inicio)).map((t) => ({ ...withWa(t), msg_nuevos: DEMO_MSGS.filter((m) => m.turno_id === t.id && !m.leido).length })) }; }
+    if (path === "/pacientes/lista") { const now = nowLocal(), map = new Map();
+      DEMO.forEach((t) => { const r = map.get(t.telefono) || { telefono: t.telefono, telefono_raw: t.telefono_raw, nombre: t.nombre, primero: t.inicio, ultimo: null, proximo: null, consultas: 0, deporte: DEMO_P[t.telefono]?.deporte || "", objetivo: DEMO_P[t.telefono]?.objetivo || "" };
+        if (t.inicio < r.primero) r.primero = t.inicio;
+        if (t.inicio < now && !["cancelado", "ausente"].includes(t.estado)) { r.consultas++; if (!r.ultimo || t.inicio > r.ultimo) r.ultimo = t.inicio; }
+        if (t.inicio >= now && !["cancelado", "atendido", "ausente"].includes(t.estado) && (!r.proximo || t.inicio < r.proximo)) r.proximo = t.inicio; map.set(t.telefono, r); });
+      Object.entries(DEMO_P).forEach(([tel, p]) => { if (!map.has(tel)) map.set(tel, { telefono: tel, telefono_raw: p.telefono_raw, nombre: p.nombre, ultimo: null, proximo: null, consultas: 0, deporte: p.deporte, objetivo: p.objetivo, alta: S.hoy }); else Object.assign(map.get(tel), { nombre: p.nombre || map.get(tel).nombre, deporte: p.deporte, objetivo: p.objetivo }); });
+      return { pacientes: [...map.values()].map((r) => ({ ...r, alta: r.alta || (r.primero || "").slice(0, 10) })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es")) }; }
+    if (path === "/pacientes" && (opt.method || "GET") === "POST") { const b = JSON.parse(opt.body); const tel = "549" + String(b.telefono).replace(/\D/g, "").slice(-10); DEMO_P[tel] = { nombre: b.nombre, telefono_raw: b.telefono, deporte: b.deporte || "", objetivo: b.objetivo || "", inicio: S.hoy, notas: "", N: [], M: [] }; return { telefono: tel }; }
+    const pm = path.match(/^\/paciente\/(\d+)(\/notas|\/mediciones)?$/), dm2 = path.match(/^\/(nota|medicion)\/(.+)$/);
+    if (dm2) { Object.values(DEMO_P).forEach((p) => { p.N = (p.N || []).filter((x) => x.id !== dm2[2]); p.M = (p.M || []).filter((x) => x.id !== dm2[2]); }); return { ok: true }; }
+    if (pm) { const tel = pm[1], ts = DEMO.filter((t) => t.telefono === tel).sort((a, b) => b.inicio.localeCompare(a.inicio));
+      const P = DEMO_P[tel] ||= { nombre: ts[0]?.nombre || "", telefono_raw: ts[0]?.telefono_raw || tel, deporte: "", objetivo: "", inicio: (ts.at(-1)?.inicio || "").slice(0, 10), notas: "", N: [], M: [] };
+      P.N ||= []; P.M ||= []; const b = opt.body ? JSON.parse(opt.body) : {};
+      if (pm[2] === "/notas") P.N.unshift({ id: "n" + Date.now(), fecha: b.fecha || S.hoy, texto: b.texto });
+      if (pm[2] === "/mediciones") { const n = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", "."))); P.M.push({ id: "m" + Date.now(), fecha: b.fecha || S.hoy, peso: n(b.peso), grasa: n(b.grasa), cintura: n(b.cintura) }); P.M.sort((a, c) => a.fecha.localeCompare(c.fecha)); }
+      if (!pm[2] && opt.method === "PUT") ["nombre", "deporte", "objetivo", "inicio", "notas"].forEach((k) => { if (b[k] !== undefined) P[k] = b[k]; });
+      return { paciente: { telefono: tel, nombre: P.nombre, telefono_raw: P.telefono_raw, deporte: P.deporte, objetivo: P.objetivo, inicio: P.inicio, notas: P.notas }, turnos: ts.map(withWa), notas: [...P.N].sort((a, c) => c.fecha.localeCompare(a.fecha)), mediciones: P.M, mensajes: DEMO_MSGS.filter((m) => m.telefono === tel) }; }
     if (path.startsWith("/pacientes")) { const q = decodeURIComponent(path.split("q=")[1] || "").toLowerCase(); const seen = new Map(); DEMO.forEach((t) => t.nombre.toLowerCase().includes(q) && seen.set(t.telefono, { nombre: t.nombre, telefono_raw: t.telefono_raw })); return { pacientes: [...seen.values()].slice(0, 8) }; }
     const id = (path.match(/^\/turnos\/([\w-]+)/) || [])[1];
     if (m === "POST" && path === "/turnos") { const t = { id: "n" + Date.now(), ...body, telefono: "549" + String(body.telefono).replace(/\D/g, "").slice(-10), telefono_raw: body.telefono, estado: "pendiente" }; DEMO.push(t); return { turno: withWa(t) }; }
@@ -351,7 +407,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
 
   async function load() {
-    document.querySelector(".nav").style.visibility = S.view === "stats" ? "hidden" : "";
+    document.querySelector(".nav").style.display = S.view === "stats" || S.view === "pac" ? "none" : "";
+    if (S.view === "pac") { try { S.pacs = (await api("/pacientes/lista")).pacientes; } catch (e) { if (e.message !== "401") toast(e.message); return; } render(); return; }
     if (S.view === "stats") { try { S.stats = await api("/estadisticas"); } catch (e) { if (e.message !== "401") toast(e.message); return; } render(); return; }
     const [a, b] = range();
     try { S.turnos = (await api(`/turnos?desde=${a}&hasta=${b}`)).turnos; } catch (e) { if (e.message !== "401") toast(e.message); return; }
@@ -361,6 +418,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   function label() {
     const [a, b] = range();
     if (S.view === "stats") return "Últimos 30 días";
+    if (S.view === "pac") return "Pacientes";
     if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); return `${MESES[m - 1]} ${y}`; }
     if (S.view === "dia") { const dd = s2d(S.cur), pre = S.cur === S.hoy ? "Hoy · " : S.cur === addDays(S.hoy, 1) ? "Mañana · " : S.cur === addDays(S.hoy, -1) ? "Ayer · " : ""; return `${pre}${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][dd.getUTCDay()]} ${dd.getUTCDate()} de ${MESES[dd.getUTCMonth()]}`; }
     const da = s2d(a), db = s2d(b);
@@ -369,6 +427,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   function stats() {
     if (S.view === "stats") { $("#stats").innerHTML = ""; return; }
+    if (S.view === "pac") { const L = S.pacs || [], c = pacCounts(L); $("#stats").innerHTML = `<span><b>${L.length}</b> pacientes</span><span><b>${c.prox}</b> con próximo turno</span><span><b>${c.volver}</b> para volver a contactar</span>`; return; }
     const act = S.turnos.filter((t) => t.estado !== "cancelado");
     const scope = S.view === "mes" ? act.filter((t) => t.inicio.slice(0, 7) === S.cur.slice(0, 7)) : S.view === "dia" ? act.filter((t) => t.inicio.startsWith(S.cur)) : act;
     const conf = scope.filter((t) => t.estado === "confirmado").length;
@@ -402,6 +461,8 @@ button,input,select,textarea{font:inherit;color:inherit}
           ${list.length > 3 ? `<span class="more">+${list.length - 3} más</span>` : ""}${list.length ? `<span class="cnt">${list.length}</span>` : ""}</button>`; }).join("")}</div></div>`;
     } else if (S.view === "stats") {
       v.innerHTML = renderStats(S.stats || {});
+    } else if (S.view === "pac") {
+      v.innerHTML = renderPac();
     } else {
       v.innerHTML = renderDia(by);
       fillNotif();
@@ -506,6 +567,140 @@ button,input,select,textarea{font:inherit;color:inherit}
   // En el celular, la semana arranca mostrando el día de hoy
   const focusToday = () => { if (S.view === "semana" && innerWidth < 960) { const t = document.querySelector(".day.today"); if (t) t.scrollIntoView({ block: "start" }); } };
 
+
+  // ---------- pacientes ----------
+  const dias = (iso) => iso ? Math.round((s2d(S.hoy) - s2d(iso.slice(0, 10))) / 864e5) : null;
+  const fcorta = (iso) => { if (!iso) return "—"; const d = s2d(iso.slice(0, 10)); return `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}${iso.slice(0, 4) !== S.hoy.slice(0, 4) ? " " + iso.slice(2, 4) : ""}`; };
+  const iniciales = (n) => String(n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
+  const volver = (p) => !p.proximo && p.ultimo && dias(p.ultimo) > 45;
+  function pacCounts(L) { return { prox: L.filter((p) => p.proximo).length, volver: L.filter(volver).length }; }
+  S.pf = "todos"; S.pq = "";
+  function pacFiltrados() {
+    const q = S.pq.trim().toLowerCase(), dq = q.replace(/\D/g, "");
+    return (S.pacs || []).filter((p) => (!q || String(p.nombre).toLowerCase().includes(q) || String(p.deporte).toLowerCase().includes(q) || (dq.length > 2 && String(p.telefono).includes(dq)))
+      && (S.pf === "todos" || (S.pf === "volver" && volver(p)) || (S.pf === "prox" && p.proximo) || (S.pf === "nuevos" && (p.alta || "").slice(0, 7) === S.hoy.slice(0, 7))));
+  }
+  function pacRows() {
+    const L = pacFiltrados();
+    if (!L.length) return `<div class="pempty">${(S.pacs || []).length ? "No hay pacientes con ese filtro." : "Todavía no hay pacientes. Se suman solos al cargar turnos, o tocá “+ Nuevo paciente”."}</div>`;
+    if (S.pf === "volver") L.sort((a, b) => (a.ultimo || "").localeCompare(b.ultimo || ""));
+    return L.map((p) => { const d = dias(p.ultimo);
+      return `<button class="prow" data-pac="${esc(p.telefono)}"><span class="av">${esc(iniciales(p.nombre))}</span>
+        <span><b>${esc(p.nombre || "Sin nombre")}</b><small>${esc([p.deporte, p.objetivo].filter(Boolean).join(" · ") || p.telefono_raw || "")}</small></span>
+        <span class="r">${p.proximo ? `<span class="px">Próximo: ${esc(fcorta(p.proximo))} ${esc(p.proximo.slice(11))}</span>` : volver(p) ? `<span class="vv">Sin turno hace ${d} días</span>` : ""}
+        <span>${p.ultimo ? `Último: ${esc(fcorta(p.ultimo))}` : "Sin consultas aún"} · ${Number(p.consultas || 0)} ${Number(p.consultas) === 1 ? "consulta" : "consultas"}</span></span></button>`; }).join("");
+  }
+  function renderPac() {
+    const chip = (f, t) => `<button data-pf="${f}" aria-pressed="${S.pf === f}">${t}</button>`;
+    return `<div class="pacbar"><input id="pq" type="search" placeholder="Buscar por nombre, deporte o teléfono" value="${esc(S.pq)}" autocomplete="off">
+      <button class="btn" id="pacNuevo">+ Nuevo paciente</button>
+      <div class="chips">${chip("todos", "Todos")}${chip("prox", "Con próximo turno")}${chip("volver", "Para volver a contactar")}${chip("nuevos", "Nuevos del mes")}</div></div>
+      <div class="plist" id="plist">${pacRows()}</div>`;
+  }
+  $("#view").addEventListener("input", (e) => { if (e.target.id === "pq") { S.pq = e.target.value; $("#plist").innerHTML = pacRows(); } });
+
+  // Gráfico de evolución (SVG simple)
+  function chart(med, k, unidad) {
+    const pts = med.filter((m) => m[k] != null);
+    if (pts.length < 2) return `<p style="color:var(--mute);font-size:14px;margin:6px 0">${pts.length ? "Con una medición más aparece el gráfico de evolución." : "Todavía no hay mediciones."}</p>`;
+    const W = innerWidth < 640 ? 360 : 640, H = innerWidth < 640 ? 190 : 200, P = 34, vals = pts.map((m) => m[k]), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo || 1) * 0.2;
+    const t0 = s2d(pts[0].fecha).getTime(), t1 = s2d(pts.at(-1).fecha).getTime() || t0 + 1;
+    const X = (f) => P + ((s2d(f).getTime() - t0) / (t1 - t0 || 1)) * (W - P * 2), Y = (v) => H - P + 6 - ((v - lo + pad) / (hi - lo + pad * 2)) * (H - P * 1.6);
+    const d = pts.map((m, i) => `${i ? "L" : "M"}${X(m.fecha).toFixed(1)},${Y(m[k]).toFixed(1)}`).join(" ");
+    const area = `${d} L${X(pts.at(-1).fecha).toFixed(1)},${H - P + 6} L${X(pts[0].fecha).toFixed(1)},${H - P + 6} Z`;
+    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ${k}">
+      <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1f7f95" stop-opacity=".22"/><stop offset="1" stop-color="#1f7f95" stop-opacity="0"/></linearGradient></defs>
+      ${[0, .5, 1].map((f) => { const v = lo - pad + (hi - lo + pad * 2) * f, y = Y(v); return `<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="#e1edf0"/><text x="4" y="${y + 4}" font-size="11" fill="#5a7280">${v.toFixed(1)}</text>`; }).join("")}
+      <path d="${area}" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#1f7f95" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map((m) => `<circle cx="${X(m.fecha)}" cy="${Y(m[k])}" r="4.5" fill="#fff" stroke="#1f7f95" stroke-width="2"><title>${fcorta(m.fecha)}: ${m[k]} ${unidad}</title></circle>`).join("")}
+      <text x="${P}" y="${H - 4}" font-size="11" fill="#5a7280">${fcorta(pts[0].fecha)}</text><text x="${W - P}" y="${H - 4}" font-size="11" fill="#5a7280" text-anchor="end">${fcorta(pts.at(-1).fecha)}</text>
+    </svg></div>`;
+  }
+  S.met = "peso";
+  const MET = { peso: ["Peso", "kg"], grasa: ["% grasa", "%"], cintura: ["Cintura", "cm"] };
+  function fichaHtml(F2) {
+    const p = F2.paciente, med = F2.mediciones || [], first = (k) => med.find((m) => m[k] != null), last = (k) => [...med].reverse().find((m) => m[k] != null);
+    const kpi = (k) => { const a = first(k), b = last(k); if (!b) return `<div><small>${MET[k][0]}</small><b>—</b></div>`; const dl = a && a !== b ? Math.round((b[k] - a[k]) * 10) / 10 : null;
+      return `<div><small>${MET[k][0]}</small><b>${b[k]} ${MET[k][1]}</b>${dl != null ? `<small class="${dl <= 0 ? "dn" : "up"}">${dl > 0 ? "+" : ""}${dl} desde el inicio</small>` : ""}</div>`; };
+    const proximo = F2.turnos.filter((t) => t.inicio >= nowLocal() && !["cancelado", "atendido", "ausente"].includes(t.estado)).sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
+    return `<header><h2>${esc(p.nombre || "Paciente")}<small>${esc(p.telefono_raw)}${p.deporte ? " · " + esc(p.deporte) : ""}</small></h2>
+        <a class="btn wa" href="https://wa.me/${esc(p.telefono)}" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#wa"/></svg><span class="lbl2">WhatsApp</span></a>
+        <button class="btn ghost" id="fClose" aria-label="Cerrar">✕</button></header>
+      <div class="fbody">
+        <div class="box" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <span style="flex:1 1 220px">${proximo ? `Próximo turno: <b>${esc(fcorta(proximo.inicio))} a las ${esc(proximo.inicio.slice(11))}</b> · ${esc(EST[proximo.estado])}` : `<b>Sin próximo turno.</b> ${F2.turnos[0] ? `Último: ${esc(fcorta(F2.turnos[0].inicio))}` : ""}`}</span>
+          <button class="btn" id="fAgendar">+ Agendar ${proximo ? "otro turno" : "próximo control"}</button></div>
+        <div class="box"><h3>Mediciones<span class="sp chips">${Object.keys(MET).map((k) => `<button data-met="${k}" aria-pressed="${S.met === k}">${MET[k][0]}</button>`).join("")}</span></h3>
+          <div class="kp">${kpi("peso")}${kpi("grasa")}${kpi("cintura")}</div>
+          ${chart(med, S.met, MET[S.met][1])}
+          <form class="g4" id="fMed" style="margin-top:12px"><label>Fecha<input type="date" name="fecha" value="${S.hoy}" max="${S.hoy}"></label>
+            <label>Peso (kg)<input name="peso" inputmode="decimal" placeholder="72,5"></label><label>% grasa<input name="grasa" inputmode="decimal" placeholder="18"></label>
+            <label>Cintura (cm)<input name="cintura" inputmode="decimal" placeholder="82"></label><button class="btn">Agregar</button></form>
+          ${med.length ? `<div class="items">${[...med].reverse().map((m) => `<div class="it"><time>${esc(fcorta(m.fecha))}</time><p>${[m.peso != null ? m.peso + " kg" : "", m.grasa != null ? m.grasa + " % grasa" : "", m.cintura != null ? m.cintura + " cm cintura" : ""].filter(Boolean).join(" · ")}</p><button class="x" data-delmed="${esc(m.id)}" aria-label="Borrar medición">×</button></div>`).join("")}</div>` : ""}</div>
+        <div class="box"><h3>Notas de consulta</h3>
+          <form id="fNota" style="display:grid;gap:8px"><textarea name="texto" placeholder="Ej.: Bajó 1,5 kg. Ajustar carbohidratos antes de entrenar. Próximo control en 4 semanas."></textarea>
+            <div style="display:flex;gap:8px;align-items:end"><label style="flex:1">Fecha<input type="date" name="fecha" value="${S.hoy}"></label><button class="btn">Guardar nota</button></div></form>
+          ${F2.notas.length ? `<div class="items">${F2.notas.map((n) => `<div class="it"><time>${esc(fcorta(n.fecha))}</time><p>${esc(n.texto)}</p><button class="x" data-delnota="${esc(n.id)}" aria-label="Borrar nota">×</button></div>`).join("")}</div>` : `<p style="color:var(--mute);font-size:14px;margin:8px 0 0">Todavía no hay notas.</p>`}</div>
+        <div class="box"><h3>Datos del paciente</h3>
+          <form id="fDatos" style="display:grid;gap:10px"><div class="g2"><label>Nombre<input name="nombre" value="${esc(p.nombre)}" maxlength="80"></label><label>Deporte<input name="deporte" value="${esc(p.deporte)}" placeholder="Running, fútbol, gimnasio…" maxlength="60"></label></div>
+            <div class="g2"><label>Objetivo<input name="objetivo" value="${esc(p.objetivo)}" placeholder="Bajar grasa, ganar músculo, competencia…" maxlength="120"></label><label>Paciente desde<input type="date" name="inicio" value="${esc(p.inicio)}"></label></div>
+            <label>Notas generales (alergias, preferencias, horarios de entrenamiento…)<textarea name="notas" maxlength="4000">${esc(p.notas)}</textarea></label>
+            <div><button class="btn">Guardar datos</button></div></form></div>
+        <div class="box"><h3>Historial de turnos <span class="sp" style="font:400 13px 'Nunito Sans';color:var(--mute)">${F2.turnos.length}</span></h3>
+          <div class="hist">${F2.turnos.map((t) => `<button data-hturno="${esc(t.id)}"><b>${esc(fcorta(t.inicio))}</b> ${esc(t.inicio.slice(11))} · ${esc(t.tipo)}<span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span></button>`).join("") || `<p style="color:var(--mute);font-size:14px;margin:0">Sin turnos todavía.</p>`}</div></div>
+        ${F2.mensajes.length ? `<div class="box"><h3>Mensajes por WhatsApp</h3><div class="items">${F2.mensajes.map((m) => `<div class="it"><time>${esc(fcorta(m.recibido_at.slice(0, 10)))}</time><p>${esc(m.texto)}</p><span></span></div>`).join("")}</div></div>` : ""}
+      </div>`;
+  }
+  async function abrirFicha(tel) {
+    try { S.ficha = await api(`/paciente/${tel}`); } catch (e) { return toast(e.message); }
+    if (S.ficha.error) return toast(S.ficha.error);
+    $("#ficha").innerHTML = fichaHtml(S.ficha); $("#ficha").classList.remove("hide");
+  }
+  const repintar = (F2) => { const sc = $("#ficha .fbody")?.scrollTop || 0; S.ficha = F2; $("#ficha").innerHTML = fichaHtml(F2); $("#ficha .fbody").scrollTop = sc; };
+  const cerrarFicha = () => { $("#ficha").classList.add("hide"); if (S.view === "pac") load(); };
+  const nextControl = (desde) => { const base = desde && desde > S.hoy ? desde : S.hoy; return addDays(base, 28); };
+  function agendarControl(p, ultimo) {
+    openForm(null, nextControl((ultimo || "").slice(0, 10)), { nombre: p.nombre, tel: p.telefono_raw, hora: (ultimo || "").slice(11) || "09:00", tipo: "Control" });
+  }
+  $("#ficha").addEventListener("click", async (e) => {
+    if (e.target.closest("#fClose")) return cerrarFicha();
+    const mt = e.target.closest("[data-met]"); if (mt) { S.met = mt.dataset.met; return repintar(S.ficha); }
+    if (e.target.closest("#fAgendar")) { const p = S.ficha.paciente; const u = S.ficha.turnos.find((t) => t.inicio < nowLocal()); return agendarControl(p, u?.inicio); }
+    const h = e.target.closest("[data-hturno]"); if (h) { const t = S.ficha.turnos.find((x) => x.id === h.dataset.hturno); if (t) openForm(t); return; }
+    const dn = e.target.closest("[data-delnota]"), dm = e.target.closest("[data-delmed]");
+    if (dn || dm) { try { await api(dn ? `/nota/${dn.dataset.delnota}` : `/medicion/${dm.dataset.delmed}`, { method: "DELETE" }); toast(dn ? "Nota borrada" : "Medición borrada"); repintar(await api(`/paciente/${S.ficha.paciente.telefono}`)); } catch (err) { toast(err.message); } }
+  });
+  $("#ficha").addEventListener("submit", async (e) => {
+    e.preventDefault(); const f = e.target, tel = S.ficha.paciente.telefono, data = Object.fromEntries(new FormData(f));
+    const path = f.id === "fNota" ? `/paciente/${tel}/notas` : f.id === "fMed" ? `/paciente/${tel}/mediciones` : `/paciente/${tel}`;
+    const btn = f.querySelector("button"); btn.disabled = true;
+    try { repintar(await api(path, { method: f.id === "fDatos" ? "PUT" : "POST", body: JSON.stringify(data) })); toast(f.id === "fNota" ? "Nota guardada" : f.id === "fMed" ? "Medición guardada" : "Datos guardados"); }
+    catch (err) { toast(err.message); btn.disabled = false; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#ficha").classList.contains("hide") && $("#ov").classList.contains("hide")) cerrarFicha(); });
+
+  // Nuevo paciente (sin turno)
+  async function nuevoPaciente() {
+    $("#ficha").innerHTML = `<header><h2>Nuevo paciente</h2><button class="btn ghost" id="fClose" aria-label="Cerrar">✕</button></header>
+      <div class="fbody"><form class="box" id="fAlta" style="display:grid;gap:10px"><div class="g2"><label>Nombre y apellido<input name="nombre" required maxlength="80"></label><label>WhatsApp<input name="telefono" required inputmode="tel" placeholder="280 123-4567"></label></div>
+      <div class="g2"><label>Deporte<input name="deporte" maxlength="60"></label><label>Objetivo<input name="objetivo" maxlength="120"></label></div><div><button class="btn">Crear paciente</button></div></form></div>`;
+    $("#ficha").classList.remove("hide"); $("#fAlta").addEventListener("submit", async (e) => { e.preventDefault();
+      try { const r = await api("/pacientes", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }); toast("Paciente creado"); abrirFicha(r.telefono); } catch (err) { toast(err.message); } });
+    setTimeout(() => $("#fAlta input").focus(), 30);
+  }
+
+  // Al marcar "Atendido": ofrecer el control del mes que viene
+  function ofrecerControl(t) {
+    document.querySelector(".offer")?.remove();
+    const fecha = nextControl(t.inicio.slice(0, 10)), d = s2d(fecha);
+    const el = document.createElement("div"); el.className = "offer";
+    el.innerHTML = `<p>¿Agendamos el próximo control de <b>${esc(t.nombre.split(" ")[0])}</b>? Sugerido: ${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} a las ${esc(t.inicio.slice(11))}.</p>
+      <button class="btn" data-ok>Agendar</button><button class="btn ghost" data-no>Ahora no</button>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", (e) => { if (e.target.closest("[data-ok]")) { el.remove(); openForm(null, fecha, { nombre: t.nombre, tel: t.telefono_raw, hora: t.inicio.slice(11), tipo: "Control" }); } else if (e.target.closest("[data-no]")) el.remove(); });
+    setTimeout(() => el.remove(), 20000);
+  }
+
   // ---------- navegación ----------
   document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.view = b.dataset.v; load(); });
   const step = (n) => { if (S.view === "dia") S.cur = addDays(S.cur, n); else if (S.view === "semana") S.cur = addDays(S.cur, 7 * n); else if (S.view === "mes") { const [y, m] = S.cur.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); S.cur = d2s(d); } load(); };
@@ -513,6 +708,9 @@ button,input,select,textarea{font:inherit;color:inherit}
   $("#hoy").addEventListener("click", () => { S.cur = S.hoy; S.scrollToday = true; load(); });
 
   $("#view").addEventListener("click", async (e) => {
+    const pr = e.target.closest("[data-pac]"); if (pr) return abrirFicha(pr.dataset.pac);
+    const pf = e.target.closest("[data-pf]"); if (pf) { S.pf = pf.dataset.pf; document.querySelectorAll("[data-pf]").forEach((b) => b.setAttribute("aria-pressed", String(b === pf))); $("#plist").innerHTML = pacRows(); return; }
+    if (e.target.closest("#pacNuevo")) return nuevoPaciente();
     const t = e.target.closest("[data-id],[data-edit]"); if (t) return openForm(S.turnos.find((x) => x.id === (t.dataset.id || t.dataset.edit)));
     const add = e.target.closest("[data-day]"); if (add) return openForm(null, add.dataset.day);
     const go = e.target.closest("[data-go]"); if (go) { S.cur = go.dataset.go; S.view = "semana"; return load(); }
@@ -525,7 +723,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (snd) { snd.disabled = true; try { await api(`/turnos/${snd.dataset.send}/enviar`, { method: "POST" }); toast("Recordatorio enviado por WhatsApp"); load(); } catch (err) { snd.disabled = false; toast(err.message); } return; }
     const rec = e.target.closest("[data-rec]"); if (rec) { api(`/turnos/${rec.dataset.rec}/recordado`, { method: "POST" }).then(load).catch(() => {}); return; }
     const est = e.target.closest("[data-est]");
-    if (est) { try { await api(`/turnos/${est.dataset.tid}`, { method: "PUT", body: JSON.stringify({ estado: est.dataset.est }) }); toast("Estado actualizado"); load(); } catch (err) { toast(err.message); } }
+    if (est) { try { await api(`/turnos/${est.dataset.tid}`, { method: "PUT", body: JSON.stringify({ estado: est.dataset.est }) }); const tt = S.turnos.find((x) => x.id === est.dataset.tid); if (est.dataset.est === "atendido" && tt) ofrecerControl(tt); else toast("Estado actualizado"); load(); } catch (err) { toast(err.message); } }
   });
 
   // ---------- mensajes de pacientes ----------
@@ -569,18 +767,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   // ---------- formulario ----------
   const F = { nombre: $("#fNombre"), tel: $("#fTel"), fecha: $("#fFecha"), hora: $("#fHora"), dur: $("#fDur"), tipo: $("#fTipo"), notas: $("#fNotas"), est: $("#fEst") };
-  function openForm(t, day) {
+  function openForm(t, day, pre) {
     S.editing = t || null;
     $("#mdT").textContent = t ? "Editar turno" : "Nuevo turno";
     F.nombre.value = t ? t.nombre : ""; F.tel.value = t ? t.telefono_raw : "";
     F.fecha.value = t ? t.inicio.slice(0, 10) : (day || (S.view === "semana" && S.cur >= S.hoy ? S.cur : S.hoy));
     F.hora.value = t ? t.inicio.slice(11) : "09:00"; F.dur.value = String(t ? t.duracion : (S.info.duracion || 45));
     F.tipo.value = t ? t.tipo : "Primera consulta"; F.notas.value = t ? t.notas : "";
+    if (!t && pre) { F.nombre.value = pre.nombre || ""; F.tel.value = pre.tel || ""; F.hora.value = pre.hora || "09:00"; F.tipo.value = pre.tipo || "Control"; }
     document.querySelector(`input[name=mod][value=${t && t.modalidad === "online" ? "online" : "presencial"}]`).checked = true;
     $("#estW").classList.toggle("hide", !t); if (t) F.est.value = t.estado;
     $("#del").classList.toggle("hide", !t);
     ["#conf", "#delQ"].forEach((s) => $(s).classList.add("hide")); $("#fErr").textContent = "";
-    $("#ov").classList.remove("hide"); setTimeout(() => (t ? F.fecha : F.nombre).focus(), 30);
+    $("#ov").classList.remove("hide"); setTimeout(() => (t || pre ? F.fecha : F.nombre).focus(), 30);
     loadFormMsgs(t);
   }
   const close = () => $("#ov").classList.add("hide");
@@ -599,7 +798,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     try {
       await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
       close(); toast(S.editing ? "Turno actualizado" : "Turno cargado · el recordatorio sale el día anterior");
-      S.cur = body.inicio.slice(0, 10); load();
+      if (!$("#ficha").classList.contains("hide") && S.ficha?.paciente) { abrirFicha(S.ficha.paciente.telefono); if (S.view !== "pac") { S.cur = body.inicio.slice(0, 10); load(); } }
+      else { if (S.view !== "pac") S.cur = body.inicio.slice(0, 10); load(); }
     } catch (err) {
       if (err.status === 409) { $("#confT").textContent = err.message; $("#conf").classList.remove("hide"); }
       else if (err.message !== "401") $("#fErr").textContent = err.message;

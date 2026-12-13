@@ -13,7 +13,7 @@
 import { EmailMessage } from "cloudflare:email";
 import {
   argLocal, argDate, argHour, addMinutes, rowToTurno, reminderText, waLink, validateTurno, overlaps,
-  digestHtml, mime, templatePayload, esc, fmtDay, OFFSET,
+  digestHtml, mime, templatePayload, esc, fmtDay, OFFSET, normalizeAR,
 } from "./lib.js";
 
 const COOKIE = "mm_sesion";
@@ -31,6 +31,13 @@ const SCHEMA = [
     tipo TEXT NOT NULL, texto TEXT NOT NULL DEFAULT '', recibido_at TEXT NOT NULL, leido INTEGER NOT NULL DEFAULT 0, wa_id TEXT UNIQUE)`,
   `CREATE INDEX IF NOT EXISTS idx_mensajes_turno ON mensajes (turno_id)`,
   `CREATE INDEX IF NOT EXISTS idx_mensajes_leido ON mensajes (leido)`,
+  `CREATE TABLE IF NOT EXISTS pacientes (telefono TEXT PRIMARY KEY, nombre TEXT NOT NULL DEFAULT '', telefono_raw TEXT NOT NULL DEFAULT '',
+    deporte TEXT NOT NULL DEFAULT '', objetivo TEXT NOT NULL DEFAULT '', inicio TEXT NOT NULL DEFAULT '', notas TEXT NOT NULL DEFAULT '',
+    creado_at TEXT NOT NULL, actualizado_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS pac_notas (id TEXT PRIMARY KEY, telefono TEXT NOT NULL, fecha TEXT NOT NULL, texto TEXT NOT NULL, creado_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_pac_notas_tel ON pac_notas (telefono, fecha)`,
+  `CREATE TABLE IF NOT EXISTS mediciones (id TEXT PRIMARY KEY, telefono TEXT NOT NULL, fecha TEXT NOT NULL, peso REAL, grasa REAL, cintura REAL, creado_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_mediciones_tel ON mediciones (telefono, fecha)`,
   `CREATE TABLE IF NOT EXISTS clics (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
   `CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
 ];
@@ -132,6 +139,42 @@ async function api(req, env, ctx, url) {
     if (turno) await env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE turno_id = ?").bind(String(turno)).run();
     else if (Array.isArray(ids) && ids.length) await env.DB.batch(ids.slice(0, 100).map((i) => env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE id = ?").bind(String(i))));
     else await env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE leido = 0").run();
+    return json({ ok: true });
+  }
+
+  // ---------- pacientes: lista, ficha, notas y mediciones ----------
+  if (path === "/pacientes/lista" && m === "GET") return json({ pacientes: await listaPacientes(env) });
+  if (path === "/pacientes" && m === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const tel = normalizeAR(b.telefono), nombre = String(b.nombre || "").trim().slice(0, 80);
+    if (!nombre || !tel) return json({ error: "Completá nombre y un WhatsApp válido (con código de área)." }, 400);
+    await guardarPaciente(env, tel, { ...b, nombre, telefono_raw: String(b.telefono).trim() });
+    return json({ telefono: tel });
+  }
+  const pac = path.match(/^\/paciente\/(\d{10,15})(\/notas|\/mediciones)?$/);
+  if (pac) {
+    const tel = pac[1];
+    if (!pac[2] && m === "GET") return json(await fichaPaciente(env, tel));
+    if (!pac[2] && m === "PUT") { await guardarPaciente(env, tel, await req.json().catch(() => ({}))); return json(await fichaPaciente(env, tel)); }
+    if (pac[2] === "/notas" && m === "POST") {
+      const b = await req.json().catch(() => ({})), texto = String(b.texto || "").trim().slice(0, 4000), fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || "") ? b.fecha : argDate(new Date());
+      if (!texto) return json({ error: "Escribí la nota." }, 400);
+      await env.DB.prepare("INSERT INTO pac_notas (id, telefono, fecha, texto, creado_at) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(), tel, fecha, texto, new Date().toISOString()).run();
+      return json(await fichaPaciente(env, tel));
+    }
+    if (pac[2] === "/mediciones" && m === "POST") {
+      const b = await req.json().catch(() => ({})), fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || "") ? b.fecha : argDate(new Date());
+      const num = (v, lo, hi) => { const n = Number(String(v ?? "").replace(",", ".")); return v === "" || v == null || !isFinite(n) ? null : n >= lo && n <= hi ? Math.round(n * 10) / 10 : NaN; };
+      const peso = num(b.peso, 20, 300), grasa = num(b.grasa, 2, 70), cintura = num(b.cintura, 30, 250);
+      if ([peso, grasa, cintura].some(Number.isNaN)) return json({ error: "Revisá los valores: peso 20–300 kg, grasa 2–70 %, cintura 30–250 cm." }, 400);
+      if (peso == null && grasa == null && cintura == null) return json({ error: "Cargá al menos un valor." }, 400);
+      await env.DB.prepare("INSERT INTO mediciones (id, telefono, fecha, peso, grasa, cintura, creado_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), tel, fecha, peso, grasa, cintura, new Date().toISOString()).run();
+      return json(await fichaPaciente(env, tel));
+    }
+  }
+  const borra = path.match(/^\/(nota|medicion)\/([\w-]+)$/);
+  if (borra && m === "DELETE") {
+    await env.DB.prepare(`DELETE FROM ${borra[1] === "nota" ? "pac_notas" : "mediciones"} WHERE id = ?`).bind(borra[2]).run();
     return json({ ok: true });
   }
 
@@ -587,4 +630,57 @@ async function copiaSeguridad(env) {
   return new Response(JSON.stringify({ creado: new Date().toISOString(), turnos, mensajes }, null, 1), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="turnos-mauro-${f}.json"` },
   });
+}
+
+// ---------- pacientes ----------
+async function listaPacientes(env) {
+  const now = argLocal(new Date(), 0);
+  const { results: ag } = await env.DB.prepare(`SELECT telefono, MAX(telefono_raw) AS telefono_raw,
+      (SELECT nombre FROM turnos t2 WHERE t2.telefono = t.telefono ORDER BY inicio DESC LIMIT 1) AS nombre,
+      MIN(inicio) AS primero,
+      MAX(CASE WHEN inicio < ?1 AND estado NOT IN ('cancelado','ausente') THEN inicio END) AS ultimo,
+      MIN(CASE WHEN inicio >= ?1 AND estado NOT IN ('cancelado','atendido','ausente') THEN inicio END) AS proximo,
+      SUM(CASE WHEN inicio < ?1 AND estado NOT IN ('cancelado','ausente') THEN 1 ELSE 0 END) AS consultas
+    FROM turnos t GROUP BY telefono`).bind(now).all();
+  const { results: fichas } = await env.DB.prepare("SELECT telefono, nombre, telefono_raw, deporte, objetivo, inicio, creado_at FROM pacientes").all();
+  const map = new Map(ag.map((r) => [r.telefono, { ...r, deporte: "", objetivo: "" }]));
+  for (const f of fichas) {
+    const r = map.get(f.telefono) || { telefono: f.telefono, telefono_raw: f.telefono_raw, nombre: f.nombre, primero: null, ultimo: null, proximo: null, consultas: 0 };
+    map.set(f.telefono, { ...r, nombre: f.nombre || r.nombre, telefono_raw: r.telefono_raw || f.telefono_raw, deporte: f.deporte, objetivo: f.objetivo, alta: f.inicio || f.creado_at?.slice(0, 10) });
+  }
+  return [...map.values()].map((r) => ({ ...r, alta: r.alta || (r.primero || "").slice(0, 10) })).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
+}
+
+async function guardarPaciente(env, tel, b) {
+  const cur = await env.DB.prepare("SELECT * FROM pacientes WHERE telefono = ?").bind(tel).first();
+  const t = await env.DB.prepare("SELECT nombre, telefono_raw FROM turnos WHERE telefono = ? ORDER BY inicio DESC LIMIT 1").bind(tel).first();
+  const val = (k, max) => (b[k] !== undefined ? String(b[k]).trim().slice(0, max) : cur?.[k] ?? "");
+  const row = {
+    nombre: val("nombre", 80) || t?.nombre || "", telefono_raw: val("telefono_raw", 30) || t?.telefono_raw || tel,
+    deporte: val("deporte", 60), objetivo: val("objetivo", 120), inicio: /^\d{4}-\d{2}-\d{2}$/.test(b.inicio || "") ? b.inicio : cur?.inicio || "", notas: val("notas", 4000),
+  };
+  const now = new Date().toISOString();
+  await env.DB.prepare(`INSERT INTO pacientes (telefono, nombre, telefono_raw, deporte, objetivo, inicio, notas, creado_at, actualizado_at) VALUES (?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(telefono) DO UPDATE SET nombre=excluded.nombre, telefono_raw=excluded.telefono_raw, deporte=excluded.deporte, objetivo=excluded.objetivo, inicio=excluded.inicio, notas=excluded.notas, actualizado_at=excluded.actualizado_at`)
+    .bind(tel, row.nombre, row.telefono_raw, row.deporte, row.objetivo, row.inicio, row.notas, now, now).run();
+  // Si cambió el nombre, se actualiza también en sus turnos futuros
+  if (b.nombre && t && t.nombre !== row.nombre) await env.DB.prepare("UPDATE turnos SET nombre = ? WHERE telefono = ? AND inicio >= ?").bind(row.nombre, tel, argLocal(new Date(), 0)).run();
+}
+
+async function fichaPaciente(env, tel) {
+  const alt = tel.startsWith("549") ? "54" + tel.slice(3) : tel;
+  const [p, turnos, notas, medidas, mensajes] = await Promise.all([
+    env.DB.prepare("SELECT * FROM pacientes WHERE telefono = ?").bind(tel).first(),
+    env.DB.prepare("SELECT * FROM turnos WHERE telefono = ? ORDER BY inicio DESC LIMIT 200").bind(tel).all(),
+    env.DB.prepare("SELECT id, fecha, texto FROM pac_notas WHERE telefono = ? ORDER BY fecha DESC, creado_at DESC LIMIT 300").bind(tel).all(),
+    env.DB.prepare("SELECT id, fecha, peso, grasa, cintura FROM mediciones WHERE telefono = ? ORDER BY fecha, creado_at LIMIT 300").bind(tel).all(),
+    env.DB.prepare("SELECT id, tipo, texto, recibido_at FROM mensajes WHERE telefono IN (?, ?) ORDER BY recibido_at DESC LIMIT 50").bind(tel, alt).all(),
+  ]);
+  const last = turnos.results[0];
+  if (!p && !last) return { error: "No existe ese paciente." };
+  return {
+    paciente: { telefono: tel, nombre: p?.nombre || last?.nombre || "", telefono_raw: p?.telefono_raw || last?.telefono_raw || tel, deporte: p?.deporte || "", objetivo: p?.objetivo || "",
+      inicio: p?.inicio || (turnos.results.at(-1)?.inicio || "").slice(0, 10), notas: p?.notas || "" },
+    turnos: turnos.results.map((r) => rowToTurno(r, env)), notas: notas.results, mediciones: medidas.results, mensajes: mensajes.results,
+  };
 }
