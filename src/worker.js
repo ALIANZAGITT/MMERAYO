@@ -198,8 +198,11 @@ async function api(req, env, ctx, url) {
       `INSERT INTO turnos (id,nombre,telefono,telefono_raw,inicio,duracion,tipo,modalidad,notas,estado,creado_at,actualizado_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).bind(row.id, row.nombre, row.telefono, row.telefono_raw, row.inicio, row.duracion, row.tipo, row.modalidad, row.notas, row.estado, now, now).run();
+    // Si es un paciente nuevo, queda agendado en la lista de pacientes
+    const nuevo = await env.DB.prepare(`INSERT OR IGNORE INTO pacientes (telefono, nombre, telefono_raw, inicio, creado_at, actualizado_at) VALUES (?,?,?,?,?,?)`)
+      .bind(row.telefono, row.nombre, row.telefono_raw, row.inicio.slice(0, 10), now, now).run();
     ctx.waitUntil(gcalSync(env, row).catch((e) => console.error("Google:", e)));
-    return json({ turno: withLinks(row, env) }, 201);
+    return json({ turno: withLinks(row, env), pacienteNuevo: !!nuevo.meta?.changes }, 201);
   }
 
   const one = path.match(/^\/turnos\/([\w-]+)(?:(\/recordado)|(\/enviar))?$/);
@@ -635,6 +638,9 @@ async function copiaSeguridad(env) {
 // ---------- pacientes ----------
 async function listaPacientes(env) {
   const now = argLocal(new Date(), 0);
+  // Pasa a la lista a quienes tengan turnos cargados antes de que existiera esta función
+  await env.DB.prepare(`INSERT OR IGNORE INTO pacientes (telefono, nombre, telefono_raw, inicio, creado_at, actualizado_at)
+    SELECT telefono, (SELECT nombre FROM turnos t2 WHERE t2.telefono = t.telefono ORDER BY inicio DESC LIMIT 1), MAX(telefono_raw), substr(MIN(inicio), 1, 10), ?1, ?1 FROM turnos t GROUP BY telefono`).bind(new Date().toISOString()).run();
   const { results: ag } = await env.DB.prepare(`SELECT telefono, MAX(telefono_raw) AS telefono_raw,
       (SELECT nombre FROM turnos t2 WHERE t2.telefono = t.telefono ORDER BY inicio DESC LIMIT 1) AS nombre,
       MIN(inicio) AS primero,

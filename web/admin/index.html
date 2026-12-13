@@ -789,8 +789,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (S.editing) body.estado = F.est.value;
     $("#save").disabled = true;
     try {
-      await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
-      close(); toast(S.editing ? "Turno actualizado" : "Turno cargado · el recordatorio sale el día anterior");
+      const res = await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
+      close(); toast(S.editing ? "Turno actualizado" : res.pacienteNuevo ? "Turno cargado · paciente nuevo agregado a la lista" : "Turno cargado · el recordatorio sale el día anterior");
       if (!$("#ficha").classList.contains("hide") && S.ficha?.paciente) { abrirFicha(S.ficha.paciente.telefono); if (S.view !== "pac") { S.cur = body.inicio.slice(0, 10); load(); } }
       else { if (S.view !== "pac") S.cur = body.inicio.slice(0, 10); load(); }
     } catch (err) {
