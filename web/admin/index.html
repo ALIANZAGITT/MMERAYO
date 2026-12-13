@@ -117,6 +117,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mi .who{font:600 15px Outfit,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mi .when{font-size:12px;color:var(--mute)}
 .mi .txt{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mi .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mi .acts .btn{min-height:36px;padding:0 12px;font-size:13px}
+.mi.new.t-confirmo{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 6%,var(--bg));padding:9px 12px}
+.mi.new.t-confirmo .acts .btn.wa{min-height:36px;font-size:13px}
+.mi.new.t-reprogramar{border:2px solid var(--warn);border-left-width:8px;background:#fff4e5;box-shadow:0 10px 30px -14px rgba(224,138,43,.65);animation:latido 1.6s ease-in-out 3}
+.mi.new.t-reprogramar .who{font-size:16px;font-weight:700}
+.mi.t-reprogramar .tag.reprogramar{background:var(--warn);color:#fff;font-size:12px;padding:3px 10px;letter-spacing:.02em}
+@keyframes latido{0%,100%{transform:none}50%{transform:scale(1.015);box-shadow:0 14px 40px -12px rgba(224,138,43,.85)}}
+.toast.fuerte{background:var(--warn);font-size:16px;padding:16px 22px;box-shadow:0 18px 40px -12px rgba(224,138,43,.8);animation:latido 1.2s ease-in-out 3}
 .tag{font:500 11px Outfit,sans-serif;padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--teal)}
 .tag.reprogramar{background:color-mix(in srgb,var(--warn) 20%,transparent);color:#9a5a12}.tag.confirmo{background:color-mix(in srgb,var(--ok) 18%,transparent);color:#1d6b46}
 .fmsgs{display:grid;gap:8px}.fmsgs h3{font-size:14px;color:var(--mute);font-weight:500}
@@ -129,6 +136,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <h1>Panel de turnos<small>Lic. Mauro Juan Merayo</small></h1>
     <span class="badge" id="modo"></span>
     <a class="btn ghost hide" id="gcal" href="/conectar">Conectar Google Calendar</a>
+    <button class="btn ghost" id="sonido" aria-label="Sonido de avisos" style="padding:0 12px;font-size:17px">🔔</button>
     <button class="btn ghost msgb" id="msgBtn" aria-label="Mensajes de pacientes">💬<span class="lbl2">Mensajes</span><b class="cnt hide" id="msgCnt">0</b></button>
     <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
     <a class="btn ghost web" href="/" target="_blank" rel="noopener" title="Ver la página web"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="lbl2">Ver mi web</span></a>
@@ -556,7 +564,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const sinRec = S.info.modo === "automatico" ? [] : S.turnos.filter((t) => t.inicio.startsWith(tm) && !t.recordatorio_at && t.estado !== "cancelado");
     const sinConf = S.turnos.filter((t) => t.inicio.startsWith(tm) && t.estado === "pendiente" && t.recordatorio_at);
     let msgs = [], nuevos = 0;
-    try { const r = await api("/mensajes"); msgs = r.mensajes.filter((m) => !m.leido).slice(0, 5); nuevos = r.nuevos; setCount(nuevos); } catch {}
+    try { const r = await api("/mensajes"); msgs = r.mensajes.filter((m) => !m.leido).sort((a, b) => (PRIO[b.tipo] || 0) - (PRIO[a.tipo] || 0)).slice(0, 5); nuevos = r.nuevos; setCount(nuevos); } catch {}
     const c = S.info.clics || { hoy: 0, semana: 0 };
     const parts = [];
     parts.push(`<div class="kpis"><div class="kpi"><b>${nuevos}</b><span>mensajes nuevos</span></div><div class="kpi"><b>${repro.length}</b><span>piden reprogramar</span></div><div class="kpi"><b>${Number(c.hoy)}</b><span>consultas web hoy</span></div></div>`);
@@ -725,10 +733,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   });
 
   // ---------- mensajes de pacientes ----------
-  const TIPO_TXT = { texto: "Escribió", reprogramar: "Pide reprogramar", confirmo: "Confirmó" };
+  const TIPO_TXT = { texto: "Escribió", reprogramar: "🟠 PIDE REPROGRAMAR", confirmo: "✓ Confirmó" };
   const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
   const turnoTxt = (m) => m.inicio ? `Turno: ${DIAS[dow(m.inicio.slice(0, 10))]} ${s2d(m.inicio.slice(0, 10)).getUTCDate()}/${s2d(m.inicio.slice(0, 10)).getUTCMonth() + 1} ${m.inicio.slice(11)} h` : "Sin turno cargado";
-  const msgItem = (m, inForm) => `<div class="mi ${m.leido ? "" : "new"}">
+  const msgItem = (m, inForm) => `<div class="mi ${m.leido ? "" : "new"} t-${esc(m.tipo)}">
       <div class="who">${inForm ? "" : esc(m.nombre || "+" + m.telefono)} <span class="tag ${esc(m.tipo)}">${esc(TIPO_TXT[m.tipo] || m.tipo)}</span> <span class="when">${esc(ago(m.recibido_at))}</span></div>
       ${m.tipo === "texto" ? `<div class="txt">${esc(m.texto)}</div>` : ""}
       ${inForm ? "" : `<div class="when">${esc(turnoTxt(m))}</div>`}
@@ -738,7 +746,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
   function setCount(n) { $("#msgCnt").textContent = n > 99 ? "99+" : String(n); $("#msgCnt").classList.toggle("hide", !n); document.title = (n ? `(${n}) ` : "") + "Panel de turnos · Mauro Merayo"; }
   async function refreshMsgs(render) {
-    try { const r = await api("/mensajes"); setCount(r.nuevos); if (render) $("#dlist").innerHTML = r.mensajes.map((m) => msgItem(m)).join("") || `<p class="empty">Todavía no hay mensajes. Cuando un paciente responda el recordatorio, aparece acá.</p>`; return r; } catch { return null; }
+    try { const r = await api("/mensajes"); setCount(r.nuevos); if (render) $("#dlist").innerHTML = [...r.mensajes].sort((a, b) => a.leido - b.leido || (a.leido ? 0 : (PRIO[b.tipo] || 0) - (PRIO[a.tipo] || 0))).map((m) => msgItem(m)).join("") || `<p class="empty">Todavía no hay mensajes. Cuando un paciente responda el recordatorio, aparece acá.</p>`; return r; } catch { return null; }
   }
   $("#msgBtn").addEventListener("click", () => { $("#drawer").classList.remove("hide"); refreshMsgs(true); });
   $("#drClose").addEventListener("click", () => $("#drawer").classList.add("hide"));
@@ -749,7 +757,55 @@ button,input,select,textarea{font:inherit;color:inherit}
     const op = e.target.closest("[data-open]");
     if (op) { $("#drawer").classList.add("hide"); S.view = "semana"; S.cur = op.dataset.day || S.cur; await load(); const t = S.turnos.find((x) => x.id === op.dataset.open); if (t) openForm(t); }
   });
-  setInterval(() => { if (!$("#app").classList.contains("hide")) refreshMsgs(!$("#drawer").classList.contains("hide")).then((r) => { if (r && r.nuevos !== S.lastNuevos) { if (S.lastNuevos !== undefined && r.nuevos > S.lastNuevos) { toast("Nuevo mensaje de un paciente"); load(); } S.lastNuevos = r.nuevos; } }); }, 60000);
+  // ---------- avisos: cada 20 segundos, con sonido según el tipo de mensaje ----------
+  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  S.sonido = LS.get("mm_sonido") !== "0";
+  let AC = null;
+  const audio = () => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch {} return AC; };
+  document.addEventListener("pointerdown", audio, { once: true });
+  function tono(notas, vol = 0.18) {
+    const ac = audio(); if (!ac || !S.sonido) return;
+    let t = ac.currentTime + 0.02;
+    notas.forEach(([f, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.05); t += d * 0.85; });
+  }
+  const SON = {
+    confirmo: () => tono([[660, 0.18], [880, 0.32]], 0.12),                                   // suave, dos notas que suben
+    texto: () => tono([[740, 0.35]], 0.14),                                                     // un "ding"
+    reprogramar: () => { const s3 = [[988, 0.16], [784, 0.16], [988, 0.16], [784, 0.3]]; tono(s3, 0.26); setTimeout(() => tono(s3, 0.26), 1100); }, // insistente, dos veces
+  };
+  const PRIO = { reprogramar: 3, texto: 2, confirmo: 1 };
+  function avisoSistema(m) {
+    if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
+    try { new Notification(m.tipo === "reprogramar" ? `🟠 ${m.nombre} pide reprogramar` : m.tipo === "confirmo" ? `✅ ${m.nombre} confirmó` : `💬 ${m.nombre} escribió`, { body: m.tipo === "texto" ? m.texto : turnoTxt(m), tag: m.id }); } catch {}
+  }
+  let titleBlink = null;
+  function parpadearTitulo(txt) { clearInterval(titleBlink); if (!document.hidden) return; let on = false; titleBlink = setInterval(() => { document.title = (on = !on) ? txt : "Panel de turnos · Mauro Merayo"; }, 1200); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { clearInterval(titleBlink); setCount(Number($("#msgCnt").textContent) || 0); revisar(); } });
+  S.vistos = null;
+  async function revisar() {
+    if ($("#app").classList.contains("hide")) return;
+    const r = await refreshMsgs(!$("#drawer").classList.contains("hide")); if (!r) return;
+    const nuevos = r.mensajes.filter((m) => !m.leido);
+    if (S.vistos === null) { S.vistos = new Set(nuevos.map((m) => m.id)); return; }
+    const recien = nuevos.filter((m) => !S.vistos.has(m.id)); nuevos.forEach((m) => S.vistos.add(m.id));
+    if (!recien.length) return;
+    const top = recien.sort((a, b) => (PRIO[b.tipo] || 0) - (PRIO[a.tipo] || 0))[0];
+    (SON[top.tipo] || SON.texto)();
+    recien.forEach(avisoSistema);
+    const first = (top.nombre || "Un paciente").split(" ")[0];
+    if (top.tipo === "reprogramar") { toastFuerte(`🟠 ${first} pide reprogramar su turno`); parpadearTitulo(`🟠 ${first} pide reprogramar`); }
+    else { toast(top.tipo === "confirmo" ? `✅ ${first} confirmó su turno` : `💬 ${first} te escribió`); parpadearTitulo(top.tipo === "confirmo" ? `✅ ${first} confirmó` : `💬 Mensaje de ${first}`); }
+    load();
+  }
+  function toastFuerte(msg) { const t = document.createElement("div"); t.className = "toast fuerte"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 7000); }
+  setInterval(revisar, 20000);
+  // Botón para activar/silenciar el sonido
+  const pintarSonido = () => { $("#sonido").textContent = S.sonido ? "🔔" : "🔕"; $("#sonido").title = S.sonido ? "Sonido de avisos activado (tocá para silenciar)" : "Sonido silenciado (tocá para activar)"; };
+  $("#sonido").addEventListener("click", () => {
+    S.sonido = !S.sonido; LS.set("mm_sonido", S.sonido ? "1" : "0"); pintarSonido();
+    if (S.sonido) { SON.confirmo(); if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {}); toast("Sonido activado"); } else toast("Sonido silenciado");
+  });
+  pintarSonido();
 
   async function loadFormMsgs(t) {
     const box = $("#fMsgs"); box.classList.add("hide"); box.innerHTML = "";
@@ -828,7 +884,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     $("#demo").classList.toggle("hide", !S.demo);
     const al = S.info.alertas || []; $("#alertas").classList.toggle("hide", !al.length);
     $("#alertas").innerHTML = al.map((a) => `<div class="al ${a.tipo}"><b>${a.tipo === "error" ? "⚠️ Atención" : "ℹ️ Aviso"}</b> ${esc(a.texto)}</div>`).join("");
-    show("app"); S.scrollToday = true; load(); setCount(S.info.nuevos || 0); S.lastNuevos = S.info.nuevos || 0;
+    show("app"); S.scrollToday = true; load(); setCount(S.info.nuevos || 0); revisar();
   }
 
   (async () => {
