@@ -72,7 +72,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lbl{font:600 16px Outfit,sans-serif;padding:0 6px;white-space:nowrap}
 .stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;padding:14px 4px 10px}.stats b{color:var(--ink);font:600 15px Outfit,sans-serif}
 .msgb{position:relative}.msgb .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:999px;background:var(--bad);color:#fff;font:600 12px Outfit,sans-serif;display:grid;place-items:center;padding:0 6px}
-@media(max-width:640px){.msgb .lbl2{display:none}}
+@media(max-width:640px){.msgb .lbl2,.web .lbl2{display:none}}
+.btn.web{display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .t .bub{display:inline-flex;align-items:center;gap:3px;font:600 11px Outfit,sans-serif;color:#fff;background:var(--bad);border-radius:999px;padding:1px 7px;margin-left:4px}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:var(--bg);z-index:55;box-shadow:-20px 0 60px -20px rgba(0,0,0,.4);display:flex;flex-direction:column}
 .drawer header{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}.drawer header h2{font-size:18px;margin-right:auto}
@@ -96,6 +97,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <a class="btn ghost hide" id="gcal" href="/conectar">Conectar Google Calendar</a>
     <button class="btn ghost msgb" id="msgBtn" aria-label="Mensajes de pacientes">💬<span class="lbl2">Mensajes</span><b class="cnt hide" id="msgCnt">0</b></button>
     <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
+    <a class="btn ghost web" href="/" target="_blank" rel="noopener" title="Ver la página web"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="lbl2">Ver mi web</span></a>
     <button class="btn ghost" id="salir">Salir</button>
   </header>
   <div class="demo hide" id="demo">Modo demostración: los turnos son de ejemplo y no se guardan.</div>
