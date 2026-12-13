@@ -472,6 +472,9 @@ button,input,select,textarea{font:inherit;color:inherit}
   // ---------- vista del día (pantalla principal) ----------
   const nowLocal = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16);
   const enCuanto = (ini) => { const m = Math.round((new Date(ini + ":00Z") - new Date(nowLocal() + ":00Z")) / 60e3); return m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
+  // Cuándo salió el recordatorio (hora argentina)
+  const enviadoEl = (iso) => { const d = new Date(new Date(iso).getTime() - 3 * 3600e3); return `${d.getUTCDate()}/${d.getUTCMonth() + 1} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+  const recEstado = (t) => t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado el ${esc(enviadoEl(t.recordatorio_at))}</span>` : `<span class="meta">⏳ Recordatorio sin enviar${S.info.modo === "automatico" ? " · sale solo 24 h antes" : ""}</span>`;
   function renderDia(by) {
     const d = S.cur, esHoy = d === S.hoy, tm = addDays(d, 1), auto = S.info.modo === "automatico", now = nowLocal();
     const todos = by[d] || [], list = todos.filter((t) => t.estado !== "cancelado"), canc = todos.filter((t) => t.estado === "cancelado");
@@ -482,18 +485,20 @@ button,input,select,textarea{font:inherit;color:inherit}
       return `<article class="tl ${terminado ? "past" : ""} ${ahora ? "now" : ""} ${esc(t.estado)}">
         <div class="hh">${esc(t.inicio.slice(11))}<small>hasta ${esc(fin(t))}</small></div>
         <div><div class="who2">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span>${ahora ? `<span class="pill" style="--c:var(--teal)">Ahora</span>` : ""}${t.msg_nuevos ? `<span class="bub" style="margin:0">💬 ${Number(t.msg_nuevos)}</span>` : ""}</div>
-          <div class="meta">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · ${esc(t.telefono_raw)}${t.recordatorio_at ? " · ✓ recordatorio enviado" : ""}</div>
+          <div class="meta">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · ${esc(t.telefono_raw)}</div>
+          ${terminado || ahora ? "" : `<div style="margin-top:4px">${recEstado(t)}</div>`}
           ${t.notas ? `<div class="meta">📝 ${esc(t.notas)}</div>` : ""}
           <div class="act">${terminado || ahora
             ? `<button class="btn ghost" data-est="atendido" data-tid="${esc(t.id)}">✓ Atendido</button><button class="btn ghost" data-est="ausente" data-tid="${esc(t.id)}">No vino</button>`
-            : `<button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button>`}
+            : `<button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button>${auto ? `<button class="btn ghost" data-send="${esc(t.id)}">${t.recordatorio_at ? "Reenviar recordatorio" : "Enviar recordatorio"}</button>` : ""}`}
             <a class="btn ghost" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#wa"/></svg>WhatsApp</a>
             <button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></div></article>`;
     };
     const filaManana = (t) => `<article class="tl"><div class="hh">${esc(t.inicio.slice(11))}<small>hasta ${esc(fin(t))}</small></div>
         <div><div class="who2">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span></div>
           <div class="meta">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"}</div>
-          <div class="act">${t.recordatorio_at ? `<span class="sent">✓ Recordatorio enviado</span>` : auto ? `<span class="meta">El recordatorio sale solo 24 h antes</span>` : ""}
+          <div style="margin-top:4px">${recEstado(t)}</div>
+          <div class="act">
             ${auto ? `<button class="btn wa" data-send="${esc(t.id)}"><svg width="16" height="16"><use href="#wa"/></svg>${t.recordatorio_at ? "Reenviar" : "Enviar ahora"}</button>`
                    : `<a class="btn wa" href="${esc(t.wa)}" target="_blank" rel="noopener" data-rec="${esc(t.id)}"><svg width="16" height="16"><use href="#wa"/></svg>Enviar recordatorio</a>`}
             <button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></div></article>`;
