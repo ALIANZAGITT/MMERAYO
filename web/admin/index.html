@@ -630,13 +630,6 @@ button,input,select,textarea{font:inherit;color:inherit}
         <div class="box" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <span style="flex:1 1 220px">${proximo ? `Próximo turno: <b>${esc(fcorta(proximo.inicio))} a las ${esc(proximo.inicio.slice(11))}</b> · ${esc(EST[proximo.estado])}` : `<b>Sin próximo turno.</b> ${F2.turnos[0] ? `Último: ${esc(fcorta(F2.turnos[0].inicio))}` : ""}`}</span>
           <button class="btn" id="fAgendar">+ Agendar ${proximo ? "otro turno" : "próximo control"}</button></div>
-        <div class="box"><h3>Mediciones<span class="sp chips">${Object.keys(MET).map((k) => `<button data-met="${k}" aria-pressed="${S.met === k}">${MET[k][0]}</button>`).join("")}</span></h3>
-          <div class="kp">${kpi("peso")}${kpi("grasa")}${kpi("cintura")}</div>
-          ${chart(med, S.met, MET[S.met][1])}
-          <form class="g4" id="fMed" style="margin-top:12px"><label>Fecha<input type="date" name="fecha" value="${S.hoy}" max="${S.hoy}"></label>
-            <label>Peso (kg)<input name="peso" inputmode="decimal" placeholder="72,5"></label><label>% grasa<input name="grasa" inputmode="decimal" placeholder="18"></label>
-            <label>Cintura (cm)<input name="cintura" inputmode="decimal" placeholder="82"></label><button class="btn">Agregar</button></form>
-          ${med.length ? `<div class="items">${[...med].reverse().map((m) => `<div class="it"><time>${esc(fcorta(m.fecha))}</time><p>${[m.peso != null ? m.peso + " kg" : "", m.grasa != null ? m.grasa + " % grasa" : "", m.cintura != null ? m.cintura + " cm cintura" : ""].filter(Boolean).join(" · ")}</p><button class="x" data-delmed="${esc(m.id)}" aria-label="Borrar medición">×</button></div>`).join("")}</div>` : ""}</div>
         <div class="box"><h3>Notas de consulta</h3>
           <form id="fNota" style="display:grid;gap:8px"><textarea name="texto" placeholder="Ej.: Bajó 1,5 kg. Ajustar carbohidratos antes de entrenar. Próximo control en 4 semanas."></textarea>
             <div style="display:flex;gap:8px;align-items:end"><label style="flex:1">Fecha<input type="date" name="fecha" value="${S.hoy}"></label><button class="btn">Guardar nota</button></div></form>
