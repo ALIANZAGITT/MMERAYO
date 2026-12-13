@@ -93,6 +93,8 @@ async function api(req, env, ctx, url) {
     return json({ error: "Formato inválido." }, 415);
   }
 
+  if (path === "/copia" && m === "GET") return copiaSeguridad(env);
+
   if (path === "/estado" && m === "GET") {
     return json({
       modo: (env.MODE || "asistido").toLowerCase(), google: !!(await kv(env).get("google_refresh_token")),
@@ -100,6 +102,7 @@ async function api(req, env, ctx, url) {
       whatsapp: !!(env.WA_TOKEN && env.WA_PHONE_ID),
       nuevos: (await env.DB.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE leido = 0").first())?.n || 0,
       clics: await resumenClics(env),
+      alertas: await alertasSistema(env),
     });
   }
 
@@ -317,7 +320,19 @@ function json(data, status = 200, headers = {}) {
 
 // ================= recordatorios =================
 
+// Chequeo diario: que el token y el número de WhatsApp sigan funcionando
+async function chequearWhatsApp(env, now) {
+  if (argHour(now) !== 9 || !env.WA_TOKEN || !env.WA_PHONE_ID) return;
+  try {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}?fields=display_phone_number,quality_rating,status,name_status`, { headers: { Authorization: `Bearer ${env.WA_TOKEN}` } });
+    const j = await r.json().catch(() => ({}));
+    const salud = r.ok ? { ok: true, at: now.toISOString(), numero: j.display_phone_number, calidad: j.quality_rating, estado: j.status } : { ok: false, at: now.toISOString(), error: j.error?.message || `Meta respondió ${r.status}` };
+    await kv(env).put("wa_salud", JSON.stringify(salud));
+  } catch (e) { await kv(env).put("wa_salud", JSON.stringify({ ok: false, at: now.toISOString(), error: "No se pudo contactar a Meta" })); }
+}
+
 async function runReminders(env, now) {
+  await chequearWhatsApp(env, now);
   const mode = (env.MODE || "asistido").toLowerCase();
   if (mode === "automatico") return runAutomatic(env, now);
   if (argHour(now) !== Number(env.DIGEST_HOUR || 18)) return;
@@ -367,9 +382,13 @@ async function sendWhatsApp(env, r) {
   }
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
-    return { ok: false, error: j.error?.error_data?.details || j.error?.message || `WhatsApp respondió ${res.status}` };
+    const error = j.error?.error_data?.details || j.error?.message || `WhatsApp respondió ${res.status}`;
+    await kv(env).put("wa_error", JSON.stringify({ at: new Date().toISOString(), error, paciente: r.nombre })).catch(() => {});
+    return { ok: false, error };
   }
   await env.DB.prepare("UPDATE turnos SET recordatorio_at = ? WHERE id = ?").bind(new Date().toISOString(), r.id).run();
+  await kv(env).put("wa_error", "").catch(() => {});
+  await kv(env).put("wa_ok", new Date().toISOString()).catch(() => {});
   return { ok: true };
 }
 
@@ -547,4 +566,25 @@ async function suscribirWaba(env) {
   const list = await g("GET");
   const apps = (list.j.data || []).map((a) => esc(a.whatsapp_business_api_data?.name || a.name || a.id || "app")).join(", ");
   return page("Listo", `La cuenta de WhatsApp quedó conectada a la app${apps ? ` (<b>${apps}</b>)` : ""}. Ahora las respuestas de los pacientes llegan al panel. Probá escribiendo "hola" a la línea del consultorio.`, true);
+}
+
+// Problemas que el panel tiene que mostrar arriba de todo
+async function alertasSistema(env) {
+  const out = [];
+  const parse = async (k) => { try { const v = await kv(env).get(k); return v ? JSON.parse(v) : null; } catch { return null; } };
+  const err = await parse("wa_error"), salud = await parse("wa_salud");
+  if (err) out.push({ tipo: "error", texto: `El último recordatorio no se pudo enviar (${err.paciente || "paciente"}): ${err.error}. El sistema reintenta solo cada hora; si sigue, revisá el pago en Meta o avisale a Gian.`, at: err.at });
+  if (salud && !salud.ok) out.push({ tipo: "error", texto: `WhatsApp no responde: ${salud.error}. Puede ser el token o el número; avisale a Gian.`, at: salud.at });
+  if (salud && salud.ok && /RED|FLAGGED/i.test(`${salud.calidad} ${salud.estado}`)) out.push({ tipo: "aviso", texto: `Meta marcó la calidad del número como ${salud.calidad || salud.estado}. Si los pacientes bloquean o reportan los mensajes, WhatsApp puede limitar los envíos.`, at: salud.at });
+  return out;
+}
+
+// Copia de seguridad: todos los turnos y mensajes en un archivo
+async function copiaSeguridad(env) {
+  const turnos = (await env.DB.prepare("SELECT * FROM turnos ORDER BY inicio").all()).results;
+  const mensajes = (await env.DB.prepare("SELECT * FROM mensajes ORDER BY id").all()).results;
+  const f = argDate(new Date());
+  return new Response(JSON.stringify({ creado: new Date().toISOString(), turnos, mensajes }, null, 1), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="turnos-mauro-${f}.json"` },
+  });
 }
