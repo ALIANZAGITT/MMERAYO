@@ -159,8 +159,7 @@ html.js [data-r].in{opacity:1;transform:none}
 .mani{position:relative;margin:clamp(24px,4vw,48px) clamp(12px,2.5vw,32px) 0;border-radius:28px;overflow:hidden;min-height:clamp(560px,82vh,780px);display:grid;place-items:center;color:#fff;isolation:isolate;background:#0e2a3a}
 .mani .bg{position:absolute;inset:-6%;z-index:-3;background:radial-gradient(55% 45% at 72% 28%,#3aa3b5 0%,transparent 62%),radial-gradient(50% 55% at 18% 82%,#1f7f95 0%,transparent 60%),linear-gradient(160deg,#0e2a3a,#13465a 55%,#1f7f95);animation:drift 20s ease-in-out infinite alternate}
 .mani .bg img,.mani .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mani .bg video{opacity:0;transition:opacity .6s;filter:blur(3px);transform:scale(1.04)}
-.ride video{filter:blur(3px) saturate(.95)}.mani.hasvid .bg video{opacity:1}.mani.hasvid .bg{animation:none;inset:0}
+.mani .bg video{opacity:0;transition:opacity .6s}.mani.hasvid .bg video{opacity:1}.mani.hasvid .bg{animation:none;inset:0}
 .mani::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,42,58,.2),rgba(14,42,58,.5))}
 .streaks{position:absolute;inset:0;z-index:-2;overflow:hidden}
 .streaks span{position:absolute;left:-40%;height:2px;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);filter:blur(1px);animation:streak 6s linear infinite}
@@ -287,7 +286,7 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 <section class="ride" id="en-movimiento" aria-label="Entrenamiento y alimentación">
   <div class="stage">
     <canvas aria-hidden="true"></canvas>
-    <video muted playsinline preload="auto" aria-hidden="true" data-src="clip-scroll.mp4"></video>
+    
     <div class="shade"></div>
     <div class="lines">
       <div class="ph"><span>Entrenás fuerte.</span></div>
@@ -563,7 +562,20 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
   let hasVid = false;
   // Cargar videos solo si existen (si no, queda la animación de reemplazo)
   const tryVideo = (v, onok) => { const src = v.dataset.src; fetch(src, { method: "HEAD" }).then((r) => { if (r.ok && (r.headers.get("content-type") || "").includes("video")) { v.src = src; onok && onok(); } }).catch(() => {}); };
-  tryVideo(vid, () => { vid.addEventListener("loadedmetadata", () => { hasVid = true; ride.classList.add("hasvid"); }, { once: true }); vid.load(); });
+  // Escena con secuencia de imágenes (más liviana y fluida que mover un video con el scroll)
+  const SEQ_N = 64, frames = [];
+  let hasSeq = false, lastF = -1;
+  const cargarSeq = () => {
+    if (frames.length) return;
+    for (let k = 0; k < SEQ_N; k++) { const im = new Image(); im.decoding = "async"; im.src = `ride/r${String(k + 1).padStart(3, "0")}.webp`; im.onload = () => { if (k === 0) { hasSeq = true; update(); } }; frames.push(im); }
+  };
+  if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { cargarSeq(); o.disconnect(); } }, { rootMargin: "1200px 0px" }).observe(ride); else cargarSeq();
+  const drawSeq = (p) => {
+    let k = Math.round(p * (SEQ_N - 1)); while (k > 0 && !(frames[k] && frames[k].complete && frames[k].naturalWidth)) k--;
+    const im = frames[k]; if (!im || !im.naturalWidth || k === lastF) return; lastF = k;
+    const s2 = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), w = im.naturalWidth * s2, h = im.naturalHeight * s2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+  };
   const mani = document.getElementById("manifiesto"), mv = mani && mani.querySelector("video");
   if (mv) tryVideo(mv, () => { mv.addEventListener("canplay", () => { mani.classList.add("hasvid"); if (!reduce) mv.play().catch(() => {}); }, { once: true }); mv.preload = "auto"; mv.load(); });
   const clips = [...document.querySelectorAll(".clip video")];
@@ -573,7 +585,7 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
   }
   // Dibujo de ruta en movimiento (reemplazo del video)
   const ctx = cv.getContext("2d"); let W = 0, H = 0, dpr = 1;
-  const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; lastF = -1; };
   const draw = (p) => {
     if (hasVid) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -607,14 +619,12 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
       const n = Math.min(phs.length - 1, Math.floor(p * phs.length * 1.08));
       phs.forEach((ph, k) => ph.classList.toggle("on", reduce || k <= n));
       end.classList.toggle("on", reduce || p > 0.8); hint.style.opacity = p > 0.06 ? 0 : 0.75;
-      if (hasVid && vid.duration) { const t = p * (vid.duration - 0.05); if (Math.abs(vid.currentTime - t) > 0.03) vid.currentTime = t; }
-      draw(reduce ? 0.3 : p);
+      if (hasSeq) drawSeq(reduce ? 0.3 : p); else draw(reduce ? 0.3 : p);
     }
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   size(); update(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", () => { size(); update(); });
   // iOS: desbloquear el video al primer toque para poder avanzarlo con el scroll
-  addEventListener("touchstart", () => { if (vid.src) vid.play().then(() => vid.pause()).catch(() => {}); }, { once: true, passive: true });
 })();
 </script>
 </body>
