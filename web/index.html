@@ -26,7 +26,8 @@
 <meta name="claude:search" content="Sitio web minimalista de un nutricionista deportivo: portada con foto, barra que abre WhatsApp para pedir turno, sobre mí, áreas de nutrición deportiva, su método de trabajo con un ejemplo de plan de alimentación, preguntas frecuentes, ubicación y contacto. Estilo clínico y limpio en blanco y aguamarina con azul petróleo, parecido a la web de una clínica o consultorio médico.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap"></noscript>
 <style>
 /* VOICE: clínico, sereno y cercano; pocas palabras, mucho aire.
    IDEA: la recepción de un consultorio luminoso: una tarjeta grande con la foto del profesional y el mostrador para pedir turno.
@@ -201,7 +202,7 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 @keyframes marq{to{transform:translateX(-50%)}}
 </style>
 <section class="mani" id="manifiesto" data-scroll aria-label="Nutrición deportiva: alimentación, energía, recuperación y rendimiento">
-  <div class="bg"><img src="movimiento.jpg" alt="" onerror="this.remove()"><video muted playsinline loop preload="none" data-src="clip-mani.mp4" aria-hidden="true"></video></div>
+  <div class="bg"><video muted playsinline loop preload="none" data-src="clip-mani.mp4" aria-hidden="true"></video></div>
   <div class="streaks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="f-apple" viewBox="0 0 24 24"><path d="M12 7.5c-2-1.6-7-1.2-7 4.2S8.5 20 12 20s7-2.9 7-8.3-5-5.8-7-4.2Z"/><path d="M12 7.5c0-2.2 1.2-3.8 3.4-4.4"/></symbol>
@@ -493,6 +494,19 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
 @media(max-width:820px){.fgrid{grid-template-columns:1fr}}
 .fab{opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s;position:fixed;right:18px;bottom:18px;z-index:20;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}.fab svg{width:30px;height:30px}.fab.show{opacity:1;pointer-events:auto;transform:none}
 @media(max-width:600px){.fab{width:50px;height:50px;right:14px;bottom:14px}}
+
+/* ---- celular ---- */
+.off,.off *{animation-play-state:paused!important}
+.fab{bottom:max(18px,env(safe-area-inset-bottom))}
+@media(max-width:600px){
+  .fab{bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px))}
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(243,249,250,.97)}
+  .bar select,.bar input{font-size:16px}
+  a,button,select{touch-action:manipulation}
+  .faq summary{min-height:48px}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:rgba(31,127,149,.12)}
 </style>
 <footer class="foot" id="contacto">
   <div class="fgrid">
@@ -562,6 +576,8 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
   let hasVid = false;
   // Cargar videos solo si existen (si no, queda la animación de reemplazo)
   const tryVideo = (v, onok) => { const src = v.dataset.src; fetch(src, { method: "HEAD" }).then((r) => { if (r.ok && (r.headers.get("content-type") || "").includes("video")) { v.src = src; onok && onok(); } }).catch(() => {}); };
+  const net = navigator.connection || {}, ahorro = !!net.saveData || /(^|-)2g$/.test(net.effectiveType || "");
+  const enVista = (el, fn, margen = "300px 0px") => { if (!("IntersectionObserver" in window)) return fn(true); new IntersectionObserver((es) => fn(es[0].isIntersecting), { rootMargin: margen }).observe(el); };
   // Escena con secuencia de imágenes (más liviana y fluida que mover un video con el scroll)
   const SEQ_N = 64, frames = [];
   let hasSeq = false, lastF = -1;
@@ -569,7 +585,7 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
     if (frames.length) return;
     for (let k = 0; k < SEQ_N; k++) { const im = new Image(); im.decoding = "async"; im.src = `ride/r${String(k + 1).padStart(3, "0")}.webp`; im.onload = () => { if (k === 0) { hasSeq = true; update(); } }; frames.push(im); }
   };
-  if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { cargarSeq(); o.disconnect(); } }, { rootMargin: "1200px 0px" }).observe(ride); else cargarSeq();
+  if (ahorro) {} else if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { cargarSeq(); o.disconnect(); } }, { rootMargin: "1200px 0px" }).observe(ride); else cargarSeq();
   const drawSeq = (p) => {
     let k = Math.round(p * (SEQ_N - 1)); while (k > 0 && !(frames[k] && frames[k].complete && frames[k].naturalWidth)) k--;
     const im = frames[k]; if (!im || !im.naturalWidth || k === lastF) return; lastF = k;
@@ -577,11 +593,18 @@ html.js .mani.in .words p.act{opacity:1;transform:scale(1.14)}
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
   };
   const mani = document.getElementById("manifiesto"), mv = mani && mani.querySelector("video");
-  if (mv) tryVideo(mv, () => { mv.addEventListener("canplay", () => { mani.classList.add("hasvid"); if (!reduce) mv.play().catch(() => {}); }, { once: true }); mv.preload = "auto"; mv.load(); });
+  if (mv && !ahorro) { let pedido = false;
+    const arrancar = () => enVista(mani, (v) => { if (v && !pedido) { pedido = true; tryVideo(mv, () => { mv.addEventListener("canplay", () => { mani.classList.add("hasvid"); if (!reduce && !document.hidden) mv.play().catch(() => {}); }, { once: true }); mv.preload = "auto"; mv.load(); }); }
+      else if (mv.src) v && !reduce ? mv.play().catch(() => {}) : mv.pause(); }, "200px 0px");
+    // Espera a que la portada termine de cargar y la persona empiece a bajar
+    const primero = () => { removeEventListener("scroll", primero); arrancar(); };
+    addEventListener("load", () => { addEventListener("scroll", primero, { passive: true, once: true }); setTimeout(primero, 4000); }, { once: true }); }
+  // Animaciones decorativas en pausa cuando no se ven (ahorra batería en el celular)
+  document.querySelectorAll(".mani,.marq,.clip,.ride").forEach((el) => enVista(el, (v) => el.classList.toggle("off", !v), "100px 0px"));
   const clips = [...document.querySelectorAll(".clip video")];
   if ("IntersectionObserver" in window) {
     const vo = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting) { if (!v.dataset.tried) { v.dataset.tried = 1; tryVideo(v, () => { v.addEventListener("canplay", () => { v.previousElementSibling.style.display = "none"; if (!reduce) v.play().catch(() => {}); }, { once: true }); v.preload = "auto"; v.load(); }); } else if (v.src && !reduce) v.play().catch(() => {}); } else if (v.src) v.pause(); }), { threshold: 0.2 });
-    clips.forEach((v) => vo.observe(v));
+    if (!ahorro) clips.forEach((v) => vo.observe(v));
   }
   // Dibujo de ruta en movimiento (reemplazo del video)
   const ctx = cv.getContext("2d"); let W = 0, H = 0, dpr = 1;
