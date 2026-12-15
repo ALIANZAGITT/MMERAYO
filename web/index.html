@@ -252,6 +252,29 @@ footer{color:#d3e3e8}
 }
 
 @media(max-width:380px){.logo small{font-size:9.5px;letter-spacing:.1em;white-space:nowrap}}
+/* Sobre mí más atractivo */
+.portrait{overflow:visible}
+.portrait img{border-radius:22px}
+.badge{position:absolute;right:-14px;bottom:28px;background:var(--teal);color:#fff;border-radius:18px;padding:14px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 16px 34px -14px rgba(14,42,58,.55)}
+.badge b{font:400 38px/1 var(--serif);color:#fff}.badge span{font:500 13px/1.25 var(--ui);color:#d9eef2}
+@media(max-width:860px){.badge{right:12px;bottom:12px}}
+.ab-h{font-size:clamp(32px,4.2vw,50px)!important}
+.ab-h em{font-style:italic;color:var(--teal)}
+.ab-lead{font:500 clamp(18px,1.7vw,20px)/1.55 var(--ui);color:var(--ink)!important}
+.clubs-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 10px 30px -22px rgba(14,42,58,.4)}
+.clubs-box small{display:block;font:600 12px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
+.clubs-box .clubs{margin:0}
+.clubs-box .clubs span{background:var(--wash);border-color:transparent;color:var(--ink);font-weight:600}
+.tl{list-style:none;margin:4px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--teal),#8fd0b0)}
+.tl li{position:relative;padding:0 0 20px 34px;display:grid;gap:2px}
+.tl li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--page);border:3px solid var(--teal)}
+.tl li:last-child{padding-bottom:0}.tl li:last-child::before{background:var(--teal)}
+.tl b{font:600 13px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.tl span{color:var(--mute);font-size:16px;line-height:1.55}.tl strong{color:var(--ink);font-family:var(--ui);font-weight:600}
+.ab-q{margin:6px 0 0;background:var(--ink);color:#fff;border-radius:20px;padding:26px 28px;font:400 italic clamp(20px,2.1vw,24px)/1.4 var(--serif)}
+.ab-q cite{display:block;margin-top:12px;font:600 12px var(--ui);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#8fd0b0}
+
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -321,27 +344,23 @@ html.js [data-r].in{opacity:1;transform:none}
     <div class="portrait" data-r>
       <img src="mauro-consultorio.jpg" alt="Mauro Merayo en su consultorio" loading="lazy" onerror="this.remove()">
       <svg class="ph" aria-hidden="true"><use href="#mm"/></svg>
+      <div class="badge"><b>+20</b><span>años de<br>experiencia</span></div>
     </div>
     <div class="bio" data-r>
       <span class="kick">Sobre mí</span>
-      <h2 style="font-size:clamp(34px,4.6vw,52px)">Nutrición al servicio de la salud y el rendimiento</h2>
-      <p class="first">Nací en Trelew, donde hoy desarrollo mi actividad profesional. Me recibí de Licenciado en Nutrición en la UBA en 2002.</p>
-      <ul class="facts">
-        <li><span class="ic"><svg aria-hidden="true"><use href="#i-cap"/></svg></span><div><b>Licenciado en Nutrición, UBA (2002)</b><span>Formación en nutrición deportiva junto al MSc. Francis Holway.</span></div></li>
-        <li><span class="ic"><svg aria-hidden="true"><use href="#i-ruler"/></svg></span><div><b>Antropometrista ISAK Nivel 2</b><span>Diagnóstico y seguimiento de la composición corporal.</span></div></li>
-        <li><span class="ic"><svg aria-hidden="true"><use href="#i-run"/></svg></span><div><b>Deportistas de alto nivel</b><span>River, Boca, CUBA, Olivos Rugby, seleccionados de Chubut y clubes de la región.</span></div></li>
-        <li><span class="ic"><svg aria-hidden="true"><use href="#i-build"/></svg></span><div><b>Municipalidad de Trelew</b><span>Equipo técnico de la Coordinación de Salud, y consultorio particular.</span></div></li>
-      </ul>
-      <details class="more">
-        <summary>Conocer más</summary>
-        <div class="in">
-          <p>Durante mi etapa en Buenos Aires realicé evaluaciones antropométricas a deportistas de distintas disciplinas en clubes de reconocida trayectoria.</p>
-          <div class="clubs"><span>River Plate</span><span>Boca Juniors</span><span>Ferro Carril Oeste</span><span>Olivos Rugby Club</span><span>CUBA</span><span>Buenos Aires Lawn Tennis</span></div>
-          <p>En 2005 volví a Trelew. Evalué a deportistas de los seleccionados provinciales que representaron a Chubut en los Juegos de la Araucanía, a través de la Secretaría de Deportes de la provincia.</p>
-          <p>También trabajé con instituciones de la región, como los clubes de fútbol Germinal e Independiente, principalmente en sus categorías infantiles y juveniles, y en evaluación y asesoramiento nutricional en básquet y rugby.</p>
-        </div>
-      </details>
-      <p class="quote">“La nutrición es una herramienta clave para mejorar el rendimiento deportivo, pero fundamentalmente para favorecer la salud y la calidad de vida de las personas.”</p>
+      <h2 class="ab-h">Más de 20 años cuidando la <em>salud</em> y el <em>rendimiento</em> de deportistas</h2>
+      <p class="ab-lead">Soy de Trelew. Me especialicé en nutrición deportiva y antropometría, y evalué a deportistas de algunos de los clubes más importantes del país.</p>
+      <div class="clubs-box">
+        <small>Trabajé con deportistas de</small>
+        <div class="clubs"><span>River Plate</span><span>Boca Juniors</span><span>Ferro Carril Oeste</span><span>Olivos Rugby Club</span><span>CUBA</span><span>Buenos Aires Lawn Tennis</span><span>Seleccionados de Chubut</span><span>Germinal</span><span>Independiente</span></div>
+      </div>
+      <ol class="tl">
+        <li><b>2002</b><span><strong>Licenciado en Nutrición, UBA.</strong> Formación en nutrición deportiva con el MSc. Francis Holway y certificación ISAK Nivel 2.</span></li>
+        <li><b>Buenos Aires</b><span><strong>Clubes de primer nivel.</strong> Evaluaciones antropométricas en fútbol, rugby y tenis.</span></li>
+        <li><b>2005</b><span><strong>Vuelta a Trelew.</strong> Seleccionados de Chubut para los Juegos de la Araucanía, y clubes de fútbol, básquet y rugby de la región.</span></li>
+        <li><b>Hoy</b><span><strong>Municipalidad de Trelew y consultorio.</strong> Equipo técnico de la Coordinación de Salud y atención particular.</span></li>
+      </ol>
+      <blockquote class="ab-q">“La nutrición mejora el rendimiento deportivo, pero sobre todo favorece la salud y la calidad de vida.”<cite>Lic. Mauro Merayo</cite></blockquote>
     </div>
   </div>
 </section>
