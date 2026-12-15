@@ -913,7 +913,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     load();
   }
   function toastFuerte(msg) { const t = document.createElement("div"); t.className = "toast fuerte"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 7000); }
-  setInterval(revisar, 20000);
+  // Más rápido con un chat abierto (4 s); el resto del tiempo cada 15 s. Con la pestaña oculta no consulta y revisa al volver.
+  (function ciclo() { setTimeout(async () => { if (!document.hidden) await revisar().catch(() => {}); ciclo(); }, S.chat ? 4000 : 15000); })();
   // Botón para activar/silenciar el sonido
   const pintarSonido = () => { $("#sonido").textContent = S.sonido ? "🔔" : "🔕"; $("#sonido").title = S.sonido ? "Sonido de avisos activado (tocá para silenciar)" : "Sonido silenciado (tocá para activar)"; };
   $("#sonido").addEventListener("click", () => {
