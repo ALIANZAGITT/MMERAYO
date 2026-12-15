@@ -30,7 +30,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap"></noscript>
 <style>
 /* Editorial clara: mucho aire, serif en títulos, líneas finas, el azul petróleo como único color. */
-:root{color-scheme:light;--ink:#0e2a3a;--teal:#1f7f95;--teal-d:#176a7d;--wash:#dcebee;--page:#eff4f8;--band:#e4edf3;--card:#fff;--line:#d6e2e8;--mute:#56707c;--green:#3f8f5f;--serif:"DM Serif Display",Georgia,serif;--ui:Outfit,system-ui,sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
+:root{color-scheme:light;--ink:#0e2a3a;--teal:#1f7f95;--teal-d:#176a7d;--wash:#dcebee;--page:#eff4f8;--band:#e4edf3;--card:#fff;--line:#d6e2e8;--mute:#3f5a67;--green:#3f8f5f;--serif:"DM Serif Display",Georgia,serif;--ui:Outfit,system-ui,sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.65 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:rgba(31,127,149,.12)}
@@ -95,7 +95,7 @@ section{scroll-margin-top:84px}
 .portrait .ph{width:36%;color:var(--teal);opacity:.5}.portrait img+.ph{display:none}
 .bio{display:grid;gap:18px;font-size:18px}
 .bio .first{font:400 clamp(24px,2.6vw,30px)/1.3 var(--serif);color:var(--ink)}
-.bio p{color:#3b5562}
+.bio p{color:#243f4c}
 details.more summary{list-style:none;cursor:pointer;font:600 15px var(--ui);color:var(--teal);display:inline-flex;align-items:center;gap:8px;min-height:44px}
 details.more summary::-webkit-details-marker{display:none}
 details.more summary::after{content:"+";font-size:20px;line-height:1}details.more[open] summary::after{content:"–"}
@@ -201,6 +201,44 @@ footer .legal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;justify-
 .antro .uses li{border-top-color:rgba(255,255,255,.25)}.antro .uses li::before{border-color:#fff}
 .antro .btn{color:var(--teal-d)}
 
+/* Más contraste y lectura más fácil */
+.ic{width:48px;height:48px;border-radius:14px;background:var(--wash);color:var(--teal-d);display:grid;place-items:center;flex:none}
+.ic svg{width:26px;height:26px}
+.facts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px}
+.facts li{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px -18px rgba(14,42,58,.35)}
+.facts b{display:block;font:600 16.5px/1.3 var(--ui);color:var(--ink);margin-bottom:2px}
+.facts span{font-size:15.5px;color:var(--mute);line-height:1.5}
+.card .ic{margin-bottom:4px}
+.card .tag{background:var(--wash);border-color:transparent;color:var(--teal-d)}
+.steps{border-top:0;gap:16px}
+.st,.st+.st{background:var(--card);border:1px solid var(--line)!important;border-radius:20px;padding:26px 22px!important;box-shadow:0 10px 30px -20px rgba(14,42,58,.35)}
+.st b{color:var(--teal-d)}
+.incl{background:var(--ink)!important;color:#e6f1f4!important;border:0!important;padding:26px 30px!important}
+.incl b{color:#8fd0b0}
+.info{border-top:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 22px;box-shadow:0 10px 30px -20px rgba(14,42,58,.35)}
+.info li{grid-template-columns:44px 1fr!important;align-items:center}
+.info li:last-child{border-bottom:0}
+.info .ic{width:40px;height:40px;border-radius:12px}.info .ic svg{width:22px;height:22px}
+.info small{display:block;padding:0}
+.faq{display:grid;gap:10px}
+.faq details,.faq details:last-child{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 22px}
+.faq details[open]{border-color:#a9cdd6}
+.faq details p{color:#2f4a57}
+.close .wrap{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(40px,6vw,64px) 24px;box-shadow:0 20px 50px -30px rgba(14,42,58,.4)}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* Datos clave que llaman la atención */
+.creds{background:var(--ink);border:0}
+.cr+.cr{border-left-color:rgba(255,255,255,.12)}
+.cr b{color:#8fd0b0;font-size:clamp(34px,3.8vw,46px)}
+.cr span{color:#d3e3e8}
+@media(max-width:760px){.cr:nth-child(n+3){border-top-color:rgba(255,255,255,.12)}}
+.st b{font-size:clamp(32px,3.4vw,40px)}
+.card h3{font-size:21px}
+.card .meta{color:var(--teal-d);font-weight:600}
+footer{color:#d3e3e8}
+
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -211,6 +249,19 @@ html.js [data-r].in{opacity:1;transform:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mm" viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="20" ry="18.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path transform="translate(11.5 15.2) scale(1.1 1.02)" fill="currentColor" d="M0 10V0h1.9L5 7.1 8.1 0H10v10H8.3V3.3L5.7 9.3H4.3L1.7 3.3V10Z"/><path transform="translate(23.2 23.4) scale(1.1 1.02)" fill="currentColor" d="M0 10V0h1.9L5 7.1 8.1 0H10v10H8.3V3.3L5.7 9.3H4.3L1.7 3.3V10Z"/></symbol>
   <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1.1 2.7 1.1 1.6 2.5 2.9 4.2 3.7.5.2 1 .4 1.4.5.6.2 1.2.2 1.7.1.6-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.6-.4Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></g></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></g></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></g></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4.5M13.5 8v3M17 8v4.5"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></g></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></g></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v5"/></g></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="2"/><path d="m8 21 3-6 3 2v5M6 11l3-3h4l2 3 3 1M11 15l1-5"/></g></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></g></symbol>
 </svg>
 
 <header class="top">
@@ -262,8 +313,12 @@ html.js [data-r].in{opacity:1;transform:none}
       <span class="kick">Sobre mí</span>
       <h2 style="font-size:clamp(34px,4.6vw,52px)">Nutrición al servicio de la salud y el rendimiento</h2>
       <p class="first">Nací en Trelew, donde hoy desarrollo mi actividad profesional. Me recibí de Licenciado en Nutrición en la UBA en 2002.</p>
-      <p>Orienté mi formación hacia la nutrición deportiva junto al MSc. Francis Holway, y obtuve la certificación ISAK Nivel 2 en antropometría, una herramienta clave para diagnosticar y seguir los cambios en la composición corporal.</p>
-      <p>Hoy formo parte del equipo técnico de la Coordinación de Salud de la Municipalidad de Trelew y atiendo en mi consultorio particular: evaluación antropométrica, análisis de la composición corporal y asesoramiento nutricional.</p>
+      <ul class="facts">
+        <li><span class="ic"><svg aria-hidden="true"><use href="#i-cap"/></svg></span><div><b>Licenciado en Nutrición, UBA (2002)</b><span>Formación en nutrición deportiva junto al MSc. Francis Holway.</span></div></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="#i-ruler"/></svg></span><div><b>Antropometrista ISAK Nivel 2</b><span>Diagnóstico y seguimiento de la composición corporal.</span></div></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="#i-run"/></svg></span><div><b>Deportistas de alto nivel</b><span>River, Boca, CUBA, Olivos Rugby, seleccionados de Chubut y clubes de la región.</span></div></li>
+        <li><span class="ic"><svg aria-hidden="true"><use href="#i-build"/></svg></span><div><b>Municipalidad de Trelew</b><span>Equipo técnico de la Coordinación de Salud, y consultorio particular.</span></div></li>
+      </ul>
       <details class="more">
         <summary>Conocer más</summary>
         <div class="in">
@@ -288,19 +343,19 @@ html.js [data-r].in{opacity:1;transform:none}
       <p>Trabajo con adolescentes y adultos activos que quieran complementar su actividad física con una alimentación adecuada a sus objetivos.</p>
     </div>
     <div class="cards">
-      <article class="card" data-r><span class="n">01</span><span class="tag">Presencial</span><h3>Primera consulta</h3>
+      <article class="card" data-r><span class="ic"><svg aria-hidden="true"><use href="#i-user"/></svg></span><span class="tag">Presencial</span><h3>Primera consulta</h3>
         <p>Evaluación de medidas corporales, historia clínica y plan de alimentación según tus objetivos y necesidades.</p>
         <span class="meta">60 minutos · plan en 48 h</span>
         <a class="btn dark sm wa" data-msg="Hola Mauro, quiero sacar turno para una primera consulta presencial." href="#" target="_blank" rel="noopener">Sacar turno</a></article>
-      <article class="card" data-r><span class="n">02</span><span class="tag">Online</span><h3>Consulta online</h3>
+      <article class="card" data-r><span class="ic"><svg aria-hidden="true"><use href="#i-video"/></svg></span><span class="tag">Online</span><h3>Consulta online</h3>
         <p>Historia clínica y plan de alimentación por videollamada, para quienes no pueden venir al consultorio.</p>
         <span class="meta">Por videollamada · plan en 48 h</span>
         <a class="btn dark sm wa" data-msg="Hola Mauro, quiero sacar turno para una consulta online." href="#" target="_blank" rel="noopener">Sacar turno</a></article>
-      <article class="card" data-r><span class="n">03</span><span class="tag">Presencial u online</span><h3>Control y seguimiento</h3>
+      <article class="card" data-r><span class="ic"><svg aria-hidden="true"><use href="#i-cycle"/></svg></span><span class="tag">Presencial u online</span><h3>Control y seguimiento</h3>
         <p>Volvemos a medir, revisamos cómo te fue y ajustamos el plan. Se pautan a los 15, 30 o 60 días.</p>
         <span class="meta">30 a 45 minutos</span>
         <a class="btn dark sm wa" data-msg="Hola Mauro, quiero sacar turno para un control." href="#" target="_blank" rel="noopener">Sacar turno</a></article>
-      <article class="card" data-r><span class="n">04</span><span class="tag">Solo presencial</span><h3>Antropometría</h3>
+      <article class="card" data-r><span class="ic"><svg aria-hidden="true"><use href="#i-ruler"/></svg></span><span class="tag">Solo presencial</span><h3>Antropometría</h3>
         <p>Estudio de la composición corporal: cuánto de tu peso es músculo, tejido adiposo y estructura ósea.</p>
         <span class="meta">Hasta 5 componentes · ISAK 2</span>
         <a class="btn dark sm wa" data-msg="Hola Mauro, quiero sacar turno para una antropometría." href="#" target="_blank" rel="noopener">Sacar turno</a></article>
@@ -316,10 +371,10 @@ html.js [data-r].in{opacity:1;transform:none}
       <h2>Cómo trabajo</h2>
     </div>
     <div class="steps" data-r>
-      <div class="st"><small>Duración</small><b>60 min</b><p>La consulta inicial. Los controles duran entre 30 y 45 minutos.</p></div>
-      <div class="st"><small>Entrega</small><b>48 horas</b><p>Te envío las pautas nutricionales, la antropometría y/o el plan de alimentación personalizado.</p></div>
-      <div class="st"><small>Controles</small><b>15, 30 o 60 días</b><p>Según tu objetivo y tus necesidades.</p></div>
-      <div class="st"><small>Seguimiento</small><b>WhatsApp</b><p>Para dudas o consultas sobre tu plan de alimentación.</p></div>
+      <div class="st"><span class="ic"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><small>Duración</small><b>60 min</b><p>La consulta inicial. Los controles duran entre 30 y 45 minutos.</p></div>
+      <div class="st"><span class="ic"><svg aria-hidden="true"><use href="#i-send"/></svg></span><small>Entrega</small><b>48 horas</b><p>Te envío las pautas nutricionales, la antropometría y/o el plan de alimentación personalizado.</p></div>
+      <div class="st"><span class="ic"><svg aria-hidden="true"><use href="#i-cal"/></svg></span><small>Controles</small><b>15, 30 o 60 días</b><p>Según tu objetivo y tus necesidades.</p></div>
+      <div class="st"><span class="ic"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><small>Seguimiento</small><b>WhatsApp</b><p>Para dudas o consultas sobre tu plan de alimentación.</p></div>
     </div>
     <p class="incl" data-r><b>Cada consulta incluye</b> evaluación (peso, talla y pliegues cutáneos, o una antropometría de 5 componentes), historia clínica y un plan de alimentación según tus objetivos.</p>
   </div>
@@ -361,10 +416,10 @@ html.js [data-r].in{opacity:1;transform:none}
       <div data-r>
         <img class="facade" src="consultorio.jpg" alt="Frente del consultorio en Rivadavia 608, Trelew" onload="this.style.display='block'" onerror="this.remove()">
         <ul class="info">
-          <li><small>Dirección</small><span>Rivadavia 608 (esquina Paraguay), timbre 3 · Trelew, Chubut</span></li>
-          <li><small>Horarios</small><span>Martes y jueves de 14 a 20 h</span></li>
-          <li><small>Atención</small><span>Presencial y online · solo particular, sin obras sociales</span></li>
-          <li><small>Turnos</small><span>Por WhatsApp: 280 467-6970</span></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><span><small>Dirección</small>Rivadavia 608 (esquina Paraguay), timbre 3 · Trelew, Chubut</span></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><span><small>Horarios</small>Martes y jueves de 14 a 20 h</span></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="#i-card"/></svg></span><span><small>Atención</small>Presencial y online · solo particular, sin obras sociales</span></li>
+          <li><span class="ic"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><small>Turnos</small>Por WhatsApp: 280 467-6970</span></li>
         </ul>
         <div class="ctas">
           <a class="btn dark wa" data-msg="Hola Mauro, quiero sacar un turno." href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>Sacar turno</a>
