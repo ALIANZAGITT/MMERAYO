@@ -1,0 +1,3 @@
+Escudos de los clubes (PNG con fondo transparente, cuadrados o verticales).
+Nombres: river, boca, ferro, olivos, cuba, lawn-tennis, chubut, germinal, independiente (.png)
+Si falta un archivo, se muestra el escudo genérico con iniciales.
