@@ -134,6 +134,26 @@ async function api(req, env, ctx, url) {
     const nuevos = await env.DB.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE leido = 0").first();
     return json({ mensajes: results, nuevos: nuevos?.n || 0 });
   }
+  // ---------- chat con un paciente: ver la conversación y responder desde la línea del consultorio ----------
+  const chat = path.match(/^\/chat\/(\d{10,15})$/);
+  if (chat && m === "GET") return json(await verChat(env, chat[1]));
+  if (chat && m === "POST") {
+    const { texto } = await req.json().catch(() => ({}));
+    const t = String(texto || "").trim().slice(0, 2000);
+    if (!t) return json({ error: "Escribí la respuesta." }, 400);
+    const c = await verChat(env, chat[1]);
+    if (!c.ventana_hasta || c.ventana_hasta < new Date().toISOString())
+      return json({ error: "Pasaron más de 24 horas desde su último mensaje. WhatsApp solo deja escribirle de nuevo cuando el paciente te escriba, o mandándole un recordatorio de turno." }, 409);
+    const r = await enviarTexto(env, chat[1], t);
+    if (!r.ok) return json({ error: r.error }, 502);
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO mensajes (id, turno_id, telefono, nombre, tipo, texto, recibido_at, leido, wa_id) VALUES (?,?,?,?,?,?,?,1,?)")
+        .bind(crypto.randomUUID(), c.turno_id, chat[1], c.nombre, "saliente", t, new Date().toISOString(), r.id || null),
+      env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE telefono = ? AND leido = 0").bind(chat[1]),
+    ]);
+    return json(await verChat(env, chat[1]));
+  }
+
   if (path === "/mensajes/leidos" && m === "POST") {
     const { ids, turno } = await req.json().catch(() => ({}));
     if (turno) await env.DB.prepare("UPDATE mensajes SET leido = 1 WHERE turno_id = ?").bind(String(turno)).run();
@@ -289,7 +309,7 @@ async function estadisticas(env) {
     env.DB.prepare("SELECT origen, SUM(n) AS n FROM clics WHERE dia >= ? GROUP BY origen ORDER BY n DESC").bind(desde).all(),
     env.DB.prepare("SELECT estado, COUNT(*) AS n FROM turnos WHERE inicio >= ? AND inicio < ? GROUP BY estado").bind(desde, hoy + "T99").all(),
     env.DB.prepare("SELECT COUNT(*) AS n FROM turnos WHERE recordatorio_at IS NOT NULL AND inicio >= ?").bind(desde).first(),
-    env.DB.prepare("SELECT tipo, COUNT(*) AS n FROM mensajes WHERE recibido_at >= ? GROUP BY tipo").bind(desde + "T00:00").all(),
+    env.DB.prepare("SELECT tipo, COUNT(*) AS n FROM mensajes WHERE recibido_at >= ? AND tipo != 'saliente' GROUP BY tipo").bind(desde + "T00:00").all(),
   ]);
   const dias = Array.from({ length: 30 }, (_, i) => argDate(new Date(), i - 29));
   const map = (rows) => Object.fromEntries(rows.results.map((r) => [r.dia, r.n]));
@@ -689,4 +709,35 @@ async function fichaPaciente(env, tel) {
       inicio: p?.inicio || (turnos.results.at(-1)?.inicio || "").slice(0, 10), notas: p?.notas || "" },
     turnos: turnos.results.map((r) => rowToTurno(r, env)), notas: notas.results, mediciones: medidas.results, mensajes: mensajes.results,
   };
+}
+
+// ---------- chat ----------
+async function verChat(env, tel) {
+  const { results } = await env.DB.prepare("SELECT id, tipo, texto, recibido_at, leido, nombre, turno_id FROM mensajes WHERE telefono = ? ORDER BY recibido_at DESC LIMIT 100").bind(tel).all();
+  const msgs = results.reverse();
+  const entrantes = msgs.filter((x) => x.tipo !== "saliente");
+  const ultimo = entrantes.at(-1);
+  const t = await env.DB.prepare("SELECT id, nombre, telefono_raw FROM turnos WHERE telefono = ? ORDER BY inicio DESC LIMIT 1").bind(tel).first();
+  const p = await env.DB.prepare("SELECT nombre, telefono_raw FROM pacientes WHERE telefono = ?").bind(tel).first().catch(() => null);
+  const prox = await env.DB.prepare("SELECT * FROM turnos WHERE telefono = ? AND inicio >= ? AND estado NOT IN ('cancelado','atendido','ausente') ORDER BY inicio LIMIT 1").bind(tel, argLocal(new Date(), 0)).first();
+  return {
+    telefono: tel, nombre: p?.nombre || t?.nombre || ultimo?.nombre || "", telefono_raw: p?.telefono_raw || t?.telefono_raw || tel, turno_id: t?.id || null,
+    mensajes: msgs.map(({ turno_id, nombre, ...x }) => x),
+    ventana_hasta: ultimo ? new Date(new Date(ultimo.recibido_at).getTime() + 24 * 3600e3).toISOString() : null,
+    proximo: prox ? { id: prox.id, inicio: prox.inicio, estado: prox.estado, tipo: prox.tipo, dia: fmtDay(prox.inicio) } : null,
+  };
+}
+
+// Mensaje de texto libre (solo dentro de las 24 h desde que el paciente escribió)
+async function enviarTexto(env, tel, texto) {
+  if (!env.WA_TOKEN || !env.WA_PHONE_ID) return { ok: false, error: "Falta conectar WhatsApp." };
+  const send = (to) => fetch(`https://graph.facebook.com/v21.0/${env.WA_PHONE_ID}/messages`, {
+    method: "POST", headers: { Authorization: `Bearer ${env.WA_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: texto } }),
+  });
+  let res = await send(tel);
+  if (!res.ok && tel.startsWith("549")) { const r2 = await send("54" + tel.slice(3)); if (r2.ok) res = r2; }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) return { ok: false, error: j.error?.error_data?.details || j.error?.message || `WhatsApp respondió ${res.status}` };
+  return { ok: true, id: j.messages?.[0]?.id };
 }

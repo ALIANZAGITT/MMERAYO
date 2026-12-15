@@ -73,6 +73,39 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;padding:14px 4px 10px}.stats b{color:var(--ink);font:600 15px Outfit,sans-serif}
 .msgb{position:relative}.msgb .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:999px;background:var(--bad);color:#fff;font:600 12px Outfit,sans-serif;display:grid;place-items:center;padding:0 6px}
 .alertas{display:grid;gap:8px;margin:0 0 12px}.al{padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.45}.al.error{background:#fdecea;color:#8a2a1c;border:1px solid #f5c6bf}.al.aviso{background:#fff7e6;color:#7a5410;border:1px solid #f3dfb0}
+/* ---------- chat estilo WhatsApp ---------- */
+.chat{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:#efeae2;z-index:58;box-shadow:-20px 0 60px -20px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.chat>header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f0f2f5;border-bottom:1px solid #e3e6e8}
+.chat>header .av{width:40px;height:40px;font-size:14px}
+.chat>header h2{margin-right:auto;font:600 16px Outfit,sans-serif;line-height:1.2}.chat>header small{display:block;color:#667781;font:400 12.5px "Nunito Sans",sans-serif}
+.chat>header .back{border:0;background:none;font-size:22px;color:#54656f;cursor:pointer;padding:4px 6px}
+.ctx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e6e8;font-size:13.5px}
+.ctx b{font-weight:700}.ctx .btn{min-height:32px;padding:0 12px;font-size:13px}
+.ctx.alerta{background:#fff4e5;border-bottom:2px solid #e08a2b}
+.bubbles{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background-color:#efeae2;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:18px 18px}
+.bb{max-width:80%;padding:6px 9px 4px;border-radius:9px;font-size:15px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;color:#111b21;box-shadow:0 1px .5px rgba(11,20,26,.13);position:relative}
+.bb.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.bb.out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}
+.bb time{float:right;margin:6px 0 -2px 10px;font-size:11px;color:#667781}.bb.out time::after{content:" ✓✓";color:#53bdeb;letter-spacing:-3px}
+.bb.sys{align-self:center;background:#fff;box-shadow:0 1px .5px rgba(11,20,26,.13);font:500 12px Outfit,sans-serif;color:#54656f;padding:5px 12px;border-radius:8px;margin:6px 0}
+.bb.ev{align-self:flex-start;font:600 14px Outfit,sans-serif;padding:8px 12px}
+.bb.ev.reprogramar{background:#fff4e5;border:2px solid #e08a2b;color:#8a4b06}.bb.ev.confirmo{background:#e7f6ea;border:1px solid #9fd8ac;color:#1d6b33}
+.reply{background:#f0f2f5;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}
+.reply .qs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.reply .qs button{flex:none;border:1px solid #d1d7db;background:#fff;border-radius:999px;padding:6px 11px;font:500 13px Outfit,sans-serif;color:#111b21;cursor:pointer}
+.reply .row2{display:flex;gap:8px;align-items:flex-end}
+.reply textarea{flex:1;min-height:44px;max-height:140px;resize:none;border:0;border-radius:22px;padding:11px 16px;font:16px "Nunito Sans",sans-serif;background:#fff;color:#111b21;outline:none}
+.reply .send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#00a884;color:#fff;display:grid;place-items:center;cursor:pointer}.reply .send:disabled{background:#c5cdd2;cursor:default}
+.reply .win{font-size:12px;color:#667781;text-align:center}.reply .win.closed{color:#b3261e}
+/* lista de chats */
+.convs{display:grid}
+.cv{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:0;border-bottom:1px solid #eef1f2;background:#fff;text-align:left;width:100%;cursor:pointer}
+.cv:hover{background:#f5f6f6}.cv .av{width:48px;height:48px}
+.cv b{font:600 16px Outfit,sans-serif;display:block;color:#111b21}.cv .pv{display:block;color:#667781;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .r{display:grid;justify-items:end;gap:5px;font-size:12px;color:#667781}.cv.unread .r time{color:#00a884;font-weight:700}
+.cv .n{min-width:20px;height:20px;border-radius:10px;background:#00a884;color:#fff;font:700 12px Outfit,sans-serif;display:grid;place-items:center;padding:0 6px}
+.cv .st{display:inline-block;margin-bottom:3px;font:700 11.5px Outfit,sans-serif;padding:2px 8px;border-radius:999px}
+.cv .st.reprogramar{background:#e08a2b;color:#fff}.cv .st.confirmo{background:#e7f6ea;color:#1d6b33}
+.cv.urg{background:#fff8ee;box-shadow:inset 5px 0 0 #e08a2b}
 /* ---------- pacientes ---------- */
 .pacbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .pacbar input{flex:1 1 220px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px}
@@ -261,6 +294,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font:500 14px Outfit,sans-serif;z-index:80;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 </style>
 <aside class="ficha hide" id="ficha" aria-label="Ficha del paciente"></aside>
+<aside class="chat hide" id="chat" aria-label="Chat con el paciente"></aside>
 <aside class="drawer hide" id="drawer" aria-label="Mensajes de pacientes">
   <header><h2>Mensajes de pacientes</h2><button class="btn ghost" id="allRead">Marcar todo leído</button><button class="btn ghost" id="drClose" aria-label="Cerrar">✕</button></header>
   <div class="dlist" id="dlist"></div>
@@ -366,6 +400,14 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (path === "/estadisticas") { const dias = Array.from({ length: 30 }, (_, i) => { const v = 8 + ((i * 7) % 13) + (i > 20 ? 6 : 0); return { dia: addDays(argToday(), i - 29), visitas: v, clics: Math.round(v * 0.22) }; });
       return { dias, visitasPorOrigen: [{ origen: "instagram", n: 182 }, { origen: "google", n: 96 }, { origen: "directo", n: 61 }, { origen: "whatsapp", n: 34 }], clicsPorSeccion: [{ origen: "barra-portada", n: 31 }, { origen: "boton-flotante", n: 22 }, { origen: "identificas", n: 14 }, { origen: "contacto", n: 9 }, { origen: "ubicacion", n: 5 }], turnosPorEstado: { atendido: 41, ausente: 3, confirmado: 9, pendiente: 6, cancelado: 2 }, recordatorios: 52, mensajesPorTipo: { confirmo: 37, reprogramar: 6, texto: 11 } }; }
     if (path.startsWith("/mensajes/leidos")) { const b = opt.body ? JSON.parse(opt.body) : {}; DEMO_MSGS.forEach((m) => { if (b.turno ? m.turno_id === b.turno : b.ids ? b.ids.includes(m.id) : true) m.leido = 1; }); return { ok: true }; }
+    const cm = path.match(/^\/chat\/(\d+)$/);
+    if (cm) { const tel = cm[1];
+      if (opt.method === "POST") { const b = JSON.parse(opt.body); DEMO_MSGS.push({ id: "s" + Date.now(), turno_id: null, telefono: tel, nombre: "", tipo: "saliente", texto: b.texto, recibido_at: new Date().toISOString(), leido: 1 }); DEMO_MSGS.forEach((m) => { if (m.telefono === tel) m.leido = 1; }); }
+      const ms = DEMO_MSGS.filter((m) => m.telefono === tel).sort((a, b) => a.recibido_at.localeCompare(b.recibido_at)), ent = ms.filter((m) => m.tipo !== "saliente").at(-1), tt = DEMO.find((t) => t.telefono === tel);
+      const px = DEMO.filter((t) => t.telefono === tel && t.inicio >= nowLocal() && !["cancelado", "atendido", "ausente"].includes(t.estado)).sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
+      if (px && ent?.tipo === "reprogramar") px.estado = "reprogramar";
+      return { telefono: tel, nombre: tt?.nombre || ms[0]?.nombre || "", telefono_raw: tt?.telefono_raw || tel, mensajes: ms, ventana_hasta: ent ? new Date(new Date(ent.recibido_at).getTime() + 864e5).toISOString() : null,
+        proximo: px ? { id: px.id, inicio: px.inicio, estado: px.estado, tipo: px.tipo, dia: fcorta(px.inicio) } : null }; }
     if (path.startsWith("/mensajes")) { const q = new URLSearchParams(path.split("?")[1] || ""); const list = q.get("turno") ? demoMsgs((m) => m.turno_id === q.get("turno")) : demoMsgs(() => true).sort((a, b) => a.leido - b.leido || b.recibido_at.localeCompare(a.recibido_at)); return { mensajes: list, nuevos: DEMO_MSGS.filter((m) => !m.leido).length }; }
     const m = opt.method || "GET", body = opt.body ? JSON.parse(opt.body) : {};
     if (path === "/estado") return { clics: { hoy: 3, semana: 17, mes: 64 }, nuevos: DEMO_MSGS.filter((m) => !m.leido).length, modo: "automatico", google: false, googleSync: false, hoy: argToday(), duracion: 45 };
@@ -581,6 +623,78 @@ button,input,select,textarea{font:inherit;color:inherit}
   const focusToday = () => { if (S.view === "semana" && innerWidth < 960) { const t = document.querySelector(".day.today"); if (t) t.scrollIntoView({ block: "start" }); } };
 
 
+
+
+  // Lista de chats agrupada por paciente, como en WhatsApp
+  function convList(msgs) {
+    const g = new Map();
+    msgs.forEach((m) => { const c = g.get(m.telefono) || { tel: m.telefono, nombre: "", last: null, n: 0, repro: false, conf: false };
+      if (!c.nombre && m.nombre) c.nombre = m.turno_nombre || m.nombre;
+      if (!c.last || m.recibido_at > c.last.recibido_at) c.last = m;
+      if (!m.leido && m.tipo !== "saliente") { c.n++; if (m.tipo === "reprogramar") c.repro = true; if (m.tipo === "confirmo") c.conf = true; }
+      g.set(m.telefono, c); });
+    const L = [...g.values()].sort((a, b) => (b.repro - a.repro) || (Math.sign(b.n) - Math.sign(a.n)) || b.last.recibido_at.localeCompare(a.last.recibido_at));
+    if (!L.length) return `<p class="empty">Todavía no hay mensajes. Cuando un paciente responda el recordatorio, aparece acá.</p>`;
+    const prev = (m) => m.tipo === "reprogramar" ? "🟠 Necesito reprogramar" : m.tipo === "confirmo" ? "✓ Confirmo" : (m.tipo === "saliente" ? "Vos: " : "") + m.texto;
+    const cuando = (iso) => diaCorto(iso) === diaCorto(new Date().toISOString()) ? hora(iso) : diaCorto(iso);
+    return `<div class="convs">${L.map((c) => `<button class="cv ${c.n ? "unread" : ""} ${c.repro ? "urg" : ""}" data-chat="${esc(c.tel)}"><span class="av">${esc(iniciales(c.nombre || "?"))}</span>
+      <span style="min-width:0">${c.repro ? `<span class="st reprogramar">🟠 PIDE REPROGRAMAR</span>` : c.conf ? `<span class="st confirmo">✓ Confirmó</span>` : ""}<b>${esc(c.nombre || "+" + c.tel)}</b><span class="pv">${esc(prev(c.last))}</span></span>
+      <span class="r"><time>${esc(cuando(c.last.recibido_at))}</time>${c.n ? `<span class="n">${c.n}</span>` : ""}</span></button>`).join("")}</div>`;
+  }
+  // ---------- chat: responder desde la línea del consultorio ----------
+  const QUICK = ["¡Hola! Sin problema. ¿Qué día y horario te queda mejor?", "Listo, te reprogramé el turno. El día anterior te llega el recordatorio.", "¡Gracias por avisar! Nos vemos.", "Perfecto, te espero."];
+  const hora = (iso) => { const d = new Date(new Date(iso).getTime() - 3 * 3600e3); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+  const diaCorto = (iso) => { const d = new Date(new Date(iso).getTime() - 3 * 3600e3); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
+  function chatHtml(c) {
+    let lastDay = "";
+    const hoyD = diaCorto(new Date().toISOString());
+    const body = c.mensajes.map((m) => {
+      const dd = diaCorto(m.recibido_at), sep = dd !== lastDay ? `<div class="bb sys">${dd === hoyD ? "HOY" : dd}</div>` : ""; lastDay = dd;
+      if (m.tipo === "confirmo" || m.tipo === "reprogramar") return sep + `<div class="bb ev ${m.tipo}">${m.tipo === "confirmo" ? "✓ Confirmó el turno" : "🟠 Necesito reprogramar"}<time>${hora(m.recibido_at)}</time></div>`;
+      return sep + `<div class="bb ${m.tipo === "saliente" ? "out" : "in"}">${esc(m.texto)}<time>${hora(m.recibido_at)}</time></div>`;
+    }).join("") || `<div class="bb sys">Todavía no hay mensajes con este paciente</div>`;
+    const abierta = c.ventana_hasta && c.ventana_hasta > new Date().toISOString();
+    const pidio = c.proximo && c.proximo.estado === "reprogramar", p = c.proximo;
+    const ctx = p ? `<div class="ctx ${pidio ? "alerta" : ""}">${pidio ? "🟠 <b>Pide reprogramar</b> su turno del" : "Próximo turno:"} <b>${esc(p.dia)} ${esc(p.inicio.slice(11))}</b>${pidio ? "" : ` · ${esc(EST[p.estado] || p.estado)}`}
+        <span style="margin-left:auto;display:flex;gap:6px">${pidio ? `<button class="btn" data-ctxedit="${esc(p.id)}">Cambiar fecha</button>` : ""}<button class="btn ghost" data-ctxopen="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Ver turno</button></span></div>` : "";
+    const win = abierta ? `Podés escribirle hasta el ${diaCorto(c.ventana_hasta)} ${hora(c.ventana_hasta)}` : "WhatsApp solo deja responder dentro de las 24 h desde su último mensaje";
+    return `<header><button class="back" id="chClose" aria-label="Volver">←</button><span class="av">${esc(iniciales(c.nombre || "?"))}</span><h2>${esc(c.nombre || "+" + c.telefono)}<small>${esc(c.telefono_raw)} · línea del consultorio</small></h2></header>
+      ${ctx}
+      <div class="bubbles" id="bubbles">${body}</div>
+      <form class="reply" id="chForm">${abierta ? `<div class="qs">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${esc(q.length > 34 ? q.slice(0, 32) + "…" : q)}</button>`).join("")}</div>` : ""}
+        <div class="row2"><textarea id="chTxt" rows="1" placeholder="${abierta ? "Escribí un mensaje" : "Esperá a que el paciente escriba"}" ${abierta ? "" : "disabled"} maxlength="2000"></textarea><button class="send" aria-label="Enviar" ${abierta ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15.5 12 3.4 13.9z"/></svg></button></div>
+        <div class="win ${abierta ? "" : "closed"}">${win}</div></form>`;
+  }
+  async function abrirChat(tel, keepTxt) {
+    try { S.chat = await api(`/chat/${tel}`); } catch (e) { return toast(e.message); }
+    const txt = keepTxt ? $("#chTxt")?.value : "";
+    $("#chat").innerHTML = chatHtml(S.chat); $("#chat").classList.remove("hide");
+    if (txt && $("#chTxt")) $("#chTxt").value = txt;
+    const b = $("#bubbles"); b.scrollTop = b.scrollHeight;
+    const sinLeer = S.chat.mensajes.filter((m) => !m.leido && m.tipo !== "saliente").map((m) => m.id);
+    if (sinLeer.length) { try { await api("/mensajes/leidos", { method: "POST", body: JSON.stringify({ ids: sinLeer }) }); } catch {} }
+    if (!keepTxt || sinLeer.length) { refreshMsgs(!$("#drawer").classList.contains("hide")); }
+    if (!keepTxt) { setTimeout(() => $("#chTxt") && !$("#chTxt").disabled && innerWidth > 640 && $("#chTxt").focus(), 50); }
+  }
+  const cerrarChat = () => { $("#chat").classList.add("hide"); S.chat = null; load(); };
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-chat]"); if (b) { e.preventDefault(); abrirChat(b.dataset.chat); } });
+  $("#chat").addEventListener("click", (e) => {
+    if (e.target.closest("#chClose")) return cerrarChat();
+    const q = e.target.closest("[data-q]"); if (q) { const t = $("#chTxt"); t.value = QUICK[+q.dataset.q]; t.focus(); }
+    const ce = e.target.closest("[data-ctxedit],[data-ctxopen]");
+    if (ce) { const id = ce.dataset.ctxedit || ce.dataset.ctxopen; const t = S.turnos.find((x) => x.id === id);
+      if (t) openForm(t); else { S.cur = ce.dataset.day || S.cur; S.view = "dia"; document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "dia"))); $("#chat").classList.add("hide"); load(); } }
+  });
+  $("#chat").addEventListener("input", (e) => { if (e.target.id === "chTxt") { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px"; } });
+  $("#chat").addEventListener("keydown", (e) => { if (e.target.id === "chTxt" && e.key === "Enter" && !e.shiftKey && innerWidth > 640) { e.preventDefault(); $("#chForm").requestSubmit(); } });
+  $("#chat").addEventListener("submit", async (e) => {
+    e.preventDefault(); const t = $("#chTxt"), texto = t.value.trim(); if (!texto) return t.focus();
+    const btn = e.target.querySelector("button.send"); btn.disabled = true;
+    try { S.chat = await api(`/chat/${S.chat.telefono}`, { method: "POST", body: JSON.stringify({ texto }) }); $("#chat").innerHTML = chatHtml(S.chat); const b = $("#bubbles"); b.scrollTop = b.scrollHeight; toast("Enviado"); }
+    catch (err) { toast(err.message); btn.disabled = false; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#chat").classList.contains("hide")) cerrarChat(); });
+
   // ---------- pacientes ----------
   const dias = (iso) => iso ? Math.round((s2d(S.hoy) - s2d(iso.slice(0, 10))) / 864e5) : null;
   const fcorta = (iso) => { if (!iso) return "—"; const d = s2d(iso.slice(0, 10)); return `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}${iso.slice(0, 4) !== S.hoy.slice(0, 4) ? " " + iso.slice(2, 4) : ""}`; };
@@ -654,7 +768,7 @@ button,input,select,textarea{font:inherit;color:inherit}
             <div><button class="btn">Guardar datos</button></div></form></div>
         <div class="box"><h3>Historial de turnos <span class="sp" style="font:400 13px 'Nunito Sans';color:var(--mute)">${F2.turnos.length}</span></h3>
           <div class="hist">${F2.turnos.map((t) => `<button data-hturno="${esc(t.id)}"><b>${esc(fcorta(t.inicio))}</b> ${esc(t.inicio.slice(11))} · ${esc(t.tipo)}<span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span></button>`).join("") || `<p style="color:var(--mute);font-size:14px;margin:0">Sin turnos todavía.</p>`}</div></div>
-        ${F2.mensajes.length ? `<div class="box"><h3>Mensajes por WhatsApp</h3><div class="items">${F2.mensajes.map((m) => `<div class="it"><time>${esc(fcorta(m.recibido_at.slice(0, 10)))}</time><p>${esc(m.texto)}</p><span></span></div>`).join("")}</div></div>` : ""}
+        ${F2.mensajes.length ? `<div class="box"><h3>Mensajes por WhatsApp <button class="btn sp" data-chat="${esc(p.telefono)}" style="min-height:36px">Abrir chat</button></h3><div class="items">${F2.mensajes.map((m) => `<div class="it"><time>${esc(fcorta(m.recibido_at.slice(0, 10)))}</time><p>${esc(m.texto)}</p><span></span></div>`).join("")}</div></div>` : ""}
       </div>`;
   }
   async function abrirFicha(tel) {
@@ -733,20 +847,20 @@ button,input,select,textarea{font:inherit;color:inherit}
   });
 
   // ---------- mensajes de pacientes ----------
-  const TIPO_TXT = { texto: "Escribió", reprogramar: "🟠 PIDE REPROGRAMAR", confirmo: "✓ Confirmó" };
+  const TIPO_TXT = { texto: "Escribió", reprogramar: "🟠 PIDE REPROGRAMAR", confirmo: "✓ Confirmó", saliente: "Respondiste" };
   const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
   const turnoTxt = (m) => m.inicio ? `Turno: ${DIAS[dow(m.inicio.slice(0, 10))]} ${s2d(m.inicio.slice(0, 10)).getUTCDate()}/${s2d(m.inicio.slice(0, 10)).getUTCMonth() + 1} ${m.inicio.slice(11)} h` : "Sin turno cargado";
   const msgItem = (m, inForm) => `<div class="mi ${m.leido ? "" : "new"} t-${esc(m.tipo)}">
       <div class="who">${inForm ? "" : esc(m.nombre || "+" + m.telefono)} <span class="tag ${esc(m.tipo)}">${esc(TIPO_TXT[m.tipo] || m.tipo)}</span> <span class="when">${esc(ago(m.recibido_at))}</span></div>
       ${m.tipo === "texto" ? `<div class="txt">${esc(m.texto)}</div>` : ""}
       ${inForm ? "" : `<div class="when">${esc(turnoTxt(m))}</div>`}
-      <div class="acts"><a class="btn wa" href="https://wa.me/${esc(m.telefono)}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#wa"/></svg>Responder desde mi WhatsApp</a>
+      <div class="acts">${m.tipo === "saliente" ? "" : `<button class="btn wa" data-chat="${esc(m.telefono)}"><svg width="16" height="16"><use href="#wa"/></svg>Responder</button>`}
       ${inForm || !m.turno_id ? "" : `<button class="btn ghost" data-open="${esc(m.turno_id)}" data-day="${esc((m.inicio || "").slice(0, 10))}">Ver turno</button>`}
       ${m.leido || inForm ? "" : `<button class="btn ghost" data-read="${esc(m.id)}">Marcar leído</button>`}</div></div>`;
 
   function setCount(n) { $("#msgCnt").textContent = n > 99 ? "99+" : String(n); $("#msgCnt").classList.toggle("hide", !n); document.title = (n ? `(${n}) ` : "") + "Panel de turnos · Mauro Merayo"; }
   async function refreshMsgs(render) {
-    try { const r = await api("/mensajes"); setCount(r.nuevos); if (render) $("#dlist").innerHTML = [...r.mensajes].sort((a, b) => a.leido - b.leido || (a.leido ? 0 : (PRIO[b.tipo] || 0) - (PRIO[a.tipo] || 0))).map((m) => msgItem(m)).join("") || `<p class="empty">Todavía no hay mensajes. Cuando un paciente responda el recordatorio, aparece acá.</p>`; return r; } catch { return null; }
+    try { const r = await api("/mensajes"); setCount(r.nuevos); if (render) $("#dlist").innerHTML = convList(r.mensajes); return r; } catch { return null; }
   }
   $("#msgBtn").addEventListener("click", () => { $("#drawer").classList.remove("hide"); refreshMsgs(true); });
   $("#drClose").addEventListener("click", () => $("#drawer").classList.add("hide"));
@@ -789,6 +903,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (S.vistos === null) { S.vistos = new Set(nuevos.map((m) => m.id)); return; }
     const recien = nuevos.filter((m) => !S.vistos.has(m.id)); nuevos.forEach((m) => S.vistos.add(m.id));
     if (!recien.length) return;
+    if (S.chat && recien.some((m) => m.telefono === S.chat.telefono)) abrirChat(S.chat.telefono, true);
     const top = recien.sort((a, b) => (PRIO[b.tipo] || 0) - (PRIO[a.tipo] || 0))[0];
     (SON[top.tipo] || SON.texto)();
     recien.forEach(avisoSistema);
