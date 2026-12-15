@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbfbf9">
+<meta name="theme-color" content="#1f7f95">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -30,7 +30,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap"></noscript>
 <style>
 /* Editorial clara: mucho aire, serif en títulos, líneas finas, el azul petróleo como único color. */
-:root{color-scheme:light;--ink:#0e2a3a;--teal:#1f7f95;--teal-d:#176a7d;--wash:#eaf4f6;--page:#fbfbf9;--card:#fff;--line:#e3eaec;--mute:#56707c;--green:#3f8f5f;--serif:"DM Serif Display",Georgia,serif;--ui:Outfit,system-ui,sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
+:root{color-scheme:light;--ink:#0e2a3a;--teal:#1f7f95;--teal-d:#176a7d;--wash:#dcebee;--page:#eff4f8;--band:#e4edf3;--card:#fff;--line:#d6e2e8;--mute:#56707c;--green:#3f8f5f;--serif:"DM Serif Display",Georgia,serif;--ui:Outfit,system-ui,sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.65 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:rgba(31,127,149,.12)}
@@ -55,7 +55,7 @@ section{scroll-margin-top:84px}
 .rule{height:1px;background:var(--line);border:0;margin:0}
 
 /* cabecera */
-.top{position:sticky;top:0;z-index:20;background:rgba(251,251,249,.94);border-bottom:1px solid transparent;transition:border-color .25s}
+.top{position:sticky;top:0;z-index:20;background:rgba(238,243,243,.95);border-bottom:1px solid transparent;transition:border-color .25s}
 .top.on{border-bottom-color:var(--line)}
 .top .wrap{display:flex;align-items:center;gap:28px;min-height:74px}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
@@ -106,6 +106,8 @@ details.more .in{display:grid;gap:16px;padding-top:6px}
 @media(max-width:860px){.about{grid-template-columns:1fr}.portrait{position:relative;top:0;max-width:420px;aspect-ratio:1/1}}
 
 /* consultas */
+#consultas,#preguntas{background:var(--band)}
+.card{box-shadow:0 1px 2px rgba(14,42,58,.04),0 10px 30px -18px rgba(14,42,58,.25)}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 24px 24px;display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s}
 .card:hover{border-color:#bcd5db;transform:translateY(-3px)}
@@ -128,7 +130,7 @@ details.more .in{display:grid;gap:16px;padding-top:6px}
 .st p{color:var(--mute);font-size:15.5px}
 @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.st:nth-child(3){padding-left:0;border-left:0}.st:nth-child(n+3){border-top:1px solid var(--line)}}
 @media(max-width:520px){.steps{grid-template-columns:1fr}.st,.st+.st{padding:24px 0 10px;border-left:0}.st+.st{border-top:1px solid var(--line)}}
-.incl{margin-top:36px;padding:24px 28px;border-radius:18px;background:var(--wash);color:var(--ink);font-size:16.5px}
+.incl{margin-top:36px;padding:24px 28px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:16.5px}
 .incl b{font-family:var(--ui);font-weight:600}
 
 /* antropometría */
@@ -157,7 +159,7 @@ details.more .in{display:grid;gap:16px;padding-top:6px}
 @media(max-width:860px){.place{grid-template-columns:1fr}.map{min-height:300px}.info li{grid-template-columns:96px 1fr}}
 
 /* preguntas */
-.faq{max-width:820px}
+.faq{max-width:820px;margin:0 auto}
 .faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:18px;align-items:center;min-height:64px;padding:16px 0;font:500 18px/1.35 var(--ui)}
 .faq summary::-webkit-details-marker{display:none}
@@ -169,16 +171,35 @@ details.more .in{display:grid;gap:16px;padding-top:6px}
 .close{text-align:center}
 .close h2{font-size:clamp(38px,5.4vw,64px);max-width:14em;margin:0 auto 18px}
 .close p{color:var(--mute);max-width:34em;margin:0 auto 30px}
-footer{border-top:1px solid var(--line);padding:44px 0 34px;font:500 14.5px var(--ui);color:var(--mute)}
+footer{background:var(--ink);color:#b9d0d7;border-top:0;padding:44px 0 34px;font:500 14.5px var(--ui);color:var(--mute)}
 footer .wrap{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px}
-footer b{display:block;color:var(--ink);margin-bottom:8px;font-weight:600}
-footer a{text-decoration:none}footer a:hover{color:var(--ink)}
-footer .legal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;padding-top:22px;border-top:1px solid var(--line);font-size:13px}
+footer b{display:block;color:#fff;margin-bottom:8px;font-weight:600}
+footer a{text-decoration:none}footer a:hover{color:#fff}
+footer .legal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;padding-top:22px;border-top:1px solid rgba(255,255,255,.14);font-size:13px}
 @media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
 
 /* botón flotante */
 .fab{position:fixed;right:18px;bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));z-index:30;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s}
 .fab.show{opacity:1;pointer-events:auto;transform:none}.fab svg{width:28px;height:28px}
+
+
+/* Bloques de color a todo el ancho (referencia NutriWoda, en paleta Océano) */
+.top{background:var(--teal)!important;border-bottom:0!important}
+.top .logo,.top .nav a{color:#fff}.top .nav a:hover{color:#fff;opacity:.8}.top .logo small{color:#cde8ee}.top .logo svg{color:#fff}
+.top .btn.dark{background:#fff;color:var(--teal-d)}.top .btn.dark:hover{background:#e8f4f6}
+.hero{background:linear-gradient(160deg,#1f7f95 0%,#176a7d 55%,#0e2a3a 100%);color:#fff}
+.hero .kick{color:#bfe6d0}.hero .sub{color:#fff}.hero .lead,.hero .where{color:#d3e8ee}.hero .where span::before{background:#8fd0b0}
+.hero h1 em{color:#bfe6d0}
+.hero .btn.dark{background:#fff;color:var(--ink)}.hero .btn.dark:hover{background:#e8f4f6}
+.hero .btn.line{color:#fff;border-color:rgba(255,255,255,.45)}.hero .btn.line:hover{border-color:#fff}
+.arch{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}.arch .ph{color:#fff;opacity:.5}
+.strip{background:var(--ink);color:#fff;text-align:center;padding:22px 20px;font:400 clamp(22px,2.6vw,30px)/1.2 var(--serif)}
+.strip em{font-style:italic;color:#8fd0b0}
+.sec-h.c{margin-left:auto;margin-right:auto;text-align:center;justify-items:center}
+.sec-h.c h2::after{content:"";display:block;width:56px;height:3px;border-radius:3px;background:var(--teal);margin:18px auto 0}
+.antro{background:var(--teal)}.antro .kick{color:#cfeee0}.antro .sec-h p,.antro .uses li{color:#e6f3f6}.antro .why{color:#fff}
+.antro .uses li{border-top-color:rgba(255,255,255,.25)}.antro .uses li::before{border-color:#fff}
+.antro .btn{color:var(--teal-d)}
 
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
@@ -257,11 +278,11 @@ html.js [data-r].in{opacity:1;transform:none}
   </div>
 </section>
 
-<hr class="rule">
+<div class="strip">Consultas <em>presenciales</em> y <em>online</em></div>
 
 <section class="sec" id="consultas">
   <div class="wrap">
-    <div class="sec-h" data-r>
+    <div class="sec-h c" data-r>
       <span class="kick">Consultas</span>
       <h2>Elegí tu consulta</h2>
       <p>Trabajo con adolescentes y adultos activos que quieran complementar su actividad física con una alimentación adecuada a sus objetivos.</p>
@@ -288,9 +309,9 @@ html.js [data-r].in{opacity:1;transform:none}
   </div>
 </section>
 
-<section class="sec" id="modalidad" style="padding-top:0">
+<section class="sec" id="modalidad">
   <div class="wrap">
-    <div class="sec-h" data-r>
+    <div class="sec-h c" data-r>
       <span class="kick">Modalidad de trabajo</span>
       <h2>Cómo trabajo</h2>
     </div>
@@ -332,7 +353,7 @@ html.js [data-r].in{opacity:1;transform:none}
 
 <section class="sec" id="consultorio">
   <div class="wrap">
-    <div class="sec-h" data-r>
+    <div class="sec-h c" data-r>
       <span class="kick">Consultorio</span>
       <h2>Dónde atiendo</h2>
     </div>
@@ -357,11 +378,9 @@ html.js [data-r].in{opacity:1;transform:none}
   </div>
 </section>
 
-<hr class="rule">
-
 <section class="sec" id="preguntas">
   <div class="wrap">
-    <div class="sec-h" data-r>
+    <div class="sec-h c" data-r>
       <span class="kick">Preguntas frecuentes</span>
       <h2>Antes de tu consulta</h2>
     </div>
@@ -376,7 +395,7 @@ html.js [data-r].in{opacity:1;transform:none}
   </div>
 </section>
 
-<section class="sec close" id="contacto" style="padding-top:0">
+<section class="sec close" id="contacto">
   <div class="wrap" data-r>
     <h2>¿Coordinamos tu primera consulta?</h2>
     <p>Escribime por WhatsApp contándome tu objetivo y la actividad que hacés, y te paso los horarios disponibles.</p>
