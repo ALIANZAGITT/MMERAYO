@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1f7f95">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -304,6 +304,26 @@ h1 em,h2 em,.strip em,.ab-h em{font-style:normal!important}
 .crest img{max-width:40px;max-height:44px;object-fit:contain}
 .crest img+.sh{display:none}
 
+/* Portada clara con líneas que cruzan */
+.top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--line)!important}
+.top .logo,.top .nav a{color:var(--ink)}.top .nav a{color:var(--mute)}.top .nav a:hover{color:var(--ink);opacity:1}
+.top .logo small{color:var(--mute)}.top .logo svg{color:var(--teal)}
+.top .btn.dark{background:var(--teal);color:#fff}.top .btn.dark:hover{background:var(--teal-d)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#f6fafb 70%,var(--page) 100%);color:var(--ink)}
+.hero .wrap{position:relative;z-index:1}
+.hlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hlines path{stroke-dasharray:2400;stroke-dashoffset:2400;animation:dibujo 3.2s ease-out forwards}
+.hlines path:nth-child(2){animation-delay:.3s}.hlines path:nth-child(3){animation-delay:.6s}.hlines path:nth-child(4){animation-delay:.8s}
+@keyframes dibujo{to{stroke-dashoffset:0}}
+.hero .kick{color:var(--teal)}.hero .sub{color:var(--ink)}.hero .lead,.hero .where{color:var(--mute)}.hero .where span::before{background:var(--green)}
+.hero h1{color:var(--ink)}
+.hero .btn.dark{background:var(--teal);color:#fff}.hero .btn.dark:hover{background:var(--teal-d)}
+.hero .btn.line{color:var(--ink);border-color:#c9d9de}.hero .btn.line:hover{border-color:var(--ink)}
+.arch{background:var(--wash);border:0;box-shadow:0 30px 60px -35px rgba(14,42,58,.45)}
+.arch::after{content:"";position:absolute;inset:10px;border:1px solid rgba(255,255,255,.7);border-radius:inherit;pointer-events:none}
+.arch .ph{color:var(--teal)}
+@media (prefers-reduced-motion:reduce){.hlines path{animation:none;stroke-dashoffset:0}}
+
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -339,7 +359,14 @@ html.js [data-r].in{opacity:1;transform:none}
 
 <main id="inicio">
 <section class="hero" id="portada" aria-label="Presentación">
-  <div class="wrap">
+  <svg class="hlines" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-60 620 C 260 420, 520 760, 820 520 S 1300 180, 1520 300" stroke="#1f7f95" stroke-opacity=".45" stroke-width="1.6" fill="none"/>
+      <path d="M-60 300 C 240 180, 480 420, 760 360 S 1180 600, 1520 520" stroke="#3f8f5f" stroke-opacity=".42" stroke-width="1.4" fill="none"/>
+      <path d="M200 -40 C 380 200, 300 520, 620 860" stroke="#1f7f95" stroke-opacity=".16" stroke-width="1" fill="none"/>
+      <path d="M1100 -40 C 980 240, 1220 500, 1060 860" stroke="#3f8f5f" stroke-opacity=".18" stroke-width="1" fill="none"/>
+      <circle cx="1180" cy="190" r="210" stroke="#1f7f95" stroke-opacity=".12" stroke-width="1" fill="none"/>
+    </svg>
+    <div class="wrap">
     <div data-r>
       <span class="kick">Lic. en Nutrición · MP 076</span>
       <h1>Mauro<br class="br"> Merayo</h1>
