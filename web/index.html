@@ -324,6 +324,23 @@ h1 em,h2 em,.strip em,.ab-h em{font-style:normal!important}
 .arch .ph{color:var(--teal)}
 @media (prefers-reduced-motion:reduce){.hlines path{animation:none;stroke-dashoffset:0}}
 
+/* Portada opción A: panel de color detrás de la foto + tarjetas flotantes */
+.hero::before{content:"";position:absolute;right:0;top:0;bottom:0;width:38%;background:linear-gradient(160deg,#dcebee,#c6dfe5);border-radius:0 0 0 120px}
+.ph-wrap{position:relative}
+.fcard{position:absolute;display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 18px 40px -18px rgba(14,42,58,.45);z-index:2}
+.fcard b{display:block;font:600 15px/1.2 var(--ui);color:var(--ink)}.fcard i{font:500 12.5px var(--ui);font-style:normal;color:var(--mute)}
+.fcard .big{font:700 30px/1 var(--ui);color:var(--teal);letter-spacing:-.02em}
+.fcard .ic{width:40px;height:40px;border-radius:12px}.fcard .ic svg{width:22px;height:22px}
+.f1{left:-28px;top:22%}.f2{right:-20px;bottom:14%}
+@media(max-width:860px){
+  .hero::before{width:100%;height:300px;bottom:auto;border-radius:0 0 60px 60px}
+  .hero .wrap{gap:40px!important}
+  .ph-wrap{order:-1;width:min(100%,380px);margin:0 auto}.ph-wrap .arch{width:100%!important}
+  .f1{left:-4px;top:auto;bottom:-18px;padding:9px 12px}.f2{right:-4px;bottom:-18px;padding:9px 12px}
+  .fcard .ic{width:32px;height:32px}.fcard .big{font-size:24px}
+}
+
+@media(max-width:400px){.fcard{gap:8px;padding:8px 11px!important}.fcard .ic{display:none}.fcard b{font-size:14px}.fcard i{font-size:11.5px}.fcard .big{font-size:22px!important}}
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -359,14 +376,7 @@ html.js [data-r].in{opacity:1;transform:none}
 
 <main id="inicio">
 <section class="hero" id="portada" aria-label="Presentación">
-  <svg class="hlines" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <path d="M-60 620 C 260 420, 520 760, 820 520 S 1300 180, 1520 300" stroke="#1f7f95" stroke-opacity=".45" stroke-width="1.6" fill="none"/>
-      <path d="M-60 300 C 240 180, 480 420, 760 360 S 1180 600, 1520 520" stroke="#3f8f5f" stroke-opacity=".42" stroke-width="1.4" fill="none"/>
-      <path d="M200 -40 C 380 200, 300 520, 620 860" stroke="#1f7f95" stroke-opacity=".16" stroke-width="1" fill="none"/>
-      <path d="M1100 -40 C 980 240, 1220 500, 1060 860" stroke="#3f8f5f" stroke-opacity=".18" stroke-width="1" fill="none"/>
-      <circle cx="1180" cy="190" r="210" stroke="#1f7f95" stroke-opacity=".12" stroke-width="1" fill="none"/>
-    </svg>
-    <div class="wrap">
+  <div class="wrap">
     <div data-r>
       <span class="kick">Lic. en Nutrición · MP 076</span>
       <h1>Mauro<br class="br"> Merayo</h1>
@@ -378,10 +388,14 @@ html.js [data-r].in{opacity:1;transform:none}
       </div>
       <div class="where"><span>Consultorio en Trelew</span><span>Presencial y online</span><span>Martes y jueves de 14 a 20 h</span></div>
     </div>
-    <div class="arch" data-r>
+    <div class="ph-wrap" data-r>
+      <div class="arch">
       <img src="mauro.jpg" alt="Lic. Mauro Merayo, nutricionista" fetchpriority="high" onerror="this.remove()">
       <svg class="ph" aria-hidden="true"><use href="#mm"/></svg>
       <span class="cap">Acá va la foto de Mauro</span>
+    </div>
+      <div class="fcard f1"><span class="ic"><svg aria-hidden="true"><use href="#i-ruler"/></svg></span><span><b>ISAK Nivel 2</b><i>Antropometrista</i></span></div>
+      <div class="fcard f2"><b class="big">+20</b><span><b>años</b><i>de experiencia</i></span></div>
     </div>
   </div>
 </section>
