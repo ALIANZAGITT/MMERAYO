@@ -239,6 +239,19 @@ footer .legal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;justify-
 .card .meta{color:var(--teal-d);font-weight:600}
 footer{color:#d3e3e8}
 
+/* Celular: la foto de Mauro arriba de todo, nombre y botón a la vista sin bajar */
+@media(max-width:860px){
+  .hero .wrap{gap:22px;padding-top:18px;padding-bottom:48px}
+  .hero .arch{order:-1;width:min(100%,380px);height:min(46svh,400px);aspect-ratio:auto;border-radius:200px 200px 24px 24px}
+  .hero .wrap>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+  .hero h1{font-size:clamp(42px,12vw,56px);margin:10px 0 10px}
+  .hero h1 .br{display:none}
+  .hero .ctas{order:2;width:100%;margin-top:18px}.hero .ctas .btn.dark{flex:1 1 100%}
+  .hero .lead{order:3;margin:22px 0 0}
+  .hero .where{order:4}
+}
+
+@media(max-width:380px){.logo small{font-size:9.5px;letter-spacing:.1em;white-space:nowrap}}
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -277,7 +290,7 @@ html.js [data-r].in{opacity:1;transform:none}
   <div class="wrap">
     <div data-r>
       <span class="kick">Lic. en Nutrición · MP 076</span>
-      <h1>Mauro<br>Merayo</h1>
+      <h1>Mauro<br class="br"> Merayo</h1>
       <p class="sub">Nutrición deportiva y antropometría.<br>Más de 20 años de experiencia.</p>
       <p class="lead">Acompaño a adolescentes y adultos activos a alimentarse según su entrenamiento y sus objetivos, con evaluación de la composición corporal y un plan personalizado.</p>
       <div class="ctas">
