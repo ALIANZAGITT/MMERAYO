@@ -943,6 +943,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     else { toast(top.tipo === "confirmo" ? `✅ ${first} confirmó su turno` : `💬 ${first} te escribió`); parpadearTitulo(top.tipo === "confirmo" ? `✅ ${first} confirmó` : `💬 Mensaje de ${first}`); }
     load();
   }
+  function toastLargo(msg) { const t = document.createElement("div"); t.className = "toast"; t.style.maxWidth = "92vw"; t.textContent = "✓ " + msg; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
   function toastFuerte(msg) { const t = document.createElement("div"); t.className = "toast fuerte"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 7000); }
   // Más rápido con un chat abierto (4 s); el resto del tiempo cada 15 s. Con la pestaña oculta no consulta y revisa al volver.
   (function ciclo() { setTimeout(async () => { if (!document.hidden) await revisar().catch(() => {}); ciclo(); }, S.chat ? 4000 : 15000); })();
@@ -998,7 +999,9 @@ button,input,select,textarea{font:inherit;color:inherit}
     $("#save").disabled = true;
     try {
       const res = await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
-      close(); toast(S.editing ? "Turno actualizado" : res.pacienteNuevo ? "Turno cargado · paciente nuevo agregado a la lista" : "Turno cargado · el recordatorio sale el día anterior");
+      const cuando = new Date(body.inicio + ":00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) + " a las " + body.inicio.slice(11) + " h";
+      close(); toastLargo((S.editing ? "Turno actualizado para el " : "Turno cargado para el ") + cuando + (res.pacienteNuevo ? " · paciente nuevo agregado" : ""));
+      if (S.view === "pac" || S.view === "stats") { S.view = "semana"; document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "semana"))); }
       if (!$("#ficha").classList.contains("hide") && S.ficha?.paciente) { abrirFicha(S.ficha.paciente.telefono); if (S.view !== "pac") { S.cur = body.inicio.slice(0, 10); load(); } }
       else { if (S.view !== "pac") S.cur = body.inicio.slice(0, 10); load(); }
     } catch (err) {
