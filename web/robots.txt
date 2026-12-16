@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://mmerayo.gian-781.workers.dev/sitemap.xml
+Sitemap: https://mauromerayonutricion.com/sitemap.xml
