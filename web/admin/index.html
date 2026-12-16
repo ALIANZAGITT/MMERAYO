@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#1f7f95">
+<link rel="icon" type="image/png" sizes="192x192" href="/admin/icon-192.png">
+<link rel="apple-touch-icon" href="/admin/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turnos">
+<meta name="application-name" content="Turnos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Panel de turnos · Mauro Merayo</title>
 <meta name="claude:search" content="Panel privado de un nutricionista para cargar turnos con nombre y WhatsApp del paciente, ver la agenda de la semana y del mes, y mandar recordatorios por WhatsApp. Estilo limpio en blanco y azul petróleo, como una agenda de consultorio o un calendario de reservas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -174,6 +183,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
     <a class="btn ghost web" href="/" target="_blank" rel="noopener" title="Ver la página web"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="lbl2">Ver mi web</span></a>
     <a class="btn ghost web" href="/api/copia" title="Descargar una copia de todos los turnos y mensajes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span class="lbl2">Copia</span></a>
+    <button class="btn ghost web hide" id="instalar" title="Instalar el panel como app en este dispositivo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg><span class="lbl2">Instalar app</span></button>
     <button class="btn ghost" id="salir">Salir</button>
   </header>
   <div class="alertas hide" id="alertas"></div>
@@ -1015,6 +1025,38 @@ button,input,select,textarea{font:inherit;color:inherit}
     start().catch(() => {});
   })();
 }
+</script>
+
+<div class="ov hide" id="iosInst" role="dialog" aria-modal="true" aria-labelledby="iosT" style="display:grid;place-items:center">
+  <div style="background:var(--bg);border-radius:18px;padding:22px 22px 18px;max-width:340px;margin:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4)">
+    <h3 id="iosT" style="margin-bottom:10px">Instalar en el iPhone</h3>
+    <ol style="margin:0 0 14px;padding-left:20px;line-height:1.7">
+      <li>Tocá el botón <b>Compartir</b> de Safari (el cuadrado con la flecha para arriba).</li>
+      <li>Elegí <b>Agregar a inicio</b>.</li>
+      <li>Tocá <b>Agregar</b>. Aparece el ícono <b>Turnos</b> en la pantalla.</li>
+    </ol>
+    <button class="btn new" id="iosOk" style="width:100%;justify-content:center">Entendido</button>
+  </div>
+</div>
+<script>
+// Instalar el panel como app (Android/Chrome: botón directo; iPhone: instrucciones)
+(() => {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }).catch(() => {});
+  const b = document.getElementById("instalar"), ios = document.getElementById("iosInst");
+  const yaInstalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (!b || yaInstalada) return;
+  let evento = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); evento = e; b.classList.remove("hide"); });
+  addEventListener("appinstalled", () => { evento = null; b.classList.add("hide"); });
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (esIOS) b.classList.remove("hide");
+  b.addEventListener("click", async () => {
+    if (evento) { evento.prompt(); await evento.userChoice.catch(() => {}); evento = null; b.classList.add("hide"); }
+    else if (esIOS) ios.classList.remove("hide");
+  });
+  document.getElementById("iosOk").addEventListener("click", () => ios.classList.add("hide"));
+  ios.addEventListener("click", (e) => { if (e.target === ios) ios.classList.add("hide"); });
+})();
 </script>
 </body>
 </html>
