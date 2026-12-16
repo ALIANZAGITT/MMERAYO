@@ -584,15 +584,19 @@ button,input,select,textarea{font:inherit;color:inherit}
                    : `<a class="btn wa" href="${esc(t.wa)}" target="_blank" rel="noopener" data-rec="${esc(t.id)}"><svg width="16" height="16"><use href="#wa"/></svg>Enviar recordatorio</a>`}
             <button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></div></article>`;
     const manana = (by[tm] || []).filter((t) => t.estado !== "cancelado");
+    const nomDia = (d) => new Date(d + "T12:00:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+    const etiqueta = (d) => d === S.hoy ? "hoy" : d === addDays(S.hoy, 1) ? "mañana, " + nomDia(d) : d === addDays(S.hoy, -1) ? "ayer, " + nomDia(d) : "el " + nomDia(d);
+    const tituloDia = esHoy ? "Turnos de hoy" : d === addDays(S.hoy, 1) ? "Turnos de mañana · " + nomDia(d) : d === addDays(S.hoy, -1) ? "Turnos de ayer · " + nomDia(d) : "Turnos del " + nomDia(d);
+    const tituloSig = (tm === S.hoy ? "Hoy" : tm === addDays(S.hoy, 1) ? "Mañana" : nomDia(tm).replace(/^./, (c) => c.toUpperCase())) + ": recordatorios";
     return `<div class="dview">
       <div style="display:grid;gap:16px">
-        <section class="box"><header><h2>${esHoy ? "Turnos de hoy" : "Turnos del día"}</h2><span class="sub2">${list.length} ${list.length === 1 ? "turno" : "turnos"}${canc.length ? ` · ${canc.length} cancelado${canc.length > 1 ? "s" : ""}` : ""}</span></header>
+        <section class="box"><header><h2>${esc(tituloDia)}</h2><span class="sub2">${list.length} ${list.length === 1 ? "turno" : "turnos"}${canc.length ? ` · ${canc.length} cancelado${canc.length > 1 ? "s" : ""}` : ""}</span></header>
           ${prox ? `<div class="next"><b>${esc(prox.inicio.slice(11))}</b><span>Próximo: <strong>${esc(prox.nombre)}</strong> · ${esc(enCuanto(prox.inicio))}</span></div>` : esHoy && list.length ? `<div class="next"><span>No quedan más turnos por hoy.</span></div>` : ""}
           ${list.map(fila).join("") || `<p class="empty">No hay turnos ${esHoy ? "hoy" : "este día"}.</p>`}
           ${canc.map(fila).join("")}
           <button class="add" data-day="${d}" style="width:100%;margin-top:10px">+ Agregar turno ${esHoy ? "para hoy" : ""}</button>
         </section>
-        <section class="box"><header><h2>${esHoy ? "Mañana" : "Día siguiente"}: recordatorios</h2><span class="sub2">${manana.length} ${manana.length === 1 ? "turno" : "turnos"}</span></header>
+        <section class="box"><header><h2>${esc(tituloSig)}</h2><span class="sub2">${manana.length} ${manana.length === 1 ? "turno" : "turnos"}</span></header>
           ${manana.map(filaManana).join("") || `<p class="empty">No hay turnos.</p>`}
         </section>
       </div>
