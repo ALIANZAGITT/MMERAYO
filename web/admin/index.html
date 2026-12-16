@@ -37,7 +37,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:hover{filter:brightness(.93)}.btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.danger{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 40%,transparent)}
 .btn.wa{background:#25d366}.btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 60%,transparent);outline-offset:2px}
-.hide{display:none!important}
+.hide{display:none!important}.dotw{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:8px;vertical-align:middle;box-shadow:0 0 0 3px #f6e6cf}
+
 /* Dos WhatsApp distintos: línea del consultorio (dentro del panel) y el WhatsApp personal de Mauro */
 .btn.linea{background:#e3f1f4;color:var(--teal);box-shadow:inset 0 0 0 1.5px #b9dce4}
 .btn.mio{color:#128c4a;box-shadow:inset 0 0 0 1.5px #a7e3bf;background:#f1fbf5}.btn.mio svg{color:#25d366}
@@ -136,8 +137,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cv .r{display:grid;justify-items:end;gap:5px;font-size:12px;color:#667781}.cv.unread .r time{color:#00a884;font-weight:700}
 .cv .n{min-width:20px;height:20px;border-radius:10px;background:#00a884;color:#fff;font:700 12px Outfit,sans-serif;display:grid;place-items:center;padding:0 6px}
 .cv .st{display:inline-block;margin-bottom:3px;font:700 11.5px Outfit,sans-serif;padding:2px 8px;border-radius:999px}
-.cv .st.reprogramar{background:#e08a2b;color:#fff}.cv .st.confirmo{background:#e7f6ea;color:#1d6b33}
-.cv.urg{background:#fff8ee;box-shadow:inset 5px 0 0 #e08a2b}
+.cv .st.reprogramar{background:#f6e6cf;color:#7a4c17}.cv .st.confirmo{background:#e7f6ea;color:#1d6b33}
+.cv.urg{background:#fdf8f1;box-shadow:inset 3px 0 0 var(--warn)}
 /* ---------- pacientes ---------- */
 .pacbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .pacbar input{flex:1 1 220px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px}
@@ -651,7 +652,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const c = S.info.clics || { hoy: 0, semana: 0 };
     const parts = [];
     parts.push(`<div class="kpis"><div class="kpi"><b>${nuevos}</b><span>mensajes nuevos</span></div><div class="kpi"><b>${repro.length}</b><span>piden reprogramar</span></div><div class="kpi"><b>${Number(c.hoy)}</b><span>consultas web hoy</span></div></div>`);
-    repro.forEach((t) => parts.push(`<div class="alert warn2"><b>🟠 ${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${t.inicio.startsWith(S.hoy) ? "hoy" : "mañana"}</span><button class="btn linea" data-chat="${esc(t.telefono)}">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Sale desde tu número personal"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a></div>`));
+    repro.forEach((t) => parts.push(`<div class="alert warn2"><b><span class="dotw"></span>${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${t.inicio.startsWith(S.hoy) ? "hoy" : "mañana"}</span><button class="btn linea" data-chat="${esc(t.telefono)}">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Sale desde tu número personal"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a></div>`));
     if (sinRec.length) parts.push(`<div class="alert"><b>📩 ${sinRec.length} recordatorio${sinRec.length > 1 ? "s" : ""} de mañana sin mandar</b><span>Mandalos desde la sección "Mañana: recordatorios".</span></div>`);
     if (sinConf.length) parts.push(`<div class="alert"><b>⏳ ${sinConf.length} de mañana sin confirmar</b><span>${sinConf.map((t) => esc(t.nombre.split(" ")[0]) + " " + esc(t.inicio.slice(11))).join(" · ")}</span></div>`);
     msgs.forEach((m) => parts.push(msgItem(m)));
@@ -676,10 +677,10 @@ button,input,select,textarea{font:inherit;color:inherit}
       g.set(m.telefono, c); });
     const L = [...g.values()].sort((a, b) => (b.repro - a.repro) || (Math.sign(b.n) - Math.sign(a.n)) || b.last.recibido_at.localeCompare(a.last.recibido_at));
     if (!L.length) return `<p class="empty">Todavía no hay mensajes. Cuando un paciente responda el recordatorio, aparece acá.</p>`;
-    const prev = (m) => m.tipo === "reprogramar" ? "🟠 Necesito reprogramar" : m.tipo === "confirmo" ? "✓ Confirmo" : (m.tipo === "saliente" ? "Vos: " : "") + m.texto;
+    const prev = (m) => m.tipo === "reprogramar" ? "Necesito reprogramar" : m.tipo === "confirmo" ? "✓ Confirmo" : (m.tipo === "saliente" ? "Vos: " : "") + m.texto;
     const cuando = (iso) => diaCorto(iso) === diaCorto(new Date().toISOString()) ? hora(iso) : diaCorto(iso);
     return `<div class="convs">${L.map((c) => `<button class="cv ${c.n ? "unread" : ""} ${c.repro ? "urg" : ""}" data-chat="${esc(c.tel)}"><span class="av">${esc(iniciales(c.nombre || "?"))}</span>
-      <span style="min-width:0">${c.repro ? `<span class="st reprogramar">🟠 PIDE REPROGRAMAR</span>` : c.conf ? `<span class="st confirmo">✓ Confirmó</span>` : ""}<b>${esc(c.nombre || "+" + c.tel)}</b><span class="pv">${esc(prev(c.last))}</span></span>
+      <span style="min-width:0">${c.repro ? `<span class="st reprogramar"><span class="dotw"></span>Pide reprogramar</span>` : c.conf ? `<span class="st confirmo">✓ Confirmó</span>` : ""}<b>${esc(c.nombre || "+" + c.tel)}</b><span class="pv">${esc(prev(c.last))}</span></span>
       <span class="r"><time>${esc(cuando(c.last.recibido_at))}</time>${c.n ? `<span class="n">${c.n}</span>` : ""}</span></button>`).join("")}</div>`;
   }
   // ---------- chat: responder desde la línea del consultorio ----------
@@ -691,12 +692,12 @@ button,input,select,textarea{font:inherit;color:inherit}
     const hoyD = diaCorto(new Date().toISOString());
     const body = c.mensajes.map((m) => {
       const dd = diaCorto(m.recibido_at), sep = dd !== lastDay ? `<div class="bb sys">${dd === hoyD ? "HOY" : dd}</div>` : ""; lastDay = dd;
-      if (m.tipo === "confirmo" || m.tipo === "reprogramar") return sep + `<div class="bb ev ${m.tipo}">${m.tipo === "confirmo" ? "✓ Confirmó el turno" : "🟠 Necesito reprogramar"}<time>${hora(m.recibido_at)}</time></div>`;
+      if (m.tipo === "confirmo" || m.tipo === "reprogramar") return sep + `<div class="bb ev ${m.tipo}">${m.tipo === "confirmo" ? "✓ Confirmó el turno" : `<span class="dotw"></span>Necesito reprogramar`}<time>${hora(m.recibido_at)}</time></div>`;
       return sep + `<div class="bb ${m.tipo === "saliente" ? "out" : "in"}">${esc(m.texto)}<time>${hora(m.recibido_at)}</time></div>`;
     }).join("") || `<div class="bb sys">Todavía no hay mensajes con este paciente</div>`;
     const abierta = c.ventana_hasta && c.ventana_hasta > new Date().toISOString();
     const pidio = c.proximo && c.proximo.estado === "reprogramar", p = c.proximo;
-    const ctx = p ? `<div class="ctx ${pidio ? "alerta" : ""}">${pidio ? "🟠 <b>Pide reprogramar</b> su turno del" : "Próximo turno:"} <b>${esc(p.dia)} ${esc(p.inicio.slice(11))}</b>${pidio ? "" : ` · ${esc(EST[p.estado] || p.estado)}`}
+    const ctx = p ? `<div class="ctx ${pidio ? "alerta" : ""}">${pidio ? `<span class="dotw"></span><b>Pide reprogramar</b> su turno del` : "Próximo turno:"} <b>${esc(p.dia)} ${esc(p.inicio.slice(11))}</b>${pidio ? "" : ` · ${esc(EST[p.estado] || p.estado)}`}
         <span style="margin-left:auto;display:flex;gap:6px">${pidio ? `<button class="btn" data-ctxedit="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Cambiar fecha</button>` : ""}<button class="btn ghost" data-ctxopen="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Ver turno</button></span></div>` : "";
     const win = abierta ? `Podés escribirle hasta el ${diaCorto(c.ventana_hasta)} ${hora(c.ventana_hasta)}` : "WhatsApp solo deja responder dentro de las 24 h desde su último mensaje";
     return `<header><button class="back" id="chClose" aria-label="Volver">←</button><span class="av">${esc(iniciales(c.nombre || "?"))}</span><h2>${esc(c.nombre || "+" + c.telefono)}<small>${esc(c.telefono_raw)}</small></h2><span class="chip-linea" title="Los mensajes de este chat salen desde la línea prepaga del consultorio, no desde tu WhatsApp personal">🏥 Línea consultorio</span></header>
@@ -898,7 +899,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   });
 
   // ---------- mensajes de pacientes ----------
-  const TIPO_TXT = { texto: "Escribió", reprogramar: "🟠 PIDE REPROGRAMAR", confirmo: "✓ Confirmó", saliente: "Respondiste" };
+  const TIPO_TXT = { texto: "Escribió", reprogramar: "Pide reprogramar", confirmo: "✓ Confirmó", saliente: "Respondiste" };
   const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60e3); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
   const turnoTxt = (m) => m.inicio ? `Turno: ${DIAS[dow(m.inicio.slice(0, 10))]} ${s2d(m.inicio.slice(0, 10)).getUTCDate()}/${s2d(m.inicio.slice(0, 10)).getUTCMonth() + 1} ${m.inicio.slice(11)} h` : "Sin turno cargado";
   const msgItem = (m, inForm) => `<div class="mi ${m.leido ? "" : "new"} t-${esc(m.tipo)}">
@@ -959,7 +960,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     (SON[top.tipo] || SON.texto)();
     recien.forEach(avisoSistema);
     const first = (top.nombre || "Un paciente").split(" ")[0];
-    if (top.tipo === "reprogramar") { toastFuerte(`🟠 ${first} pide reprogramar su turno`); parpadearTitulo(`🟠 ${first} pide reprogramar`); }
+    if (top.tipo === "reprogramar") { toastFuerte(`${first} pide reprogramar su turno`); parpadearTitulo(`🟠 ${first} pide reprogramar`); }
     else { toast(top.tipo === "confirmo" ? `✅ ${first} confirmó su turno` : `💬 ${first} te escribió`); parpadearTitulo(top.tipo === "confirmo" ? `✅ ${first} confirmó` : `💬 Mensaje de ${first}`); }
     load();
   }
@@ -1161,5 +1162,17 @@ if (/iphone|ipad|ipod|android|mobile/i.test(navigator.userAgent) || (navigator.p
   });
 })();
 </script>
+<style>
+/* "Pide reprogramar" más sobrio: arena suave con acento ámbar fino */
+:root{--warn:#c98a3d}
+.ctx.alerta{background:#fbf5ec;border-bottom:1px solid #ecd9bd}
+.bb.ev.reprogramar{background:#fbf5ec;border:1px solid #ecd2ab;color:#7a4c17}
+.mi.new.t-reprogramar{border:1px solid #ecd2ab;border-left:4px solid var(--warn);background:#fdf8f1;box-shadow:0 10px 26px -18px rgba(150,100,40,.55);animation:none}
+.mi.t-reprogramar .tag.reprogramar{background:#f6e6cf;color:#8a5a1c;font-weight:600}
+.toast.fuerte{background:#2b2014;color:#f6e2c4;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);animation:none;border-left:4px solid var(--warn)}
+.alert.warn2{border-color:#ecd2ab;background:#fdf8f1;border-left:4px solid var(--warn)}
+.alert.warn2 b{color:#6b4313}
+.ni.t-reprogramar,.n.t-reprogramar{border-color:#ecd2ab!important;background:#fdf8f1!important}
+</style>
 </body>
 </html>
