@@ -370,6 +370,23 @@ h1 em,h2 em,.strip em,.ab-h em{font-style:normal!important}
 @media(min-width:861px){.f1{top:30%}.f2{bottom:-14px;right:-26px}}
 @media(max-width:860px){.hero .arch img{inset:auto auto -36% 50%!important;transform:translateX(-50%);width:130%!important;height:auto!important;max-width:none!important}.hero .arch::before{top:44%!important}}
 
+/* Sobre mí estilo revista */
+.revista{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rv-top{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,64px);align-items:end;padding-bottom:clamp(28px,4vw,44px);border-bottom:1px solid var(--line)}
+.revista .portrait{position:relative;top:0;aspect-ratio:4/5;max-width:none}
+.rv-head{display:grid;gap:16px;padding-bottom:8px}
+.rv-head h2{font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.035em}
+.rv-lede{font:500 clamp(20px,2.2vw,26px)/1.45 var(--ui);color:var(--ink)}
+.rv-lede::first-letter{float:left;font:700 clamp(64px,7vw,92px)/.8 var(--ui);color:var(--teal);margin:6px 12px 0 0}
+.rv-firma{font:600 12px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding-top:14px;border-top:2px solid var(--teal);justify-self:start}
+.rv-cols{column-count:2;column-gap:clamp(32px,5vw,64px);column-rule:1px solid var(--line);padding:clamp(28px,4vw,44px) 0;font-size:17.5px;line-height:1.75;color:#24404d}
+.rv-cols p{margin:0 0 18px;break-inside:avoid}
+.rv-cols p:last-child{margin-bottom:0}
+.rv-quote{margin:0 0 clamp(28px,4vw,40px);padding:clamp(26px,4vw,40px) clamp(22px,4vw,48px);background:var(--ink);color:#fff;border-radius:22px;font:500 clamp(22px,2.6vw,32px)/1.35 var(--ui);letter-spacing:-.01em;position:relative}
+.rv-quote{padding-top:clamp(44px,5vw,52px)!important}.rv-quote::before{content:"“";position:absolute;top:-14px;left:18px;font:700 110px/1 var(--ui);color:#8fd0b0;opacity:.5}
+.rv-quote cite{display:block;margin-top:16px;font:600 12px var(--ui);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#8fd0b0}
+@media(max-width:860px){.rv-top{grid-template-columns:1fr;align-items:start}.revista .portrait{max-width:440px;aspect-ratio:1/1}.rv-cols{column-count:1;font-size:17px}}
+
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -409,8 +426,8 @@ html.js [data-r].in{opacity:1;transform:none}
     <div data-r>
       <span class="kick">Lic. en Nutrición · MP 076</span>
       <h1>Mauro<br class="br"> Merayo</h1>
-      <p class="sub">Nutrición deportiva y antropometría.<br>Más de 20 años de experiencia.</p>
-      <p class="lead">Acompaño a adolescentes y adultos activos a alimentarse según su entrenamiento y sus objetivos, con evaluación de la composición corporal y un plan personalizado.</p>
+      <p class="sub">Te ayudo a mejorar tu alimentación según tu actividad física, tus objetivos y tus necesidades, con un plan adaptado a vos.</p>
+      <p class="lead">Nutrición deportiva y antropometría · Más de 20 años de experiencia.</p>
       <div class="ctas">
         <a class="btn dark wa" data-msg="Hola Mauro, quiero sacar un turno." href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>Sacar turno por WhatsApp</a>
         <a class="btn line ubic" href="#consultorio"><svg aria-hidden="true"><use href="#i-pin"/></svg>Ubicación</a>
@@ -439,31 +456,36 @@ html.js [data-r].in{opacity:1;transform:none}
   </div>
 </div>
 
-<section class="sec" id="sobre-mi">
-  <div class="wrap about">
-    <div class="portrait" data-r>
+<section class="sec revista" id="sobre-mi">
+  <div class="wrap">
+    <div class="rv-top">
+      <div class="portrait" data-r>
       <img src="mauro-consultorio.jpg" alt="Consultorio de Mauro Merayo en Trelew" loading="lazy" onerror="this.remove()">
       <svg class="ph" aria-hidden="true"><use href="#mm"/></svg>
       <div class="badge"><b>+20</b><span>años de<br>experiencia</span></div>
     </div>
-    <div class="bio" data-r>
-      <span class="kick">Sobre mí</span>
-      <h2 class="ab-h">Más de 20 años cuidando la <em>salud</em> y el <em>rendimiento</em> de deportistas</h2>
-      <p class="ab-lead">Soy de Trelew. Me especialicé en nutrición deportiva y antropometría, y evalué a deportistas de algunos de los clubes más importantes del país.</p>
-      <div class="clubs-box">
+      <header class="rv-head" data-r>
+        <span class="kick">Sobre mí</span>
+        <h2>Más de 20 años entre el deporte y la salud</h2>
+        <p class="rv-lede">Nací en Trelew, Chubut, ciudad donde actualmente trabajo. Me recibí de Licenciado en Nutrición en el año 2002 en la UBA.</p>
+        <p class="rv-firma">Lic. Mauro Juan Merayo · MP 076 · ISAK Nivel 2</p>
+      </header>
+    </div>
+    <div class="rv-cols" data-r>
+      <p>Durante mis primeros años me orienté hacia la nutrición deportiva, realizando mi formación con el MSc. Francis Holway.</p>
+      <p>También estudié antropometría y obtuve la certificación ISAK Nivel 2.</p>
+      <p>Durante mi capacitación en Buenos Aires tuve la oportunidad de realizar evaluaciones antropométricas a deportistas de distintas disciplinas en clubes como River Plate, Boca Juniors, Ferro Carril Oeste, Olivos Rugby Club, CUBA y Buenos Aires Lawn Tennis Club, entre otros.</p>
+      <p>En el año 2005 regresé a Trelew, donde continué desarrollando mi actividad profesional vinculada al deporte y la salud. Participé en la evaluación de deportistas de los seleccionados provinciales que representaron a Chubut en los Juegos de la Araucanía, a través de la Secretaría de Deportes de la provincia.</p>
+      <p>También trabajé con distintas instituciones deportivas de la región como Germinal e Independiente, principalmente en sus categorías infantiles y juveniles de fútbol. Asimismo, desarrollé tareas vinculadas a la evaluación y el asesoramiento nutricional en disciplinas como básquet y rugby en distintos clubes de la zona.</p>
+      <p>Actualmente me desempeño como parte del equipo técnico en la Coordinación de Salud de la Municipalidad de Trelew y en mi consultorio particular, realizando antropometrías y asesoramiento nutricional.</p>
+    </div>
+    <blockquote class="rv-quote" data-r>Mi enfoque profesional está orientado a promover la salud a través de la alimentación, la actividad física y la incorporación de hábitos saludables.<cite>Lic. Mauro Merayo</cite></blockquote>
+    <div data-r><div class="clubs-box">
         <small>Trabajé con deportistas de</small>
         <div class="mq" aria-label="Clubes e instituciones: River Plate, Boca Juniors, Ferro Carril Oeste, Olivos Rugby Club, CUBA, Buenos Aires Lawn Tennis, Seleccionados de Chubut, Germinal, Independiente">
           <div class="mq-row"><div class="mq-track" aria-hidden="true"><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Club_Atl%C3%A9tico_River_Plate_logo.svg/120px-Club_Atl%C3%A9tico_River_Plate_logo.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">RP</text></svg></span><span><b>River Plate</b><i>Fútbol</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Boca_Juniors_logo_2026.svg/120px-Boca_Juniors_logo_2026.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">BJ</text></svg></span><span><b>Boca Juniors</b><i>Fútbol</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Escudo_club_ferro_c_oeste.svg/120px-Escudo_club_ferro_c_oeste.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">FCO</text></svg></span><span><b>Ferro Carril Oeste</b><i>Fútbol</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Olivos_Rugby_Club_%28logo%29.svg/120px-Olivos_Rugby_Club_%28logo%29.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">ORC</text></svg></span><span><b>Olivos Rugby Club</b><i>Rugby</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Universitario_BA_logo.svg/120px-Universitario_BA_logo.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">CUBA</text></svg></span><span><b>CUBA</b><i>Rugby</i></span></span><span class="cl"><span class="crest"><img src="/escudos/lawn-tennis.png" alt="" loading="lazy" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">BAL</text></svg></span><span><b>Buenos Aires Lawn Tennis</b><i>Tenis</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Escudo_de_la_Provincia_de_Chubut.svg/120px-Escudo_de_la_Provincia_de_Chubut.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">SC</text></svg></span><span><b>Seleccionados de Chubut</b><i>Juegos de la Araucanía</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Club_Atl%C3%A9tico_Germinal.svg/120px-Club_Atl%C3%A9tico_Germinal.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">G</text></svg></span><span><b>Germinal</b><i>Fútbol · Trelew</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Club_Atl%C3%A9tico_Independiente_de_Trelew.png/120px-Club_Atl%C3%A9tico_Independiente_de_Trelew.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">I</text></svg></span><span><b>Independiente</b><i>Fútbol · Trelew</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Club_Atl%C3%A9tico_River_Plate_logo.svg/120px-Club_Atl%C3%A9tico_River_Plate_logo.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">RP</text></svg></span><span><b>River Plate</b><i>Fútbol</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Boca_Juniors_logo_2026.svg/120px-Boca_Juniors_logo_2026.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">BJ</text></svg></span><span><b>Boca Juniors</b><i>Fútbol</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Escudo_club_ferro_c_oeste.svg/120px-Escudo_club_ferro_c_oeste.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">FCO</text></svg></span><span><b>Ferro Carril Oeste</b><i>Fútbol</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Olivos_Rugby_Club_%28logo%29.svg/120px-Olivos_Rugby_Club_%28logo%29.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">ORC</text></svg></span><span><b>Olivos Rugby Club</b><i>Rugby</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Universitario_BA_logo.svg/120px-Universitario_BA_logo.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">CUBA</text></svg></span><span><b>CUBA</b><i>Rugby</i></span></span><span class="cl"><span class="crest"><img src="/escudos/lawn-tennis.png" alt="" loading="lazy" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">BAL</text></svg></span><span><b>Buenos Aires Lawn Tennis</b><i>Tenis</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Escudo_de_la_Provincia_de_Chubut.svg/120px-Escudo_de_la_Provincia_de_Chubut.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">SC</text></svg></span><span><b>Seleccionados de Chubut</b><i>Juegos de la Araucanía</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Club_Atl%C3%A9tico_Germinal.svg/120px-Club_Atl%C3%A9tico_Germinal.svg.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">G</text></svg></span><span><b>Germinal</b><i>Fútbol · Trelew</i></span></span><span class="cl"><span class="crest"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Club_Atl%C3%A9tico_Independiente_de_Trelew.png/120px-Club_Atl%C3%A9tico_Independiente_de_Trelew.png" referrerpolicy="no-referrer" alt="" onerror="this.remove()"><svg class="sh" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z"/><text x="20" y="27" text-anchor="middle">I</text></svg></span><span><b>Independiente</b><i>Fútbol · Trelew</i></span></span></div></div>
         </div>
-      </div>
-      <ol class="tl">
-        <li><b>2002</b><span><strong>Licenciado en Nutrición, UBA.</strong> Formación en nutrición deportiva con el MSc. Francis Holway y certificación ISAK Nivel 2.</span></li>
-        <li><b>Buenos Aires</b><span><strong>Clubes de primer nivel.</strong> Evaluaciones antropométricas en fútbol, rugby y tenis.</span></li>
-        <li><b>2005</b><span><strong>Vuelta a Trelew.</strong> Seleccionados de Chubut para los Juegos de la Araucanía, y clubes de fútbol, básquet y rugby de la región.</span></li>
-        <li><b>Hoy</b><span><strong>Municipalidad de Trelew y consultorio.</strong> Equipo técnico de la Coordinación de Salud y atención particular.</span></li>
-      </ol>
-      <blockquote class="ab-q">“La nutrición mejora el rendimiento deportivo, pero sobre todo favorece la salud y la calidad de vida.”<cite>Lic. Mauro Merayo</cite></blockquote>
-    </div>
+      </div></div>
   </div>
 </section>
 
