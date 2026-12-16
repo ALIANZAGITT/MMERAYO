@@ -996,6 +996,10 @@ button,input,select,textarea{font:inherit;color:inherit}
     const body = { nombre: F.nombre.value.trim(), telefono: F.tel.value.trim(), inicio: `${F.fecha.value}T${F.hora.value.slice(0, 5)}`, duracion: Number(F.dur.value),
       tipo: F.tipo.value, modalidad: document.querySelector("input[name=mod]:checked").value, notas: F.notas.value, forzar };
     if (S.editing) body.estado = F.est.value;
+    if (!S.editing && !forzar) {
+      const ahora = new Date(), cuando = new Date(body.inicio + ":00");
+      if (cuando < ahora && !confirm("Ese turno queda en una fecha que ya pasó (" + cuando.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) + " " + body.inicio.slice(11) + " h).\n\n¿Lo guardo igual?")) { F.fecha.focus(); return; }
+    }
     $("#save").disabled = true;
     try {
       const res = await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
