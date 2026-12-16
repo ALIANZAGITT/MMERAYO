@@ -273,7 +273,11 @@ async function api(req, env, ctx, url) {
         const conflict = await findConflict(env, next, id);
         if (conflict && !body.forzar) return json({ error: `Se superpone con ${conflict.nombre} a las ${conflict.inicio.slice(11)} h.`, conflicto: true }, 409);
       }
-      if (data.inicio && data.inicio !== cur.inicio) { next.recordatorio_at = null; if (!data.estado) next.estado = "pendiente"; }
+      if (data.inicio && data.inicio !== cur.inicio) {
+        // Nueva fecha: el recordatorio vuelve a salir, y si estaba "pide reprogramar" (o confirmado para la fecha vieja) queda pendiente
+        next.recordatorio_at = null;
+        if (!data.estado || ["reprogramar", "confirmado"].includes(data.estado)) next.estado = "pendiente";
+      }
       next.actualizado_at = new Date().toISOString();
       await env.DB.prepare(
         `UPDATE turnos SET nombre=?,telefono=?,telefono_raw=?,inicio=?,duracion=?,tipo=?,modalidad=?,notas=?,estado=?,recordatorio_at=?,actualizado_at=? WHERE id=?`,

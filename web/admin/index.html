@@ -691,7 +691,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const abierta = c.ventana_hasta && c.ventana_hasta > new Date().toISOString();
     const pidio = c.proximo && c.proximo.estado === "reprogramar", p = c.proximo;
     const ctx = p ? `<div class="ctx ${pidio ? "alerta" : ""}">${pidio ? "🟠 <b>Pide reprogramar</b> su turno del" : "Próximo turno:"} <b>${esc(p.dia)} ${esc(p.inicio.slice(11))}</b>${pidio ? "" : ` · ${esc(EST[p.estado] || p.estado)}`}
-        <span style="margin-left:auto;display:flex;gap:6px">${pidio ? `<button class="btn" data-ctxedit="${esc(p.id)}">Cambiar fecha</button>` : ""}<button class="btn ghost" data-ctxopen="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Ver turno</button></span></div>` : "";
+        <span style="margin-left:auto;display:flex;gap:6px">${pidio ? `<button class="btn" data-ctxedit="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Cambiar fecha</button>` : ""}<button class="btn ghost" data-ctxopen="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Ver turno</button></span></div>` : "";
     const win = abierta ? `Podés escribirle hasta el ${diaCorto(c.ventana_hasta)} ${hora(c.ventana_hasta)}` : "WhatsApp solo deja responder dentro de las 24 h desde su último mensaje";
     return `<header><button class="back" id="chClose" aria-label="Volver">←</button><span class="av">${esc(iniciales(c.nombre || "?"))}</span><h2>${esc(c.nombre || "+" + c.telefono)}<small>${esc(c.telefono_raw)} · línea del consultorio</small></h2></header>
       ${ctx}
@@ -713,12 +713,22 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
   const cerrarChat = () => { $("#chat").classList.add("hide"); S.chat = null; load(); };
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-chat]"); if (b) { e.preventDefault(); abrirChat(b.dataset.chat); } });
-  $("#chat").addEventListener("click", (e) => {
+  $("#chat").addEventListener("click", async (e) => {
     if (e.target.closest("#chClose")) return cerrarChat();
     const q = e.target.closest("[data-q]"); if (q) { const t = $("#chTxt"); t.value = QUICK[+q.dataset.q]; t.focus(); }
     const ce = e.target.closest("[data-ctxedit],[data-ctxopen]");
-    if (ce) { const id = ce.dataset.ctxedit || ce.dataset.ctxopen; const t = S.turnos.find((x) => x.id === id);
-      if (t) openForm(t); else { S.cur = ce.dataset.day || S.cur; S.view = "dia"; document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "dia"))); $("#chat").classList.add("hide"); load(); } }
+    if (ce) {
+      const id = ce.dataset.ctxedit || ce.dataset.ctxopen, editar = !!ce.dataset.ctxedit;
+      let t = S.turnos.find((x) => x.id === id);
+      if (t && editar) { openForm(t); return; }
+      // El turno es de otra semana: se carga ese día y, si era "Cambiar fecha", se abre el formulario
+      S.cur = ce.dataset.day || S.cur; S.view = "dia";
+      document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "dia")));
+      if (!editar) $("#chat").classList.add("hide");
+      await load();
+      t = S.turnos.find((x) => x.id === id);
+      if (editar) { if (t) openForm(t); else toast("No encontré ese turno. Puede que lo hayan borrado."); }
+    }
   });
   $("#chat").addEventListener("input", (e) => { if (e.target.id === "chTxt") { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px"; } });
   $("#chat").addEventListener("keydown", (e) => { if (e.target.id === "chTxt" && e.key === "Enter" && !e.shiftKey && innerWidth > 640) { e.preventDefault(); $("#chForm").requestSubmit(); } });
@@ -999,7 +1009,11 @@ button,input,select,textarea{font:inherit;color:inherit}
     if (!F.nombre.value.trim() || !F.tel.value.trim() || !F.fecha.value || !F.hora.value) { $("#fErr").textContent = "Completá paciente, WhatsApp, fecha y hora."; return; }
     const body = { nombre: F.nombre.value.trim(), telefono: F.tel.value.trim(), inicio: `${F.fecha.value}T${F.hora.value.slice(0, 5)}`, duracion: Number(F.dur.value),
       tipo: F.tipo.value, modalidad: document.querySelector("input[name=mod]:checked").value, notas: F.notas.value, forzar };
-    if (S.editing) body.estado = F.est.value;
+    if (S.editing) {
+      body.estado = F.est.value;
+      // Si cambió la fecha u hora de un turno que pedía reprogramar, ya quedó reprogramado
+      if (body.inicio !== S.editing.inicio && ["reprogramar", "confirmado"].includes(body.estado)) body.estado = "pendiente";
+    }
     if (!S.editing && !forzar) {
       const ahora = new Date(), cuando = new Date(body.inicio + ":00");
       if (cuando < ahora && !confirm("Ese turno queda en una fecha que ya pasó (" + cuando.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) + " " + body.inicio.slice(11) + " h).\n\n¿Lo guardo igual?")) { F.fecha.focus(); return; }
@@ -1007,8 +1021,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     $("#save").disabled = true;
     try {
       const res = await api(S.editing ? `/turnos/${S.editing.id}` : "/turnos", { method: S.editing ? "PUT" : "POST", body: JSON.stringify(body) });
-      const cuando = new Date(body.inicio + ":00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) + " a las " + body.inicio.slice(11) + " h";
-      close(); toastLargo((S.editing ? "Turno actualizado para el " : "Turno cargado para el ") + cuando + (res.pacienteNuevo ? " · paciente nuevo agregado" : ""));
+      const cuando = new Date(body.inicio + ":00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(",", "") + " a las " + body.inicio.slice(11) + " h";
+      close(); toastLargo((S.editing ? (S.editing.estado === "reprogramar" && body.inicio !== S.editing.inicio ? "Turno reprogramado para el " : "Turno actualizado para el ") : "Turno cargado para el ") + cuando + (res.pacienteNuevo ? " · paciente nuevo agregado" : ""));
       if (S.view === "pac" || S.view === "stats") { S.view = "semana"; document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "semana"))); }
       if (!$("#ficha").classList.contains("hide") && S.ficha?.paciente) { abrirFicha(S.ficha.paciente.telefono); if (S.view !== "pac") { S.cur = body.inicio.slice(0, 10); load(); } }
       else { if (S.view !== "pac") S.cur = body.inicio.slice(0, 10); load(); }
