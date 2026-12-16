@@ -397,6 +397,11 @@ h1 em,h2 em,.strip em,.ab-h em{font-style:normal!important}
 .sm2 .clubs-box{margin-top:10px}
 @media(max-width:860px){.sm2 .about{grid-template-columns:1fr}.sm2 .portrait{aspect-ratio:1/1;max-width:440px;position:relative;top:0}.sm2 .bio p{font-size:17px}}
 
+/* Cómo llegar bien visible */
+.btn.llegar{background:var(--green);color:#fff;box-shadow:0 10px 24px -12px rgba(63,143,95,.8)}.btn.llegar:hover{background:#357a51}
+.btn.llegar svg{width:20px;height:20px;color:#fff}
+.hero .ctas .btn.ubic{border-color:#a9d3bd;color:#2f6f49;background:#eef8f2}.hero .ctas .btn.ubic svg{color:var(--green)!important}
+
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
@@ -577,7 +582,7 @@ html.js [data-r].in{opacity:1;transform:none}
         </ul>
         <div class="ctas">
           <a class="btn dark wa" data-msg="Hola Mauro, quiero sacar un turno." href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>Sacar turno</a>
-          <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=-43.2567578%2C-65.306419" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="btn llegar" href="https://www.google.com/maps/dir/?api=1&amp;destination=-43.2567578%2C-65.306419" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
         </div>
       </div>
       <div class="map" id="map" data-r>

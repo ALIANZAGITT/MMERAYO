@@ -78,6 +78,8 @@ export default {
       if (url.pathname === "/conectar") return (await isAuthed(req, env)) ? connectGoogle(env, url) : Response.redirect(`${url.origin}/admin/`, 302);
       if (url.pathname === "/oauth/callback") return await oauthCallback(env, url);
       if (url.pathname === "/admin") return Response.redirect(`${url.origin}/admin/`, 301);
+      // Link corto para "Cómo llegar" (se usa en el recordatorio de WhatsApp)
+      if (url.pathname === "/llegar") return Response.redirect("https://www.google.com/maps/dir/?api=1&destination=-43.2567578%2C-65.306419", 302);
       return env.ASSETS.fetch(req);
     } catch (e) {
       console.error(e.stack || e);
