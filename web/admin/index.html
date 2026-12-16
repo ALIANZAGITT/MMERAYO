@@ -63,6 +63,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 #avisos.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.toast:not(.largo){pointer-events:none}
 </style>
 </head>
 <body>
@@ -443,7 +444,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       if (opt.method === "POST") { const b = JSON.parse(opt.body); DEMO_MSGS.push({ id: "s" + Date.now(), turno_id: null, telefono: tel, nombre: "", tipo: "saliente", texto: b.texto, recibido_at: new Date().toISOString(), leido: 1 }); DEMO_MSGS.forEach((m) => { if (m.telefono === tel) m.leido = 1; }); }
       const ms = DEMO_MSGS.filter((m) => m.telefono === tel).sort((a, b) => a.recibido_at.localeCompare(b.recibido_at)), ent = ms.filter((m) => m.tipo !== "saliente").at(-1), tt = DEMO.find((t) => t.telefono === tel);
       const px = DEMO.filter((t) => t.telefono === tel && t.inicio >= nowLocal() && !["cancelado", "atendido", "ausente"].includes(t.estado)).sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
-      if (px && ent?.tipo === "reprogramar") px.estado = "reprogramar";
+      if (px && ent?.tipo === "reprogramar" && !DEMO.some((x) => x.telefono === tel && x.movido)) px.estado = "reprogramar";
       return { telefono: tel, nombre: tt?.nombre || ms[0]?.nombre || "", telefono_raw: tt?.telefono_raw || tel, mensajes: ms, ventana_hasta: ent ? new Date(new Date(ent.recibido_at).getTime() + 864e5).toISOString() : null,
         proximo: px ? { id: px.id, inicio: px.inicio, estado: px.estado, tipo: px.tipo, dia: fcorta(px.inicio) } : null }; }
     if (path.startsWith("/mensajes")) { const q = new URLSearchParams(path.split("?")[1] || ""); const list = q.get("turno") ? demoMsgs((m) => m.turno_id === q.get("turno")) : demoMsgs(() => true).sort((a, b) => a.leido - b.leido || b.recibido_at.localeCompare(a.recibido_at)); return { mensajes: list, nuevos: DEMO_MSGS.filter((m) => !m.leido).length }; }
@@ -473,7 +474,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const t = DEMO.find((x) => x.id === id);
     if (path.endsWith("/enviar")) { t.recordatorio_at = new Date().toISOString(); return { ok: true }; }
     if (path.endsWith("/recordado")) { t.recordatorio_at = new Date().toISOString(); return { ok: true }; }
-    if (m === "PUT") { Object.assign(t, body, body.telefono ? { telefono_raw: body.telefono } : {}); return { turno: withWa(t) }; }
+    if (m === "PUT") { if (body.inicio && body.inicio !== t.inicio) t.movido = true; Object.assign(t, body, body.telefono ? { telefono_raw: body.telefono, telefono: "549" + String(body.telefono).replace(/\D/g, "").slice(-10) } : {}); return { turno: withWa(t) }; }
     if (m === "DELETE") { DEMO.splice(DEMO.indexOf(t), 1); return { ok: true }; }
     return {};
   }
@@ -574,9 +575,9 @@ button,input,select,textarea{font:inherit;color:inherit}
         <div class="hh">${esc(t.inicio.slice(11))}<small>hasta ${esc(fin(t))}</small></div>
         <div><div class="who2">${esc(t.nombre)} <span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span>${ahora ? `<span class="pill" style="--c:var(--teal)">Ahora</span>` : ""}${t.msg_nuevos ? `<span class="bub" style="margin:0">💬 ${Number(t.msg_nuevos)}</span>` : ""}</div>
           <div class="meta">${esc(t.tipo)} · ${t.modalidad === "online" ? "Online" : "Presencial"} · ${esc(t.telefono_raw)}</div>
-          ${terminado || ahora ? "" : `<div style="margin-top:4px">${recEstado(t)}</div>`}
+          ${terminado || ahora || t.estado === "cancelado" ? "" : `<div style="margin-top:4px">${recEstado(t)}</div>`}
           ${t.notas ? `<div class="meta">📝 ${esc(t.notas)}</div>` : ""}
-          <div class="act">${terminado || ahora
+          <div class="act">${t.estado === "cancelado" ? "" : terminado || ahora
             ? `<button class="btn ghost" data-est="atendido" data-tid="${esc(t.id)}">✓ Atendido</button><button class="btn ghost" data-est="ausente" data-tid="${esc(t.id)}">No vino</button>`
             : `<button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button>${auto ? `<button class="btn ghost" data-send="${esc(t.id)}">${t.recordatorio_at ? "Reenviar recordatorio" : "Enviar recordatorio"}</button>` : ""}`}
             <button class="btn ghost linea" data-chat="${esc(t.telefono)}" title="Chat desde la línea del consultorio (la prepaga), dentro del panel">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Abre tu WhatsApp personal: el mensaje sale desde tu número"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a>
@@ -641,6 +642,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <p class="note" style="margin-top:12px">Se cuentan visitas y toques sin guardar datos de las personas. Las visitas se empezaron a contar el 12/12.</p>`;
   }
 
+  const cuandoDia = (d) => d === S.hoy ? "hoy" : d === addDays(S.hoy, 1) ? "mañana" : new Date(d + "T12:00:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
   async function fillNotif() {
     const box = $("#notif"); if (!box) return;
     const tm = addDays(S.hoy, 1);
@@ -652,10 +654,10 @@ button,input,select,textarea{font:inherit;color:inherit}
     const c = S.info.clics || { hoy: 0, semana: 0 };
     const parts = [];
     parts.push(`<div class="kpis"><div class="kpi"><b>${nuevos}</b><span>mensajes nuevos</span></div><div class="kpi"><b>${repro.length}</b><span>piden reprogramar</span></div><div class="kpi"><b>${Number(c.hoy)}</b><span>consultas web hoy</span></div></div>`);
-    repro.forEach((t) => parts.push(`<div class="alert warn2"><b><span class="dotw"></span>${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${t.inicio.startsWith(S.hoy) ? "hoy" : "mañana"}</span><button class="btn linea" data-chat="${esc(t.telefono)}">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Sale desde tu número personal"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a></div>`));
+    repro.forEach((t) => parts.push(`<div class="alert warn2"><b><span class="dotw"></span>${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${esc(cuandoDia(t.inicio.slice(0, 10)))}</span><button class="btn" data-edit="${esc(t.id)}">Cambiar fecha</button><button class="btn linea" data-chat="${esc(t.telefono)}">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Sale desde tu número personal"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a></div>`));
     if (sinRec.length) parts.push(`<div class="alert"><b>📩 ${sinRec.length} recordatorio${sinRec.length > 1 ? "s" : ""} de mañana sin mandar</b><span>Mandalos desde la sección "Mañana: recordatorios".</span></div>`);
     if (sinConf.length) parts.push(`<div class="alert"><b>⏳ ${sinConf.length} de mañana sin confirmar</b><span>${sinConf.map((t) => esc(t.nombre.split(" ")[0]) + " " + esc(t.inicio.slice(11))).join(" · ")}</span></div>`);
-    msgs.forEach((m) => parts.push(msgItem(m)));
+    msgs.filter((m) => !(m.tipo === "reprogramar" && repro.some((t) => t.id === m.turno_id))).forEach((m) => parts.push(msgItem(m)));
     if (!repro.length && !sinRec.length && !sinConf.length && !msgs.length) parts.push(`<div class="alert ok2"><b>✓ Todo al día</b><span>No hay mensajes nuevos ni turnos pendientes de respuesta.</span></div>`);
     parts.push(`<button class="btn ghost" id="verMsgs" style="justify-self:start">Ver todos los mensajes</button>`);
     box.innerHTML = parts.join("");
@@ -725,16 +727,8 @@ button,input,select,textarea{font:inherit;color:inherit}
     const q = e.target.closest("[data-q]"); if (q) { const t = $("#chTxt"); t.value = QUICK[+q.dataset.q]; t.focus(); }
     const ce = e.target.closest("[data-ctxedit],[data-ctxopen]");
     if (ce) {
-      const id = ce.dataset.ctxedit || ce.dataset.ctxopen, editar = !!ce.dataset.ctxedit;
-      let t = S.turnos.find((x) => x.id === id);
-      if (t && editar) { openForm(t); return; }
-      // El turno es de otra semana: se carga ese día y, si era "Cambiar fecha", se abre el formulario
-      S.cur = ce.dataset.day || S.cur; S.view = "dia";
-      document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "dia")));
-      if (!editar) $("#chat").classList.add("hide");
-      await load();
-      t = S.turnos.find((x) => x.id === id);
-      if (editar) { if (t) openForm(t); else toast("No encontré ese turno. Puede que lo hayan borrado."); }
+      // Abre el turno (aunque sea de otra semana) sin cerrar el chat ni mover la pantalla de atrás
+      abrirTurno(ce.dataset.ctxedit || ce.dataset.ctxopen, ce.dataset.day);
     }
   });
   $("#chat").addEventListener("input", (e) => { if (e.target.id === "chTxt") { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px"; } });
@@ -884,7 +878,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const pf = e.target.closest("[data-pf]"); if (pf) { S.pf = pf.dataset.pf; document.querySelectorAll("[data-pf]").forEach((b) => b.setAttribute("aria-pressed", String(b === pf))); $("#plist").innerHTML = pacRows(); return; }
     if (e.target.closest("#pacNuevo")) return nuevoPaciente();
     const op2 = e.target.closest("[data-open]");
-    if (op2) { const t = S.turnos.find((x) => x.id === op2.dataset.open); if (t) return openForm(t); S.view = "semana"; S.cur = op2.dataset.day || S.cur; await load(); const t2 = S.turnos.find((x) => x.id === op2.dataset.open); if (t2) openForm(t2); else toast("No encontré ese turno. Puede que lo hayan borrado."); return; }
+    if (op2) return abrirTurno(op2.dataset.open, op2.dataset.day);
     const t = e.target.closest("[data-id],[data-edit]"); if (t) return openForm(S.turnos.find((x) => x.id === (t.dataset.id || t.dataset.edit)));
     const add = e.target.closest("[data-day]:not([data-open]):not([data-ctxopen]):not([data-ctxedit])"); if (add) return openForm(null, add.dataset.day);
     const go = e.target.closest("[data-go]"); if (go) { S.cur = go.dataset.go; S.view = "semana"; return load(); }
@@ -921,7 +915,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const rd = e.target.closest("[data-read]");
     if (rd) { await api("/mensajes/leidos", { method: "POST", body: JSON.stringify({ ids: [rd.dataset.read] }) }).catch(() => {}); refreshMsgs(true); load(); return; }
     const op = e.target.closest("[data-open]");
-    if (op) { $("#drawer").classList.add("hide"); S.view = "semana"; S.cur = op.dataset.day || S.cur; await load(); const t = S.turnos.find((x) => x.id === op.dataset.open); if (t) openForm(t); }
+    if (op) { $("#drawer").classList.add("hide"); abrirTurno(op.dataset.open, op.dataset.day); }
   });
   // ---------- avisos: cada 20 segundos, con sonido según el tipo de mensaje ----------
   const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -994,9 +988,17 @@ button,input,select,textarea{font:inherit;color:inherit}
     } catch {}
   }
 
+  // Busca un turno aunque no esté en la vista actual (sin mover la pantalla)
+  async function abrirTurno(id, day) {
+    let t = S.turnos.find((x) => x.id === id);
+    if (!t && day) { try { t = (await api(`/turnos?desde=${day}&hasta=${addDays(day, 1)}`)).turnos.find((x) => x.id === id); } catch {} }
+    if (t) openForm(t); else toast("No encontré ese turno. Puede que lo hayan borrado.");
+  }
+
   // ---------- formulario ----------
   const F = { nombre: $("#fNombre"), tel: $("#fTel"), fecha: $("#fFecha"), hora: $("#fHora"), dur: $("#fDur"), tipo: $("#fTipo"), notas: $("#fNotas"), est: $("#fEst") };
   function openForm(t, day, pre) {
+    document.querySelectorAll(".toast.largo,.toast.fuerte").forEach((x) => x.remove()); // que ningún aviso tape los botones del formulario
     S.editing = t || null;
     $("#mdT").textContent = t ? "Editar turno" : "Nuevo turno";
     F.nombre.value = t ? t.nombre : ""; F.tel.value = t ? t.telefono_raw : "";
@@ -1027,7 +1029,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       // Si cambió la fecha u hora de un turno que pedía reprogramar, ya quedó reprogramado
       if (body.inicio !== S.editing.inicio && ["reprogramar", "confirmado"].includes(body.estado)) body.estado = "pendiente";
     }
-    if (!S.editing && !forzar) {
+    if ((!S.editing || body.inicio !== S.editing.inicio) && !forzar) {
       const ahora = new Date(), cuando = new Date(body.inicio + ":00");
       if (cuando < ahora && !confirm("Ese turno queda en una fecha que ya pasó (" + cuando.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) + " " + body.inicio.slice(11) + " h).\n\n¿Lo guardo igual?")) { F.fecha.focus(); return; }
     }
@@ -1041,6 +1043,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         "Ver ese día", () => { $("#ficha").classList.add("hide"); $("#chat").classList.add("hide"); S.view = "dia"; S.cur = dia; document.querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.v === "dia"))); load(); });
       // Se queda donde estaba (día, semana, mes, pacientes o ficha): solo se actualiza lo que se ve
       if (!$("#ficha").classList.contains("hide") && S.ficha?.paciente) abrirFicha(S.ficha.paciente.telefono);
+      if (S.chat && !$("#chat").classList.contains("hide")) abrirChat(S.chat.telefono, true);
       load();
     } catch (err) {
       if (err.status === 409) { $("#confT").textContent = err.message; $("#conf").classList.remove("hide"); }
@@ -1050,7 +1053,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   $("#fm").addEventListener("submit", (e) => { e.preventDefault(); save(false); });
   $("#forzar").addEventListener("click", () => save(true));
   $("#del").addEventListener("click", () => $("#delQ").classList.remove("hide"));
-  $("#delOk").addEventListener("click", async () => { try { await api(`/turnos/${S.editing.id}`, { method: "DELETE" }); close(); toast("Turno eliminado"); load(); } catch (err) { $("#fErr").textContent = err.message; } });
+  $("#delOk").addEventListener("click", async () => { try { await api(`/turnos/${S.editing.id}`, { method: "DELETE" }); close(); toast("Turno eliminado"); if (!$("#ficha").classList.contains("hide") && S.ficha?.paciente) abrirFicha(S.ficha.paciente.telefono); load(); } catch (err) { $("#fErr").textContent = err.message; } });
 
   // Autocompletar pacientes que ya vinieron
   let timer, known = [];
