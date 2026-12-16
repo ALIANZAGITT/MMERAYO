@@ -38,6 +38,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.wa{background:#25d366}.btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 60%,transparent);outline-offset:2px}
 .hide{display:none!important}
+/* Barra de arriba: en compu todo en una fila; en celular, logo + Nuevo + Salir arriba y los íconos en una fila pareja abajo */
+.btn svg{flex:none}
+.top .tools{display:contents}
+@media(max-width:1400px) and (min-width:641px){#avisos .lbl2,#instalar .lbl2,.top .web .lbl2{display:none}.top .tools .btn{padding:0 13px}}
+@media(max-width:640px){
+  .top{flex-wrap:wrap!important;gap:10px 8px;padding:12px 0 10px}
+  .top .mark{width:40px;height:40px}.top .mark svg{width:40px;height:40px}
+  .top h1{font-size:17px;white-space:nowrap}.top h1 small{font-size:11.5px}
+  .top #nuevo{order:2;padding:0 14px}
+  .top #salir{order:3;padding:0 12px;font-size:14px}
+  .top .tools{order:4;display:flex;width:100%;gap:8px}
+  .top .tools .btn{flex:1 1 0;padding:0!important;min-height:42px;font-size:17px}
+  .top .tools .btn .lbl2{display:none}
+  .top .tools .btn.hide{display:none!important}
+}
+
 #avisos.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -179,13 +195,16 @@ button,input,select,textarea{font:inherit;color:inherit}
     <h1>Panel de turnos<small>Lic. Mauro Juan Merayo</small></h1>
     <span class="badge" id="modo"></span>
     <a class="btn ghost hide" id="gcal" href="/conectar">Conectar Google Calendar</a>
+    <div class="tools">
     <button class="btn ghost hide" id="avisos" title="Recibir avisos en este celular aunque el panel esté cerrado"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="lbl2" id="avisosTxt">Activar avisos</span></button>
     <button class="btn ghost" id="sonido" aria-label="Sonido de avisos" style="padding:0 12px;font-size:17px">🔔</button>
     <button class="btn ghost msgb" id="msgBtn" aria-label="Mensajes de pacientes">💬<span class="lbl2">Mensajes</span><b class="cnt hide" id="msgCnt">0</b></button>
-    <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
+    
     <a class="btn ghost web" href="/" target="_blank" rel="noopener" title="Ver la página web"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="lbl2">Ver mi web</span></a>
     <a class="btn ghost web" href="/api/copia" title="Descargar una copia de todos los turnos y mensajes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span class="lbl2">Copia</span></a>
     <button class="btn ghost web hide" id="instalar" title="Instalar el panel como app en este dispositivo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg><span class="lbl2">Instalar app</span></button>
+    </div>
+    <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
     <button class="btn ghost" id="salir">Salir</button>
   </header>
   <div class="alertas hide" id="alertas"></div>
@@ -928,7 +947,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   // Más rápido con un chat abierto (4 s); el resto del tiempo cada 15 s. Con la pestaña oculta no consulta y revisa al volver.
   (function ciclo() { setTimeout(async () => { if (!document.hidden) await revisar().catch(() => {}); ciclo(); }, S.chat ? 4000 : 15000); })();
   // Botón para activar/silenciar el sonido
-  const pintarSonido = () => { $("#sonido").textContent = S.sonido ? "🔔" : "🔕"; $("#sonido").title = S.sonido ? "Sonido de avisos activado (tocá para silenciar)" : "Sonido silenciado (tocá para activar)"; };
+  const pintarSonido = () => { $("#sonido").textContent = S.sonido ? "🔊" : "🔇"; $("#sonido").title = S.sonido ? "Sonido de avisos activado (tocá para silenciar)" : "Sonido silenciado (tocá para activar)"; };
   $("#sonido").addEventListener("click", () => {
     S.sonido = !S.sonido; LS.set("mm_sonido", S.sonido ? "1" : "0"); pintarSonido();
     if (S.sonido) { SON.confirmo(); if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {}); toast("Sonido activado"); } else toast("Sonido silenciado");
