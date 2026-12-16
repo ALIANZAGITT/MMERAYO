@@ -201,7 +201,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <button class="btn ghost msgb" id="msgBtn" aria-label="Mensajes de pacientes">💬<span class="lbl2">Mensajes</span><b class="cnt hide" id="msgCnt">0</b></button>
     
     <a class="btn ghost web" href="/" target="_blank" rel="noopener" title="Ver la página web"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="lbl2">Ver mi web</span></a>
-    <a class="btn ghost web" href="/api/copia" title="Descargar una copia de todos los turnos y mensajes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span class="lbl2">Copia</span></a>
+    <a class="btn ghost web" id="copia" href="/api/copia" title="Descargar una copia de seguridad de los turnos, pacientes y mensajes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg><span class="lbl2">Copia de seguridad</span></a>
     <button class="btn ghost web hide" id="instalar" title="Instalar el panel como app en este dispositivo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg><span class="lbl2">Instalar app</span></button>
     </div>
     <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
@@ -1060,6 +1060,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   </div>
 </div>
 <script>
+// En el celular no se muestra la copia de seguridad (se baja desde la compu)
+if (/iphone|ipad|ipod|android|mobile/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.getElementById("copia")?.remove();
 // Instalar el panel como app (Android/Chrome: botón directo; iPhone: instrucciones)
 (() => {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }).catch(() => {});
@@ -1070,6 +1072,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); evento = e; b.classList.remove("hide"); });
   addEventListener("appinstalled", () => { evento = null; b.classList.add("hide"); });
   const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const esCelular = esIOS || /android|mobile/i.test(navigator.userAgent);
+  if (!esCelular) { b.remove(); return; }   // en la compu no hace falta instalar
   if (esIOS) b.classList.remove("hide");
   b.addEventListener("click", async () => {
     if (evento) { evento.prompt(); await evento.userChoice.catch(() => {}); evento = null; b.classList.add("hide"); }
