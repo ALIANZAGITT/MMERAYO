@@ -38,6 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.wa{background:#25d366}.btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 60%,transparent);outline-offset:2px}
 .hide{display:none!important}
+#avisos.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -178,6 +179,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <h1>Panel de turnos<small>Lic. Mauro Juan Merayo</small></h1>
     <span class="badge" id="modo"></span>
     <a class="btn ghost hide" id="gcal" href="/conectar">Conectar Google Calendar</a>
+    <button class="btn ghost hide" id="avisos" title="Recibir avisos en este celular aunque el panel esté cerrado"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="lbl2" id="avisosTxt">Activar avisos</span></button>
     <button class="btn ghost" id="sonido" aria-label="Sonido de avisos" style="padding:0 12px;font-size:17px">🔔</button>
     <button class="btn ghost msgb" id="msgBtn" aria-label="Mensajes de pacientes">💬<span class="lbl2">Mensajes</span><b class="cnt hide" id="msgCnt">0</b></button>
     <button class="btn new" id="nuevo"><b style="font-size:20px;line-height:1">+</b><span>Nuevo turno</span></button>
@@ -1056,6 +1058,44 @@ button,input,select,textarea{font:inherit;color:inherit}
   });
   document.getElementById("iosOk").addEventListener("click", () => ios.classList.add("hide"));
   ios.addEventListener("click", (e) => { if (e.target === ios) ios.classList.add("hide"); });
+})();
+</script>
+<script>
+// Avisos al celular (Web Push): confirmaciones, pedidos de reprogramar y mensajes, con el panel cerrado
+(() => {
+  const b = document.getElementById("avisos"), txt = document.getElementById("avisosTxt");
+  if (!b || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const aviso = (m) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4200); };
+  const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+  const post = (path, body) => fetch("/api" + path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const pintar = (activo) => { b.classList.remove("hide"); b.classList.toggle("on", activo); txt.textContent = activo ? "Avisos activos" : "Activar avisos"; };
+  const actual = async () => { const reg = await navigator.serviceWorker.getRegistration("/admin/"); return reg && (await reg.pushManager.getSubscription()); };
+  actual().then((sub) => pintar(!!sub && Notification.permission === "granted")).catch(() => pintar(false));
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data?.tipo === "refrescar") location.reload(); });
+
+  b.addEventListener("click", async () => {
+    try {
+      const sub = await actual();
+      if (sub && Notification.permission === "granted") {
+        if (!confirm("Los avisos están activos en este dispositivo.\n\nAceptar: mandar un aviso de prueba.\nCancelar: desactivarlos.")) {
+          await post("/push/quitar", { endpoint: sub.endpoint }); await sub.unsubscribe(); pintar(false); aviso("Avisos desactivados en este dispositivo."); return;
+        }
+        await post("/push/probar"); aviso("Aviso de prueba enviado."); return;
+      }
+      if (esIOS && !instalada) { aviso("En iPhone primero instalá la app (botón Instalar app) y abrila desde el ícono Turnos."); document.getElementById("instalar")?.click(); return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { aviso("El celular no dio permiso. Activalo en Ajustes → Notificaciones del navegador."); return; }
+      const reg = await navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }); await navigator.serviceWorker.ready;
+      const { clave } = await (await fetch("/api/push/clave", { credentials: "same-origin" })).json();
+      const nueva = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(clave) });
+      const r = await post("/push/suscribir", { subscription: nueva.toJSON() });
+      if (!r.ok) throw new Error("No se pudo guardar.");
+      pintar(true); aviso("Avisos activados. Te mandamos uno de prueba.");
+      await post("/push/probar");
+    } catch (e) { aviso("No se pudieron activar los avisos: " + (e.message || e)); }
+  });
 })();
 </script>
 </body>

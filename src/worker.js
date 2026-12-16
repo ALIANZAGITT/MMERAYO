@@ -39,6 +39,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS mediciones (id TEXT PRIMARY KEY, telefono TEXT NOT NULL, fecha TEXT NOT NULL, peso REAL, grasa REAL, cintura REAL, creado_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_mediciones_tel ON mediciones (telefono, fecha)`,
   `CREATE TABLE IF NOT EXISTS clics (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
+  `CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, creado_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, origen TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, origen))`,
 ];
 let schemaReady = false;
@@ -101,6 +102,30 @@ async function api(req, env, ctx, url) {
   }
 
   if (path === "/copia" && m === "GET") return copiaSeguridad(env);
+
+  // Notificaciones al celular (Web Push)
+  if (path === "/push/clave" && m === "GET") return json({ clave: (await vapid(env)).pub });
+  if (path === "/push/suscribir" && m === "POST") {
+    const { subscription } = await req.json().catch(() => ({}));
+    if (!subscription?.endpoint || !/^https:\/\//.test(subscription.endpoint)) return json({ error: "Suscripción inválida." }, 400);
+    await env.DB.prepare("INSERT INTO push_subs (endpoint, sub, creado_at) VALUES (?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET sub = excluded.sub")
+      .bind(subscription.endpoint, JSON.stringify(subscription), new Date().toISOString()).run();
+    return json({ ok: true });
+  }
+  if (path === "/push/quitar" && m === "POST") {
+    const { endpoint } = await req.json().catch(() => ({}));
+    if (endpoint) await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?").bind(endpoint).run();
+    return json({ ok: true });
+  }
+  if (path === "/push/probar" && m === "POST") {
+    await kv(env).put("push_prueba", "1", { expirationTtl: 300 });
+    return json({ enviados: await enviarPush(env) });
+  }
+  if (path === "/push/ultimo" && m === "GET") {
+    if (await kv(env).get("push_prueba")) { await kv(env).delete("push_prueba"); return json({ prueba: true }); }
+    const r = await env.DB.prepare("SELECT nombre, telefono, tipo, texto FROM mensajes WHERE tipo != 'saliente' ORDER BY recibido_at DESC LIMIT 1").first();
+    return json(r || {});
+  }
 
   if (path === "/estado" && m === "GET") {
     return json({
@@ -520,6 +545,7 @@ async function handleIncoming(env, msg, contactos) {
     await env.DB.prepare("UPDATE turnos SET estado = ?, actualizado_at = ? WHERE id = ?")
       .bind(tipo === "confirmo" ? "confirmado" : "reprogramar", new Date().toISOString(), r.id).run();
   }
+  await enviarPush(env).catch((e) => console.error("Push:", e.stack || e));
   if (tipo !== "confirmo") await avisarMauro(env, r, r?.nombre || nombreWa || `+${tel}`, tipo === "reprogramar" ? "pide reprogramar" : `escribió: “${String(texto).slice(0, 300)}”`);
 }
 
@@ -740,4 +766,40 @@ async function enviarTexto(env, tel, texto) {
   const j = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, error: j.error?.error_data?.details || j.error?.message || `WhatsApp respondió ${res.status}` };
   return { ok: true, id: j.messages?.[0]?.id };
+}
+
+
+// ================= Notificaciones al celular (Web Push, sin servicios pagos) =================
+// Las claves VAPID se generan solas la primera vez y quedan guardadas en la base.
+// El aviso viaja vacío; el celular pide al panel cuál fue el último mensaje y lo muestra.
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function vapid(env) {
+  const guardada = await kv(env).get("vapid_jwk");
+  if (guardada) return JSON.parse(guardada);
+  const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const v = { priv: await crypto.subtle.exportKey("jwk", par.privateKey), pub: b64u(await crypto.subtle.exportKey("raw", par.publicKey)) };
+  await kv(env).put("vapid_jwk", JSON.stringify(v));
+  return v;
+}
+async function jwtVapid(env, aud) {
+  const v = await vapid(env);
+  const key = await crypto.subtle.importKey("jwk", v.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const data = `${enc({ typ: "JWT", alg: "ES256" })}.${enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: `mailto:${env.MAURO_EMAIL || "turnos@example.com"}` })}`;
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(data));
+  return { jwt: `${data}.${b64u(sig)}`, pub: v.pub };
+}
+async function enviarPush(env) {
+  const { results } = await env.DB.prepare("SELECT endpoint FROM push_subs").all();
+  let enviados = 0;
+  for (const { endpoint } of results || []) {
+    try {
+      const { jwt, pub } = await jwtVapid(env, new URL(endpoint).origin);
+      const res = await fetch(endpoint, { method: "POST", headers: { Authorization: `vapid t=${jwt}, k=${pub}`, TTL: "86400", Urgency: "high", "Content-Length": "0" } });
+      if (res.status === 404 || res.status === 410) await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?").bind(endpoint).run();
+      else if (res.ok) enviados++;
+      else console.error("Push rechazado:", res.status, await res.text());
+    } catch (e) { console.error("Push:", e.stack || e); }
+  }
+  return enviados;
 }
