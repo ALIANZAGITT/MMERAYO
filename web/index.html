@@ -363,6 +363,13 @@ h1 em,h2 em,.strip em,.ab-h em{font-style:normal!important}
 .hero{background:linear-gradient(90deg,#fff 0%,#fff 34%,rgba(255,255,255,.75) 52%,rgba(255,255,255,.15) 75%,rgba(255,255,255,0) 100%),url(consultorio.jpg) right center/cover}
 @media(max-width:860px){.hero{background:linear-gradient(180deg,rgba(255,255,255,.08) 0,rgba(255,255,255,.3) 240px,rgba(255,255,255,.85) 400px,#fff 470px),url(consultorio.jpg) 70% top/auto 480px no-repeat,#fff}}
 
+/* Foto de portada: menos remera (se corta en el borde de abajo del marco) y la cabeza sale por arriba */
+.hero .arch{clip-path:inset(-60% -40% 0 -40% round 0 0 24px 24px)}
+.hero .arch img{inset:auto 0 -22% 0!important;height:128%!important;width:100%!important}
+.hero .arch::before{top:52%!important}
+@media(min-width:861px){.f1{top:30%}.f2{bottom:-14px;right:-26px}}
+@media(max-width:860px){.hero .arch::before{top:42%!important}}
+
 /* aparición suave */
 html.js [data-r]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 html.js [data-r].in{opacity:1;transform:none}
