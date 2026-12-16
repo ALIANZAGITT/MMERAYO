@@ -577,7 +577,7 @@ html.js [data-r].in{opacity:1;transform:none}
         </ul>
         <div class="ctas">
           <a class="btn dark wa" data-msg="Hola Mauro, quiero sacar un turno." href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg>Sacar turno</a>
-          <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=Rivadavia%20y%20Paraguay%2C%20Trelew%2C%20Chubut%2C%20Argentina" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=-43.2567578%2C-65.306419" target="_blank" rel="noopener">Cómo llegar</a>
         </div>
       </div>
       <div class="map" id="map" data-r>
@@ -627,7 +627,7 @@ html.js [data-r].in{opacity:1;transform:none}
 <script>
 {
   const NUM = "5492804676970";
-  const DIRECCION = "Rivadavia y Paraguay, Trelew, Chubut, Argentina";
+  const DIRECCION = "-43.2567578,-65.306419"; // esquina Rivadavia y Paraguay, Trelew
   const link = (msg) => "https://wa.me/" + NUM + "?text=" + encodeURIComponent(msg);
   for (const a of document.querySelectorAll("a.wa")) a.href = link(a.dataset.msg || "Hola Mauro, quiero sacar un turno.");
 
