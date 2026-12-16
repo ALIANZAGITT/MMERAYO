@@ -883,14 +883,14 @@ button,input,select,textarea{font:inherit;color:inherit}
     const pr = e.target.closest("[data-pac]"); if (pr) return abrirFicha(pr.dataset.pac);
     const pf = e.target.closest("[data-pf]"); if (pf) { S.pf = pf.dataset.pf; document.querySelectorAll("[data-pf]").forEach((b) => b.setAttribute("aria-pressed", String(b === pf))); $("#plist").innerHTML = pacRows(); return; }
     if (e.target.closest("#pacNuevo")) return nuevoPaciente();
+    const op2 = e.target.closest("[data-open]");
+    if (op2) { const t = S.turnos.find((x) => x.id === op2.dataset.open); if (t) return openForm(t); S.view = "semana"; S.cur = op2.dataset.day || S.cur; await load(); const t2 = S.turnos.find((x) => x.id === op2.dataset.open); if (t2) openForm(t2); else toast("No encontré ese turno. Puede que lo hayan borrado."); return; }
     const t = e.target.closest("[data-id],[data-edit]"); if (t) return openForm(S.turnos.find((x) => x.id === (t.dataset.id || t.dataset.edit)));
-    const add = e.target.closest("[data-day]"); if (add) return openForm(null, add.dataset.day);
+    const add = e.target.closest("[data-day]:not([data-open]):not([data-ctxopen]):not([data-ctxedit])"); if (add) return openForm(null, add.dataset.day);
     const go = e.target.closest("[data-go]"); if (go) { S.cur = go.dataset.go; S.view = "semana"; return load(); }
     if (e.target.closest("#verMsgs")) { $("#drawer").classList.remove("hide"); refreshMsgs(true); return; }
     const rd2 = e.target.closest("[data-read]");
     if (rd2) { await api("/mensajes/leidos", { method: "POST", body: JSON.stringify({ ids: [rd2.dataset.read] }) }).catch(() => {}); load(); return; }
-    const op2 = e.target.closest("[data-open]");
-    if (op2) { const t = S.turnos.find((x) => x.id === op2.dataset.open); if (t) return openForm(t); S.view = "semana"; S.cur = op2.dataset.day || S.cur; await load(); const t2 = S.turnos.find((x) => x.id === op2.dataset.open); if (t2) openForm(t2); return; }
     const snd = e.target.closest("[data-send]");
     if (snd) { snd.disabled = true; try { await api(`/turnos/${snd.dataset.send}/enviar`, { method: "POST" }); toast("Recordatorio enviado por WhatsApp"); load(); } catch (err) { snd.disabled = false; toast(err.message); } return; }
     const rec = e.target.closest("[data-rec]"); if (rec) { api(`/turnos/${rec.dataset.rec}/recordado`, { method: "POST" }).then(load).catch(() => {}); return; }
