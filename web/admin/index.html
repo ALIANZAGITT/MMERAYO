@@ -38,6 +38,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.wa{background:#25d366}.btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 60%,transparent);outline-offset:2px}
 .hide{display:none!important}
+/* Dos WhatsApp distintos: línea del consultorio (dentro del panel) y el WhatsApp personal de Mauro */
+.btn.linea{background:#e3f1f4;color:var(--teal);box-shadow:inset 0 0 0 1.5px #b9dce4}
+.btn.mio{color:#128c4a;box-shadow:inset 0 0 0 1.5px #a7e3bf;background:#f1fbf5}.btn.mio svg{color:#25d366}
+.chip-linea{font:600 11.5px Outfit,sans-serif;background:#e3f1f4;color:var(--teal);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.win a{color:#128c4a;font-weight:600}
+
 /* Barra de arriba: en compu todo en una fila; en celular, logo + Nuevo + Salir arriba y los íconos en una fila pareja abajo */
 .btn svg{flex:none}
 .top .tools{display:contents}
@@ -572,7 +578,7 @@ button,input,select,textarea{font:inherit;color:inherit}
           <div class="act">${terminado || ahora
             ? `<button class="btn ghost" data-est="atendido" data-tid="${esc(t.id)}">✓ Atendido</button><button class="btn ghost" data-est="ausente" data-tid="${esc(t.id)}">No vino</button>`
             : `<button class="btn ghost" data-est="confirmado" data-tid="${esc(t.id)}">Confirmó</button><button class="btn ghost" data-est="reprogramar" data-tid="${esc(t.id)}">Reprogramar</button>${auto ? `<button class="btn ghost" data-send="${esc(t.id)}">${t.recordatorio_at ? "Reenviar recordatorio" : "Enviar recordatorio"}</button>` : ""}`}
-            <a class="btn ghost" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener"><svg width="16" height="16"><use href="#wa"/></svg>WhatsApp</a>
+            <button class="btn ghost linea" data-chat="${esc(t.telefono)}" title="Chat desde la línea del consultorio (la prepaga), dentro del panel">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Abre tu WhatsApp personal: el mensaje sale desde tu número"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a>
             <button class="btn ghost" data-edit="${esc(t.id)}">Editar</button></div></div></article>`;
     };
     const filaManana = (t) => `<article class="tl"><div class="hh">${esc(t.inicio.slice(11))}<small>hasta ${esc(fin(t))}</small></div>
@@ -645,7 +651,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     const c = S.info.clics || { hoy: 0, semana: 0 };
     const parts = [];
     parts.push(`<div class="kpis"><div class="kpi"><b>${nuevos}</b><span>mensajes nuevos</span></div><div class="kpi"><b>${repro.length}</b><span>piden reprogramar</span></div><div class="kpi"><b>${Number(c.hoy)}</b><span>consultas web hoy</span></div></div>`);
-    repro.forEach((t) => parts.push(`<div class="alert warn2"><b>🟠 ${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${t.inicio.startsWith(S.hoy) ? "hoy" : "mañana"}</span><a class="btn wa" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener">Escribirle</a></div>`));
+    repro.forEach((t) => parts.push(`<div class="alert warn2"><b>🟠 ${esc(t.nombre)} pide reprogramar</b><span>Turno: ${esc(t.inicio.slice(11))} h, ${t.inicio.startsWith(S.hoy) ? "hoy" : "mañana"}</span><button class="btn linea" data-chat="${esc(t.telefono)}">🏥 Línea consultorio</button><a class="btn ghost mio" href="https://wa.me/${esc(t.telefono)}" target="_blank" rel="noopener" title="Sale desde tu número personal"><svg width="16" height="16"><use href="#wa"/></svg>Mi WhatsApp</a></div>`));
     if (sinRec.length) parts.push(`<div class="alert"><b>📩 ${sinRec.length} recordatorio${sinRec.length > 1 ? "s" : ""} de mañana sin mandar</b><span>Mandalos desde la sección "Mañana: recordatorios".</span></div>`);
     if (sinConf.length) parts.push(`<div class="alert"><b>⏳ ${sinConf.length} de mañana sin confirmar</b><span>${sinConf.map((t) => esc(t.nombre.split(" ")[0]) + " " + esc(t.inicio.slice(11))).join(" · ")}</span></div>`);
     msgs.forEach((m) => parts.push(msgItem(m)));
@@ -693,12 +699,12 @@ button,input,select,textarea{font:inherit;color:inherit}
     const ctx = p ? `<div class="ctx ${pidio ? "alerta" : ""}">${pidio ? "🟠 <b>Pide reprogramar</b> su turno del" : "Próximo turno:"} <b>${esc(p.dia)} ${esc(p.inicio.slice(11))}</b>${pidio ? "" : ` · ${esc(EST[p.estado] || p.estado)}`}
         <span style="margin-left:auto;display:flex;gap:6px">${pidio ? `<button class="btn" data-ctxedit="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Cambiar fecha</button>` : ""}<button class="btn ghost" data-ctxopen="${esc(p.id)}" data-day="${esc(p.inicio.slice(0, 10))}">Ver turno</button></span></div>` : "";
     const win = abierta ? `Podés escribirle hasta el ${diaCorto(c.ventana_hasta)} ${hora(c.ventana_hasta)}` : "WhatsApp solo deja responder dentro de las 24 h desde su último mensaje";
-    return `<header><button class="back" id="chClose" aria-label="Volver">←</button><span class="av">${esc(iniciales(c.nombre || "?"))}</span><h2>${esc(c.nombre || "+" + c.telefono)}<small>${esc(c.telefono_raw)} · línea del consultorio</small></h2></header>
+    return `<header><button class="back" id="chClose" aria-label="Volver">←</button><span class="av">${esc(iniciales(c.nombre || "?"))}</span><h2>${esc(c.nombre || "+" + c.telefono)}<small>${esc(c.telefono_raw)}</small></h2><span class="chip-linea" title="Los mensajes de este chat salen desde la línea prepaga del consultorio, no desde tu WhatsApp personal">🏥 Línea consultorio</span></header>
       ${ctx}
       <div class="bubbles" id="bubbles">${body}</div>
       <form class="reply" id="chForm">${abierta ? `<div class="qs">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${esc(q.length > 34 ? q.slice(0, 32) + "…" : q)}</button>`).join("")}</div>` : ""}
-        <div class="row2"><textarea id="chTxt" rows="1" placeholder="${abierta ? "Escribí un mensaje" : "Esperá a que el paciente escriba"}" ${abierta ? "" : "disabled"} maxlength="2000"></textarea><button class="send" aria-label="Enviar" ${abierta ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15.5 12 3.4 13.9z"/></svg></button></div>
-        <div class="win ${abierta ? "" : "closed"}">${win}</div></form>`;
+        <div class="row2"><textarea id="chTxt" rows="1" placeholder="${abierta ? "Escribir desde la línea del consultorio" : "Esperá a que el paciente escriba"}" ${abierta ? "" : "disabled"} maxlength="2000"></textarea><button class="send" aria-label="Enviar" ${abierta ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15.5 12 3.4 13.9z"/></svg></button></div>
+        <div class="win ${abierta ? "" : "closed"}">${win}${abierta ? "" : ` · <a href="https://wa.me/${esc(c.telefono)}" target="_blank" rel="noopener">escribirle desde Mi WhatsApp</a>`}</div></form>`;
   }
   async function abrirChat(tel, keepTxt) {
     try { S.chat = await api(`/chat/${tel}`); } catch (e) { return toast(e.message); }
@@ -796,7 +802,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       return `<div><small>${MET[k][0]}</small><b>${b[k]} ${MET[k][1]}</b>${dl != null ? `<small class="${dl <= 0 ? "dn" : "up"}">${dl > 0 ? "+" : ""}${dl} desde el inicio</small>` : ""}</div>`; };
     const proximo = F2.turnos.filter((t) => t.inicio >= nowLocal() && !["cancelado", "atendido", "ausente"].includes(t.estado)).sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
     return `<header><h2>${esc(p.nombre || "Paciente")}<small>${esc(p.telefono_raw)}${p.deporte ? " · " + esc(p.deporte) : ""}</small></h2>
-        <a class="btn wa" href="https://wa.me/${esc(p.telefono)}" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#wa"/></svg><span class="lbl2">WhatsApp</span></a>
+        <a class="btn ghost mio" href="https://wa.me/${esc(p.telefono)}" target="_blank" rel="noopener" title="Abre tu WhatsApp personal: el mensaje sale desde tu número"><svg width="18" height="18"><use href="#wa"/></svg><span class="lbl2">Mi WhatsApp</span></a>
         <button class="btn ghost" id="fClose" aria-label="Cerrar">✕</button></header>
       <div class="fbody">
         <div class="box" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
@@ -813,7 +819,7 @@ button,input,select,textarea{font:inherit;color:inherit}
             <div><button class="btn">Guardar datos</button></div></form></div>
         <div class="box"><h3>Historial de turnos <span class="sp" style="font:400 13px 'Nunito Sans';color:var(--mute)">${F2.turnos.length}</span></h3>
           <div class="hist">${F2.turnos.map((t) => `<button data-hturno="${esc(t.id)}"><b>${esc(fcorta(t.inicio))}</b> ${esc(t.inicio.slice(11))} · ${esc(t.tipo)}<span class="pill" style="--c:${COL[t.estado]}">${esc(EST[t.estado] || t.estado)}</span></button>`).join("") || `<p style="color:var(--mute);font-size:14px;margin:0">Sin turnos todavía.</p>`}</div></div>
-        ${F2.mensajes.length ? `<div class="box"><h3>Mensajes por WhatsApp <button class="btn sp" data-chat="${esc(p.telefono)}" style="min-height:36px">Abrir chat</button></h3><div class="items">${F2.mensajes.map((m) => `<div class="it"><time>${esc(fcorta(m.recibido_at.slice(0, 10)))}</time><p>${esc(m.texto)}</p><span></span></div>`).join("")}</div></div>` : ""}
+        ${F2.mensajes.length ? `<div class="box"><h3>Mensajes por WhatsApp <button class="btn sp linea" data-chat="${esc(p.telefono)}" style="min-height:36px">🏥 Chat línea consultorio</button></h3><div class="items">${F2.mensajes.map((m) => `<div class="it"><time>${esc(fcorta(m.recibido_at.slice(0, 10)))}</time><p>${esc(m.texto)}</p><span></span></div>`).join("")}</div></div>` : ""}
       </div>`;
   }
   async function abrirFicha(tel) {
